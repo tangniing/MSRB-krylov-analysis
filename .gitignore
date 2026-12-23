@@ -1,0 +1,14 @@
+# Generated snapshots, models, measurements, figures and logs
+/2d_example_results/*
+!/2d_example_results/README.md
+
+# MATLAB and Python temporary files
+*.asv
+*.m~
+*.mat
+__pycache__/
+*.pyc
+
+# macOS metadata
+.DS_Store
+._*
