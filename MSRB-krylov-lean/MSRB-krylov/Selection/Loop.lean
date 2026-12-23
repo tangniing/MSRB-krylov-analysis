@@ -1,27 +1,27 @@
-/-
-Algorithm 2
-Prove termination for geometric tightening and distinguish acceptance from exhaustion and unavailable scores.
--/
 module
 
 public import «MSRB-krylov».Selection.Rank
 
 import PaperLib.NumericalAnalysis.ModelReduction.ReducedBasisProjection
 
-@[expose] public section
+/-! Algorithm 2 — Prove termination for geometric tightening and distinguish acceptance from
+exhaustion and unavailable scores. -/
+
+public section
 
 /-! First stopping time of Algorithm 2. The score depends on the
 candidate space, not on how often a tolerance yields that space. -/
-set_option autoImplicit false
 noncomputable section
 open PaperLib.ReducedBasis
 namespace «MSRB-krylov».Selection
 open scoped Classical
+/-- Outcome of attempting to evaluate the indicator for a candidate rank. -/
 inductive Test where
   | empty
   | missing
   | value (score : ℝ)
 
+/-- Stopping reason or request to tighten the tolerance once more. -/
 inductive Status where
   | empty
   | missing
@@ -30,6 +30,7 @@ inductive Status where
   | tighten
   deriving DecidableEq
 
+/-- Classify a candidate, distinguishing success from exhaustion of the basis. -/
 def decideRank (r k : ℕ) (τ : ℝ) : Test → Status
   | .empty => .empty
   | .missing => .missing
@@ -48,7 +49,8 @@ theorem unavailable (r k : ℕ) (τ : ℝ) :
   ⟨rfl,rfl⟩
 
 variable (σ : ℕ → ℝ) (N : ℕ) (ε α τ : ℝ) (test : ℕ → Test)
-def state (n : ℕ) :=
+/-- Outcome at tightening step n for a fixed spectrum and score function. -/
+@[expose] def state (n : ℕ) :=
   let k := candidate σ N ε α n
   decideRank (rank σ N) k τ (test k)
 
@@ -61,7 +63,8 @@ theorem terminates : ∃ n, state σ N ε α τ test n ≠ .tighten := by
   cases test (rank σ N) <;> simp [decideRank]; split <;> simp
 
 omit he ha hu in
-def first (he : 0 ≤ ε) (ha : 0 < α) (hu : α < 1) :=
+/-- First tightening step at which the loop stops. -/
+@[expose] def first (he : 0 ≤ ε) (ha : 0 < α) (hu : α < 1) :=
   Nat.find (terminates σ N τ test he ha hu)
 
 local notation "j₀" => first σ N τ test he ha hu
@@ -92,6 +95,7 @@ theorem full_success (f : ℕ → ℝ) (hf : f (rank σ N) ≤ τ)
   simp [state, decideRank, not_le.mpr h, hn] at hs
 
 variable {I : Type*} [Fintype I]
+/-- Largest sample score, or an explicit empty result for an empty set. -/
 def maximum (f : I → ℝ) : Test :=
   if h : (Finset.univ : Finset I).Nonempty then .value (Finset.univ.sup' h f) else .empty
 

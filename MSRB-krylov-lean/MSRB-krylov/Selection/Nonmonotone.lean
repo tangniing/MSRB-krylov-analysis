@@ -1,32 +1,39 @@
-/-
-(24), (51)
-Exhibit a common snapshot matrix for which two FGMRES indicators increase from rank one to rank two.
--/
 module
 
 public import «MSRB-krylov».RTE.Comparison
 public import «MSRB-krylov».Selection.Rank
 public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
-@[expose] public section
+/-! (24), (51) — Exhibit a common snapshot matrix for which two FGMRES indicators increase from
+rank one to rank two. -/
+
+public section
 
 /-! A one-angle algebraic transport example under the hypotheses of
 Theorem 3.5. L has skew streaming. No particular spatial mesh is claimed. -/
-set_option autoImplicit false
 noncomputable section
 open Matrix «MSRB-krylov».RTE
 namespace «MSRB-krylov».Selection.Counterexample
 
+/-- Spatial coordinates in the one-angle transport example. -/
 abbrev E := Fin 3 → ℝ
+/-- Directional operator with identity symmetric part and skew streaming. -/
 def L : Mat (Fin 3) := !![1,0,0; 0,1,2/3; 0,-2/3,1]
+/-- Scattering operator equal to half the identity. -/
 def S : Mat (Fin 3) := (1/2 : ℝ) • (1 : Mat (Fin 3))
+/-- Kinetic system matrix after subtracting scattering. -/
 def K := L - S
+/-- Unit input along the second coordinate. -/
 def q : E := ![0,1,0]
+/-- Exact kinetic correction for the input q. -/
 def x : E := ![0,9/25,12/25]
+/-- First POD mode of the example snapshot matrix. -/
 def U : Matrix (Fin 3) (Fin 1) ℝ := !![1;0;0]
+/-- First two POD modes, including the input direction. -/
 def W : Matrix (Fin 3) (Fin 2) ℝ := !![1,0;0,1;0,0]
+/-- Scalar-flux system matrix for the single direction. -/
 def F := (1 : Mat (Fin 3)) - L⁻¹ * S
 
 theorem coercive : Coercive 1 L := by
@@ -84,6 +91,7 @@ theorem exact : F *ᵥ (q+x) = q := by
   apply mulVec_injective_iff_isUnit.mpr units.1
   rw [apply_L,mulVec_add,corrections.1,K,sub_mulVec,sub_add_cancel]
 
+/-- Residual of the approximate inverse action obtained by adding z to q. -/
 def defect (z : E) := F *ᵥ (q+z) - q
 
 theorem defects : defect 0 = ![0,-9/26,-3/13] ∧ defect q = ![0,4/13,-6/13] := by
@@ -138,6 +146,7 @@ theorem covariance :
   ext i j; fin_cases i <;> fin_cases j <;>
     norm_num [C, Matrix.mul_apply, Fin.sum_univ_succ, diagonal_apply]
 
+/-- Singular values from the diagonal snapshot covariance, extended by zeros. -/
 def spectrum : ℕ → ℝ
   | 0 => Real.sqrt 2
   | 1 => Real.sqrt (43/25)

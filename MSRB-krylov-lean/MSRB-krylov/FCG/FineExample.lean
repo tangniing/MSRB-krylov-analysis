@@ -1,30 +1,40 @@
-/-
-(54)
-Test two different comparisons on explicit vectors to distinguish correction quality from the final energy error.
--/
 module
 
 public import «MSRB-krylov».FCG.TwoLevel
 public import «MSRB-krylov».FCG.Example
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
 
-@[expose] public section
+/-! (54) — Test two different comparisons on explicit vectors to distinguish correction quality
+from the final energy error. -/
+
+public section
 
 /-! Two counterexamples at e=(3,3,0) using the same A=I and W=(1,1,1)ᵀ.
 The diagonal matrices are the inverse fine actions. -/
-set_option autoImplicit false
 noncomputable section
 namespace «MSRB-krylov».FCG.FineExample
 open Matrix «MSRB-krylov».FCG.Example «MSRB-krylov».FCG.TwoLevel
 
+/-- Error to be corrected in the two-level comparison. -/
 def x : Vec := ![3,3,0]
+/-- Unit direction retained from the previous iteration. -/
 def old : Vec := ![0,0,1]
+/-- Direction table for a one-step memory window. -/
 def history : ℕ → Vec := fun _ => old
+/-- Energy pairing for the identity system. -/
 def B := energyForm A
+/-- Diagonal fine action that improves the raw correction. -/
 def fine : Matrix (Fin 3) (Fin 3) ℝ := diagonal ![2/3,1/3,1]
+/-- Oversized diagonal action used to test loss of accuracy. -/
 def large : Matrix (Fin 3) (Fin 3) ℝ := diagonal ![3,3,3]
+/-- Correction from the coarse space alone. -/
 def pureROM : Vec := romPrecond A W *ᵥ x
+/-- Multiplicative correction with fine action F followed by the coarse solve. -/
 def candidate (F : Matrix (Fin 3) (Fin 3) ℝ) : Vec := twoLevel A W x (F *ᵥ x)
+/-- Squared energy error after applying the correction directly. -/
 def errorSq (y : Vec) := B (x-y) (x-y)
+/-- Squared energy error after orthogonalization and an exact line search. -/
 def afterSq (m : ℕ) (y : Vec) :=
   let d := searchDir B 1 m y history
   let z := nextError B x d
@@ -54,7 +64,8 @@ theorem project (z : Vec) :
 theorem values :
     pureROM = ![2,2,2] ∧ candidate fine = ![3,2,1] ∧ candidate large = ![5,5,-4] := by
   simp only [pureROM, candidate, twoLevel, project]
-  simp only [A, one_mulVec, fine, large, Pi.sub_apply, mulVec_diagonal, show x 2 = 0 by rfl, mul_zero]
+  simp only [A, one_mulVec, fine, large, Pi.sub_apply, mulVec_diagonal, show x 2 =
+    0 by rfl, mul_zero]
   refine ⟨?_, ?_, ?_⟩ <;> ext i <;> fin_cases i <;>
     norm_num [x, mulVec_diagonal]
 

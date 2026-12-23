@@ -1,14 +1,13 @@
-/-
-Theorem 4.2, (62)–(63)
-Combine window orthogonality with Galerkin optimality. Start at exact_identity for the paper formula.
--/
 module
 
 public import «MSRB-krylov».FCG.Identity
 public import «MSRB-krylov».FCG.Window
 public import «MSRB-krylov».FCG.Galerkin
 
-@[expose] public section
+/-! Theorem 4.2, (62)–(63) — Combine window orthogonality with Galerkin optimality. Start at
+exact_identity for the paper formula. -/
+
+public section
 
 /-! # Theorem 4.2 (2), 29-page manuscript, equations (62) and (63)
 
@@ -106,7 +105,8 @@ theorem OneStep.zero_ratio_iff (H : OneStep B x u v) :
 theorem first_step (F : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hF : IsSPD F) (t : ℕ)
     (x u : V) (dirs : ℕ → V) (hu : u ≠ 0) (hg : F (x - u) u = 0) :
     let v := searchDir F t 0 u dirs
-    projectionRatioSq F u v = 0 ∧ stepSize F x v = 1 ∧ energyRatioSq F x v = relativeError F x u ^ 2 := by
+    projectionRatioSq F u v = 0 ∧ stepSize F x v = 1 ∧
+      energyRatioSq F x v = relativeError F x u ^ 2 := by
   have H := local_one_step F hF x u u hu hg (by simp) (by simp)
   rw [searchDir_zero]
   exact ⟨H.angle_zero_iff.mpr rfl, H.step_one_iff.mpr rfl, H.eq_iff.mpr rfl⟩

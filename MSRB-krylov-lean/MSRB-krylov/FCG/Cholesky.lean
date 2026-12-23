@@ -1,13 +1,12 @@
-/-
-Corollary 4.4, (72)–(76)
-Convert the correction energy to a squared forward-solve norm. The second part extends the factor while keeping the old basis columns fixed.
--/
 module
 
 public import «MSRB-krylov».FCG.Galerkin
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
+/-! Corollary 4.4, (72)–(76) — Convert the correction energy to a squared forward-solve norm.
+The second part extends the factor while keeping the old basis columns fixed. -/
+
+public section
 
 noncomputable section
 namespace «MSRB-krylov».FCG
@@ -17,7 +16,7 @@ variable {n p s : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 variable {A : Matrix n n ℝ} {W : Matrix n p ℝ} {L G : Matrix p p ℝ}
 
 /-- Squared Euclidean norm, in coordinates. -/
-def sqNorm (y : p → ℝ) : ℝ := y ⬝ᵥ y
+@[expose] def sqNorm (y : p → ℝ) : ℝ := y ⬝ᵥ y
 
 omit [DecidableEq p] in
 theorem sqNorm_eq (y : p → ℝ) : sqNorm y = ‖WithLp.toLp 2 y‖ ^ 2 := by
@@ -96,13 +95,15 @@ theorem cholesky_evaluation (hA : A.PosDef) (hW : Function.Injective W.mulVec)
   have hw := correction_energy hA hW e
   have hpy := galerkin_pythagoras hA hW e
   dsimp only at hw hpy
-  rw [romError, relativeError, div_pow, hpy, hw, forward_energy (gram_posDef hA W hW) hL,
+  rw [romError, ite_eq_right he, relativeError, div_pow, hpy, hw,
+    forward_energy (gram_posDef hA W hW) hL,
     energyNorm_sq _ (energyForm_isSPD hA), energyForm_apply, dotProduct_comm e,
     sub_div, div_self hp.ne']
 
 /-! ## Adding s POD columns, preserving the old coordinates. -/
 variable {U : Matrix n s ℝ} {B : Matrix s p ℝ} {C : Matrix s s ℝ}
 
+/-- Concatenate the old basis and the new columns using a disjoint union of indices. -/
 def appendBasis (W : Matrix n p ℝ) (U : Matrix n s ℝ) : Matrix n (p ⊕ s) ℝ :=
   Matrix.of fun i => Sum.elim (W i) (U i)
 
@@ -136,6 +137,7 @@ theorem new_block_unit (h : IsUnit (fromBlocks L 0 B C)) : IsUnit C := by
   rw [isUnit_iff_isUnit_det, det_fromBlocks_zero₁₂] at h
   exact (isUnit_iff_isUnit_det C).mpr (isUnit_of_mul_isUnit_right h)
 
+/-- New part of the forward solution after subtracting the old block's contribution. -/
 def newForward (B : Matrix s p ℝ) (C : Matrix s s ℝ) (y : p → ℝ) (gNew : s → ℝ) :=
   C⁻¹ *ᵥ (gNew - B *ᵥ y)
 
@@ -168,7 +170,8 @@ theorem schur_posDef (hA : A.PosDef) (hW : Function.Injective W.mulVec)
   apply posDef_iff_dotProduct_mulVec.mpr; constructor
   · unfold IsHermitian
     rw [conjTranspose_eq_transpose_of_trivial, transpose_sub, transpose_mul,
-      transpose_mul, transpose_mul, transpose_transpose, transpose_transpose, ht, ← Matrix.mul_assoc]
+      transpose_mul, transpose_mul, transpose_transpose, transpose_transpose, ht,
+        ← Matrix.mul_assoc]
   intro y hy
   let x := (Lᵀ)⁻¹ *ᵥ (-(Bᵀ *ᵥ y))
   have hx : Lᵀ *ᵥ x = -(Bᵀ *ᵥ y) := inv_solve hu _

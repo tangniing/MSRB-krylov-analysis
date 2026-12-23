@@ -5,12 +5,13 @@ public import TauCeti.Analysis.Matrix.Sqrt
 
 /-! Split an orthonormal factorization at any retained rank. The split uses
 the original right singular vectors, including when the tail is empty. -/
-@[expose] public section
+public section
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».FCG.POD
 variable {d N l s : ℕ} {H : Matrix (Fin d) (Fin d) ℝ}
 
+/-- Keep the first l columns of a weighted mode matrix. -/
 def headModes (U : Matrix (Fin d) (Fin (l+s)) ℝ) : Matrix (Fin d) (Fin l) ℝ :=
   U.submatrix id (Fin.castAdd s)
 
@@ -27,8 +28,10 @@ theorem head_gram (U : Matrix (Fin d) (Fin (l+s)) ℝ) (hu : Uᵀ * H * U = 1) :
   ext i j
   have he := column_energy U hu (Fin.castAdd s i) (Fin.castAdd s j)
   rw [Matrix.mul_assoc]
-  simpa [headModes, energyForm_apply, Matrix.mul_apply, Matrix.one_apply, dotProduct, mulVec] using he
+  simpa [headModes, energyForm_apply, Matrix.mul_apply, Matrix.one_apply, dotProduct,
+    mulVec] using he
 
+/-- Extract retained coefficients and discarded modes from a snapshot factorization. -/
 def fromFactors (e : Fin N → Fin d → ℝ) (U : Matrix (Fin d) (Fin (l+s)) ℝ)
     (V : Matrix (Fin N) (Fin (l+s)) ℝ) (σ : Fin (l+s) → ℝ)
     (hu : Uᵀ * H * U = 1) (hv : ∀ j, ∑ i, (V i j)^2 = 1)
@@ -73,7 +76,8 @@ theorem weighted_data (hH : H.PosDef) (e : Fin N → Fin d → ℝ)
       calc
         _ = hH.invSqrt * (CFC.sqrt H * snapshot H e) := by
           rw [← Matrix.mul_assoc, hH.invSqrt_mul_sqrt, Matrix.one_mul]
-        _ = _ := by rw [((Matrix.CompactSVD.isCompactSVD_def _ _).mp hD).2.2.2, Matrix.CompactSVD.eval_def]; simp only [Matrix.mul_assoc]
+        _ = _ := by rw [((Matrix.CompactSVD.isCompactSVD_def _ _).mp hD).2.2.2,
+          Matrix.CompactSVD.eval_def]; simp only [Matrix.mul_assoc]
     have hx' := congrArg (fun X : Matrix (Fin d) (Fin N) ℝ => X a i) hx
     change normalized H (e i) a = _ at hx'
     rw [Matrix.mul_apply] at hx'
@@ -85,7 +89,8 @@ theorem canonical_data (hH : H.PosDef) (e : Fin N → Fin d → ℝ) (hr : min d
     let D := (Matrix.canonicalThinSVD (CFC.sqrt H * snapshot H e)).castRank hr
     let W := headModes (hH.invSqrt * D.U)
     Function.Injective W.mulVec ∧ Nonempty (TailData H W e (D.s ∘ Fin.natAdd l : Fin s → ℝ)) :=
-  weighted_data hH e _ (((Matrix.CompactSVD.isOrderedThinSVD_def _ _).mp (Matrix.isOrderedThinSVD_canonicalThinSVD _)).1.castRank hr)
+  weighted_data hH e _ (((Matrix.CompactSVD.isOrderedThinSVD_def _ _).mp
+    (Matrix.isOrderedThinSVD_canonicalThinSVD _)).1.castRank hr)
 
 /-- The sample bound for an ordered thin SVD without an externally supplied
 TailData witness or a separate basis-rank hypothesis. -/

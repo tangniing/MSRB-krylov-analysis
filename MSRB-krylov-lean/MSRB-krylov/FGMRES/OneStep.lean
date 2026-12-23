@@ -1,14 +1,13 @@
-/-
-Proposition 3.1, (19)–(22)
-Construct a trial residual from the previous FFOM residual, then use FGMRES minimality.
--/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
+/-! Proposition 3.1, (19)–(22) — Construct a trial residual from the previous FFOM residual,
+then use FGMRES minimality. -/
+
+public section
 
 /-!
 # Proposition 3.1 — FFOM-based one-step bound (19)
@@ -20,34 +19,35 @@ Only its action and the normalization of q are needed. No assumption of
 linearity, constancy, or invertibility is imposed on the preconditioners.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace «MSRB-krylov».FGMRES
 
+/-- Real coefficient vectors for k trial columns. -/
 abbrev Coeff (k : ℕ) := Fin k → ℝ
 variable {k : ℕ} {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable (A : V →ₗ[ℝ] V) (Z Q : Coeff k →ₗ[ℝ] V) (z q r₀ : V)
 variable (H : Matrix (Fin k) (Fin k) ℝ) (β : ℝ)
 
 /-- First k entries of β e₁. For k = 0 the vector is empty. -/
-def rhs (k : ℕ) (β : ℝ) : Coeff k := fun i => if i.val = 0 then β else 0
+@[expose] def rhs (k : ℕ) (β : ℝ) : Coeff k := fun i => if i.val = 0 then β else 0
 
 /-- FFOM coefficients, with the empty solve interpreted in dimension zero. -/
-def ffomCoeff (H : Matrix (Fin k) (Fin k) ℝ) (β : ℝ) : Coeff k :=
+@[expose] def ffomCoeff (H : Matrix (Fin k) (Fin k) ℝ) (β : ℝ) : Coeff k :=
   H⁻¹.mulVec (rhs k β)
 
 theorem ffom_solve (hH : IsUnit H.det) :
     H.mulVec (ffomCoeff H β) = rhs k β := by
   rw [ffomCoeff, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv H hH, Matrix.one_mulVec]
 
-def ffomResidual : V := r₀ - A (Z (ffomCoeff H β))
+/-- Full residual at the projected FFOM solution. -/
+@[expose] def ffomResidual : V := r₀ - A (Z (ffomCoeff H β))
 
 /-- The extended trial basis [Z, z] acts on the coefficient pair (y,c). -/
 def extendBasis : Coeff k × ℝ →ₗ[ℝ] V :=
   Z.coprod (LinearMap.toSpanSingleton ℝ V z)
 
 /-- The FGMRES residual is the part orthogonal to range(A [Z,z]). -/
-def fgResidual : V :=
+@[expose] def fgResidual : V :=
   r₀ - (LinearMap.range (A.comp (extendBasis Z z))).starProjection r₀
 
 /-- This residual is attained by an actual trial update, even at rank loss. -/
@@ -111,7 +111,7 @@ open Matrix
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- Matrix of basis columns, with a Euclidean (ℓ²) output norm. -/
-def basisMap (B : Matrix I (Fin k) ℝ) : Coeff k →ₗ[ℝ] EuclideanSpace ℝ I :=
+@[expose] def basisMap (B : Matrix I (Fin k) ℝ) : Coeff k →ₗ[ℝ] EuclideanSpace ℝ I :=
   (WithLp.linearEquiv 2 ℝ (I → ℝ)).symm.toLinearMap.comp B.mulVecLin
 
 /-- Matrix form of Proposition 3.1. The final row dᵀ of the previous

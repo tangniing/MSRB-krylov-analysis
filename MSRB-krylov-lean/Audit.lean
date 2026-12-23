@@ -384,3 +384,31 @@ import «MSRB-krylov»
 
 #eval IO.println "\n--- FGMRES/Residuals.lean | Algorithm 1 | Arnoldi Gram matrix ---"
 #print axioms «MSRB-krylov».FGMRES.Arnoldi.gram_arnoldi
+
+#eval IO.println "\n--- Assembly, selection and concrete examples ---"
+
+#eval IO.println "\n--- FCG/Galerkin.lean ---"
+#print axioms «MSRB-krylov».FCG.romError_zero
+
+#eval IO.println "\n--- FCG/IPCG.lean ---"
+#print axioms «MSRB-krylov».FCG.IPCG.regular_example
+
+#eval IO.println "\n--- FCG/POD.lean ---"
+#print axioms «MSRB-krylov».FCG.POD.normalized_zero
+
+#eval IO.println "\n--- FGMRES/Example.lean ---"
+#print axioms «MSRB-krylov».FGMRES.Arnoldi.shear_run
+
+#eval IO.println "\n--- RTE/Assembly.lean ---"
+#print axioms «MSRB-krylov».RTE.snapshot_average
+#print axioms «MSRB-krylov».RTE.signed_defect
+#print axioms «MSRB-krylov».RTE.assembled_bound
+
+#eval IO.println "\n--- RTE/Characteristics.lean ---"
+#print axioms «MSRB-krylov».RTE.Cell.slab_example
+
+#eval IO.println "\n--- RTE/UpwindDG.lean ---"
+#print axioms «MSRB-krylov».RTE.DG.unit_cell
+
+#eval IO.println "\n--- Selection/FCG.lean ---"
+#print axioms «MSRB-krylov».Selection.selected_galerkin

@@ -1,13 +1,12 @@
-/-
-Lemma 4.1 and (61)
-Prove local optimality and contraction for a general preconditioner under the relative error hypothesis.
--/
 module
 
 public import «MSRB-krylov».FCG.Window
 public import «MSRB-krylov».FCG.Galerkin
 
-@[expose] public section
+/-! Lemma 4.1 and (61) — Prove local optimality and contraction for a general preconditioner
+under the relative error hypothesis. -/
+
+public section
 
 /-! # Lemma 4.1 and Theorem 4.2(1)
 The local space includes the current direction. No Galerkin equation is required.
@@ -16,6 +15,7 @@ noncomputable section
 namespace «MSRB-krylov».FCG
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
+/-- Span of the retained directions together with the current search direction. -/
 def localSpace (t m : ℕ) (d : ℕ → V) : Submodule ℝ V :=
   Submodule.span ℝ (d '' {k | k = m ∨ k ∈ retainedIndices t m})
 

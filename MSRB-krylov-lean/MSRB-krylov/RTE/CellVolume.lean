@@ -1,30 +1,31 @@
-/-
-Remark 3.7
-Sum local face balances, cancel shared fluxes and convert the volume estimate to Euclidean coordinates.
--/
 module
 
 public import «MSRB-krylov».RTE.SweepFree
 public import Mathlib.Algebra.Order.Star.Real
 
-@[expose] public section
+/-! Remark 3.7 — Sum local face balances, cancel shared fluxes and convert the volume estimate
+to Euclidean coordinates. -/
+
+public section
 
 /-! Remark 3.7. A port pairs opposite faces in one coordinate direction.
 For each direction, wrap each Cartesian line into a permutation and set
 the incoming value at the first cell to zero. b is projected face area. -/
-set_option autoImplicit false
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».RTE.Cell
 variable {I D : Type*} [Fintype I] [Fintype D]
 variable (V σ x g : Vec I) (b u v : I → D → ℝ)
 
-def Energy : Prop := (∑ i, V i * σ i * x i ^ 2) ≤ ∑ i, V i * x i * g i
+/-- Cell-volume energy bound comparing total interaction with source work. -/
+@[expose] def Energy : Prop := (∑ i, V i * σ i * x i ^ 2) ≤ ∑ i, V i * x i * g i
 
-def Links : Prop := (∀ i d, 0 ≤ b i d) ∧
+/-- Nonnegative face weights with matched interior traces and zero inflow. -/
+@[expose] def Links : Prop := (∀ i d, 0 ≤ b i d) ∧
   ∀ d, ∃ p : Equiv.Perm I, ∀ i, u i d = 0 ∨ (u i d = v (p i) d ∧ b i d = b (p i) d)
 
-def leakage (i : I) := ∑ d, b i d * (v i d ^ 2 - u i d ^ 2)
+/-- Weighted outgoing minus incoming squared flux in cell i. -/
+@[expose] def leakage (i : I) := ∑ d, b i d * (v i d ^ 2 - u i d ^ 2)
 
 theorem telescope (hl : Links b u v) : 0 ≤ ∑ i, leakage b u v i := by
   unfold leakage
@@ -83,6 +84,7 @@ theorem matrix_energy (L : Mat I) (he : ∀ z, Energy V σ z (L *ᵥ z)) :
   simpa only [dotProduct, mulVec_diagonal, pow_two, mul_assoc, mul_left_comm, mul_comm]
     using (show (∑ i, V i * σ i * z i ^ 2) ≤ ∑ i, V i * z i * (L *ᵥ z) i from he z)
 
+/-- Multiply each coordinate by the square root of its cell volume. -/
 def scale (z : Vec I) : Vec I := fun i => Real.sqrt (V i) * z i
 
 omit [DecidableEq I] [Fintype I] in

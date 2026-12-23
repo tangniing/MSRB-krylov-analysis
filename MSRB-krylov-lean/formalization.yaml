@@ -1,0 +1,62 @@
+version: "v0.4"
+project:
+  name: MSRB-krylov
+  description: Lean proofs of residual and energy bounds for multispace reduced basis preconditioners.
+  authors:
+    - tangniing
+  license: MIT
+  url: https://github.com/tangniing/MSRB-krylov-analysis
+  lean_toolchain: leanprover/lean4:v4.37.1
+sources:
+  - title: Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods
+    authors:
+      - Ning Tang
+      - Zhichao Peng
+    id: "sha256:75ab1378f27e49d1014fb30bae036a5d790551687332554a3f88fede2a152439"
+    type: article
+    relationship: formalizes
+    author_endorsement: other
+    year: 2026
+    source_category: other
+    location: Sections 3 and 4 and supporting algorithms
+    note: >-
+      Local 29-page manuscript, Analysis_Trajectory_ROM (2).pdf, compiled on 2026-12-23.
+      The manuscript license and author endorsement are undocumented.
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      tool_setup: Local formalize skill and the Lean project's pinned PaperLib checks.
+status:
+  scope: >-
+    Finite-dimensional residual bounds, discrete transport, FCG contraction,
+    Cholesky evaluation, weighted POD tails and rank selection for evaluated samples.
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: «MSRB-krylov».FGMRES.one_step_bound_matrix
+      file: MSRB-krylov/FGMRES/OneStep.lean
+    - declaration: «MSRB-krylov».RTE.assembled_bound
+      file: MSRB-krylov/RTE/Assembly.lean
+    - declaration: «MSRB-krylov».FCG.exact_identity
+      file: MSRB-krylov/FCG/Theorem.lean
+    - declaration: «MSRB-krylov».FCG.one_step_bounds
+      file: MSRB-krylov/FCG/Theorem.lean
+    - declaration: «MSRB-krylov».FCG.canonical_evaluation
+      file: MSRB-krylov/FCG/Canonical.lean
+    - declaration: «MSRB-krylov».FCG.POD.canonical_pod_bound
+      file: MSRB-krylov/FCG/Weighted.lean
+    - declaration: «MSRB-krylov».Selection.selected_galerkin
+      file: MSRB-krylov/Selection/FCG.lean
+fidelity:
+  divergences: >-
+    Zero errors contribute zero to the selection score and have zero normalized columns.
+    Relative errors are interpreted for nonzero samples. The proofs use exact arithmetic
+    and exclude numerical experiments and end-to-end solver scheduling.
+review:
+  status: agent-reviewed
+  notes: Local Lean build, signature comparison, PaperLib checks and manuscript crosswalk.

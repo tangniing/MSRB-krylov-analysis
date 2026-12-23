@@ -2,7 +2,7 @@ module
 public import «MSRB-krylov».FGMRES.Residuals
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.FlexibleGMRES
 
-@[expose] public section
+public section
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».FGMRES.Arnoldi

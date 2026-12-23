@@ -1,36 +1,6 @@
 Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
-✔ [10257/10317] Built «MSRB-krylov».FCG.Core (3.3s)
-✔ [10259/10317] Built «MSRB-krylov».RTE.SweepFree (2.3s)
-✔ [10261/10317] Built «MSRB-krylov».FGMRES.OneStep (2.6s)
-✔ [10263/10317] Built «MSRB-krylov».FCG.Window (1.7s)
-✔ [10265/10317] Built «MSRB-krylov».FCG.Galerkin (2.3s)
-✔ [10267/10317] Built «MSRB-krylov».RTE.CellVolume (1.9s)
-✔ [10269/10317] Built «MSRB-krylov».RTE.Comparison (2.0s)
-✔ [10271/10317] Built «MSRB-krylov».RTE.UpwindDG (2.1s)
-✔ [10273/10317] Built «MSRB-krylov».FGMRES.Accuracy (2.4s)
-✔ [10275/10317] Built «MSRB-krylov».FCG.Local (1.9s)
-✔ [10277/10317] Built «MSRB-krylov».FCG.Cholesky (2.2s)
-✔ [10279/10317] Built «MSRB-krylov».FCG.POD (2.1s)
-✔ [10281/10317] Built «MSRB-krylov».FCG.Identity (4.7s)
-✔ [10283/10317] Built «MSRB-krylov».FGMRES.Offline (1.6s)
-✔ [10285/10317] Built «MSRB-krylov».RTE.Characteristics (2.6s)
-✔ [10287/10317] Built «MSRB-krylov».FGMRES.Arnoldi (2.4s)
-✔ [10289/10317] Built «MSRB-krylov».FCG.Canonical (1.5s)
-✔ [10291/10317] Built «MSRB-krylov».FCG.Theorem (1.6s)
-✔ [10293/10317] Built «MSRB-krylov».Selection.Rank (1.6s)
-✔ [10295/10317] Built «MSRB-krylov».FCG.Weighted (2.2s)
-✔ [10297/10317] Built «MSRB-krylov».FCG.TwoLevel (1.0s)
-✔ [10299/10317] Built «MSRB-krylov».FCG.IPCG (1.9s)
-✔ [10301/10317] Built «MSRB-krylov».FCG.Example (2.2s)
-✔ [10303/10317] Built «MSRB-krylov».Selection.Loop (2.3s)
-✔ [10305/10317] Built «MSRB-krylov».FGMRES.Residuals (3.8s)
-✔ [10307/10317] Built «MSRB-krylov».Selection.Nonmonotone (3.5s)
-✔ [10309/10317] Built «MSRB-krylov».Selection.FCG (1.5s)
-✔ [10311/10317] Built «MSRB-krylov».FCG.FineExample (1.8s)
-✔ [10313/10317] Built «MSRB-krylov».FGMRES.PaperLib (1.4s)
-✔ [10315/10317] Built «MSRB-krylov» (1.1s)
-Build completed successfully (10317 jobs).
-Original type fingerprints matched for 298 declarations.
+Build completed successfully (10321 jobs).
+Baseline verified for 298 declarations (2 generalized).
 
 ======= FCG | Energy error and contraction (Section 4) =======
 
@@ -412,4 +382,32 @@ Original type fingerprints matched for 298 declarations.
 
 --- FGMRES/Residuals.lean | Algorithm 1 | Arnoldi Gram matrix ---
 '«MSRB-krylov».FGMRES.Arnoldi.gram_arnoldi' depends on axioms: [propext, Classical.choice, Quot.sound]
-Axiom checks passed for 311 declarations.
+
+--- Assembly, selection and concrete examples ---
+
+--- FCG/Galerkin.lean ---
+'«MSRB-krylov».FCG.romError_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/IPCG.lean ---
+'«MSRB-krylov».FCG.IPCG.regular_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/POD.lean ---
+'«MSRB-krylov».FCG.POD.normalized_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/Example.lean ---
+'«MSRB-krylov».FGMRES.Arnoldi.shear_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/Assembly.lean ---
+'«MSRB-krylov».RTE.snapshot_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.signed_defect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.assembled_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/Characteristics.lean ---
+'«MSRB-krylov».RTE.Cell.slab_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/UpwindDG.lean ---
+'«MSRB-krylov».RTE.DG.unit_cell' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- Selection/FCG.lean ---
+'«MSRB-krylov».Selection.selected_galerkin' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom checks passed for 321 declarations.

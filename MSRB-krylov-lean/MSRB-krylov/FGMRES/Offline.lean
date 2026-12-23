@@ -1,12 +1,11 @@
-/-
-(12)–(15), (25), (51)
-Check inverse-action updates, affine assembly and reduction over evaluated samples.
--/
 module
 
 public import «MSRB-krylov».FGMRES.Accuracy
 
-@[expose] public section
+/-! (12)–(15), (25), (51) — Check inverse-action updates, affine assembly and reduction over
+evaluated samples. -/
+
+public section
 
 /-! # Offline inverse updates, affine assembly and sample-wise acceptance -/
 namespace «MSRB-krylov».FGMRES

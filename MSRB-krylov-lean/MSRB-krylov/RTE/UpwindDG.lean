@@ -1,31 +1,36 @@
-/-
-(35), (44)
-Derive discrete coercivity from the element identity and matched face contributions.
--/
 module
 
 public import «MSRB-krylov».RTE.SweepFree
+import Mathlib.Tactic.NormNum
 
-@[expose] public section
+/-! (35), (44) — Derive discrete coercivity from the element identity and matched face
+contributions. -/
+
+public section
 
 /-! Upwind DG weak form, (35). Each face node occurs once. Its signed speed
 includes the surface weight. Set the exterior trace vector to zero on the
 physical boundary (homogeneous inflow), with arbitrary exterior cell label.
 The only differentiation hypothesis is the cell Green formula on basis pairs. -/
-set_option autoImplicit false
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».RTE.DG
 variable {I C F V : Type*} [Fintype I] [Fintype C] [DecidableEq C] [Fintype F] [Fintype V]
 
+/-- Cell incidences and trace functionals at oriented face quadrature points. -/
 structure Mesh (I C F : Type*) where
+  /-- Cell on the first side of an oriented face. -/
   left : F → C
+  /-- Cell on the second side of an oriented face. -/
   right : F → C
+  /-- Coefficients of the trace functional on the first side. -/
   u : F → Vec I
+  /-- Coefficients of the trace functional on the second side. -/
   v : F → Vec I
 
 variable (m : Mesh I C F) (b : F → ℝ) (G : C → Mat I)
 
+/-- Rank-one matrix representing the square of a trace. -/
 def outer (u : Vec I) := vecMulVec u u
 
 /-- G is the strong derivative integrated against a test function.
@@ -34,8 +39,10 @@ def Green : Prop := ∀ c, G c + (G c)ᵀ =
   ∑ f, ((if m.left f = c then b f else 0) • outer (m.u f) -
         (if m.right f = c then b f else 0) • outer (m.v f))
 
+/-- Trace selected by the sign of the normal streaming speed. -/
 def up (f : F) := if 0 ≤ b f then m.u f else m.v f
 
+/-- Discrete upwind face flux minus the transposed volume derivative. -/
 def streaming : Mat I :=
   (∑ f, b f • vecMulVec (m.u f - m.v f) (up m b f)) - (∑ c, G c)ᵀ
 
@@ -84,6 +91,7 @@ theorem energy (hg : Green m b G) (x : Vec I) :
   intro f _
   rw [smul_mulVec, dotProduct_smul, smul_eq_mul, rank_one, face]
 
+/-- Symmetric part of a real spatial matrix. -/
 def symmPart (M : Mat I) := (1/2 : ℝ) • (M + Mᵀ)
 
 omit [Fintype I] in
@@ -100,7 +108,9 @@ theorem streaming_psd (hg : Green m b G) : (symmPart (streaming m b G)).PosSemid
   linarith
 
 variable (φ : V → Vec I) (w σ : V → ℝ) {s : ℝ}
+/-- Quadrature mass matrix assembled from basis values and weights. -/
 def mass : Mat I := ∑ p, w p • outer (φ p)
+/-- Mass matrix weighted by the total cross section. -/
 def total : Mat I := mass φ (fun p => w p * σ p)
 
 omit [Fintype I] in
@@ -149,7 +159,8 @@ theorem balance (hg : Green m b G) :
     symmPart (streaming m b G + total φ w σ) = symmPart (streaming m b G) + total φ w σ ∧
     (symmPart (streaming m b G + total φ w σ) - total φ w σ).PosSemidef := by
   have ht : (total φ w σ)ᵀ = total φ w σ := mass_transpose φ _
-  have he : symmPart (streaming m b G + total φ w σ) = symmPart (streaming m b G) + total φ w σ := by
+  have he : symmPart (streaming m b G + total φ w σ) =
+    symmPart (streaming m b G) + total φ w σ := by
     rw [symmPart, symmPart, transpose_add, ht]
     ext i j
     simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
@@ -163,7 +174,8 @@ theorem coercivity (hg : Green m b G) (hw : ∀ p, 0 ≤ w p) (hs : ∀ p, s ≤
     (total φ w σ - s • (1 : Mat I)).PosSemidef ∧ (total φ w σ).PosDef ∧
     (s • (1 : Mat I)).PosDef := by
   obtain ⟨ht,hl⟩ := reaction φ w σ hw hs h0 hm
-  refine ⟨streaming_psd m b G hg, (balance m b G φ w σ hg).2, hl, ht, posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩⟩
+  refine ⟨streaming_psd m b G hg, (balance m b G φ w σ hg).2, hl, ht,
+    posDef_iff_dotProduct_mulVec.mpr ⟨?_, ?_⟩⟩
   · unfold IsHermitian; simp
   · intro x hx
     have ha : 0 ≤ x ⬝ᵥ x := by rw [← l2_sq]; exact sq_nonneg _
@@ -171,6 +183,7 @@ theorem coercivity (hg : Green m b G) (hw : ∀ p, 0 ≤ w p) (hs : ∀ p, s ≤
     simpa [smul_mulVec, dotProduct_smul] using mul_pos h0 hp
 
 variable {J K : Type*} [Fintype J] [Fintype K] [DecidableEq K]
+/-- Directional operator combining upwind streaming and total interaction. -/
 def transport (B : J → F → ℝ) (D : J → C → Mat I) (j : J) :=
   streaming m (B j) (D j) + total φ w σ
 
@@ -188,5 +201,29 @@ theorem sweep_free (B : J → F → ℝ) (D : J → C → Mat I)
   obtain ⟨ht,hl⟩ := reaction φ w σ hw hs h0 hm
   exact sweep_free_bound_matrix (L := transport m φ w σ B D) ht
     (fun j => (balance m (B j) (D j) φ w σ (hg j)).2) h0 hl hwω hsω S hA hR W q
+
+/-- A constant basis on a unit cell with two opposite boundary normals.
+The volume derivative vanishes and the outflow contributes a unit streaming matrix. -/
+theorem unit_cell :
+    ∃ (m : Mesh Unit Unit Bool) (b : Bool → ℝ) (φ : Unit → Vec Unit),
+      Green m b (fun _ => 0) ∧ mass φ (fun _ => 1) = 1 ∧
+      streaming m b (fun _ => 0) = 1 ∧
+      (total φ (fun _ => 1) (fun _ => 2)).PosDef := by
+  let φ : Unit → Vec Unit := fun _ _ => 1
+  let m : Mesh Unit Unit Bool :=
+    ⟨fun _ => (), fun _ => (), fun _ _ => 1, fun _ _ => 0⟩
+  let speed : Bool → ℝ := fun f => if f then 1 else -1
+  have hg : Green m speed (fun _ => 0) := by
+    intro c
+    ext i j
+    simp [m, speed, outer]
+  have hm : mass φ (fun _ => 1) = 1 := by
+    ext i j
+    simp [mass, φ, outer, vecMulVec]
+  refine ⟨m, speed, φ, hg, hm, ?_, ?_⟩
+  · ext i j
+    norm_num [streaming, m, speed, up, vecMulVec]
+  · exact (reaction φ (fun _ => 1) (fun _ => 2) (fun _ => zero_le_one)
+      (fun _ => le_rfl) (by norm_num) hm).1
 
 end «MSRB-krylov».RTE.DG

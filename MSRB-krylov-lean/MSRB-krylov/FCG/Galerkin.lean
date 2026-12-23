@@ -1,7 +1,3 @@
-/-
-(52)–(53)
-Derive energy orthogonality from the reduced equation and connect it to the inverse formula.
--/
 module
 
 public import «MSRB-krylov».FCG.Core
@@ -9,7 +5,10 @@ public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 import PaperLib.NumericalAnalysis.ModelReduction.ReducedBasisProjection
 
-@[expose] public section
+/-! (52)–(53) — Derive energy orthogonality from the reduced equation and connect it to the
+inverse formula. -/
+
+public section
 
 /-! # Matrix form of the algorithm
 The bridge from (52) requires the reduced equation itself. Full column rank
@@ -23,7 +22,7 @@ open Matrix
 variable {n p : Type*} [Fintype n] [DecidableEq n] [Fintype p]
 
 /-- The matrix-induced bilinear form, with the ordinary real dot product. -/
-def energyForm (A : Matrix n n ℝ) : (n → ℝ) →ₗ[ℝ] (n → ℝ) →ₗ[ℝ] ℝ :=
+@[expose] def energyForm (A : Matrix n n ℝ) : (n → ℝ) →ₗ[ℝ] (n → ℝ) →ₗ[ℝ] ℝ :=
   Matrix.toLinearMap₂' ℝ A
 
 theorem energyForm_apply (A : Matrix n n ℝ) (x y : n → ℝ) :
@@ -33,7 +32,8 @@ theorem energyForm_isSPD {A : Matrix n n ℝ} (hA : A.PosDef) : IsSPD (energyFor
   constructor
   · intro x y
     have ht : Aᵀ = A := (conjTranspose_eq_transpose_of_trivial A).symm.trans hA.1.eq
-    rw [energyForm_apply, energyForm_apply, dotProduct_mulVec, ← mulVec_transpose, ht, dotProduct_comm]
+    rw [energyForm_apply, energyForm_apply, dotProduct_mulVec, ← mulVec_transpose, ht,
+      dotProduct_comm]
   · intro x hx
     rw [energyForm_apply]
     simpa only [star_trivial] using hA.dotProduct_mulVec_pos hx
@@ -55,7 +55,7 @@ theorem galerkin_test {A : Matrix n n ℝ} (hA : A.PosDef) (W : Matrix n p ℝ)
     dotProduct_neg, hz, neg_zero]
 
 /-- The pure ROM preconditioner in (53). -/
-def romPrecond [DecidableEq p] (A : Matrix n n ℝ) (W : Matrix n p ℝ) : Matrix n n ℝ :=
+@[expose] def romPrecond [DecidableEq p] (A : Matrix n n ℝ) (W : Matrix n p ℝ) : Matrix n n ℝ :=
   W * (Wᵀ * A * W)⁻¹ * Wᵀ
 
 omit [DecidableEq n] in
@@ -78,8 +78,13 @@ theorem rom_reduced [DecidableEq p] {A : Matrix n n ℝ} (hA : A.PosDef)
   · rw [romPrecond, ← mulVec_mulVec, ← mulVec_mulVec]
   · rw [mulVec_mulVec _ (Wᵀ * A * W), Matrix.mul_nonsing_inv _ hunit, one_mulVec]
 
-/-- Relative Galerkin error for the reduced basis W, shared by §4.3 and the POD estimate. -/
-def romError [DecidableEq p] (A : Matrix n n ℝ) (W : Matrix n p ℝ) (e : n → ℝ) :=
-  relativeError (energyForm A) e (romPrecond A W *ᵥ (A *ᵥ e))
+/-- Relative Galerkin error for the reduced basis W, with score zero for a converged sample. -/
+@[expose] def romError [DecidableEq p] (A : Matrix n n ℝ) (W : Matrix n p ℝ) (e : n → ℝ) :=
+  if e = 0 then 0 else relativeError (energyForm A) e (romPrecond A W *ᵥ (A *ᵥ e))
+
+/-- A converged sample contributes zero without forming a ratio or solving a system. -/
+theorem romError_zero [DecidableEq p] (A : Matrix n n ℝ) (W : Matrix n p ℝ) :
+    romError A W 0 = 0 := by
+  simp [romError]
 
 end «MSRB-krylov».FCG

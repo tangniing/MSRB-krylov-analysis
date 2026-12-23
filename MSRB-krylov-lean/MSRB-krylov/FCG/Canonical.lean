@@ -2,11 +2,11 @@ module
 
 public import «MSRB-krylov».FCG.Cholesky
 public import PaperLib.NumericalAnalysis.LinearAlgebra.BlockCholesky
-public import PaperLib.NumericalAnalysis.ModelReduction.ReducedBasisProjection
+import PaperLib.NumericalAnalysis.ModelReduction.ReducedBasisProjection
 
 /-! Corollary 4.4 with a factor constructed by PaperLib. The original result
 still accepts any supplied factor over any finite reduced index type. -/
-@[expose] public section
+public section
 noncomputable section
 open Matrix
 open PaperLib.ReducedBasis

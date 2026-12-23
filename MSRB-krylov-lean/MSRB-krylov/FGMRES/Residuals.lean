@@ -1,25 +1,23 @@
-/-
-Algorithm 1, (18)–(23)
-Use the unnormalized remainder to prove the norm identities and handle current-step breakdown.
--/
 module
 
 public import «MSRB-krylov».FGMRES.Arnoldi
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Ring
 
 import PaperLib.NumericalAnalysis.LinearAlgebra.Sparsity.Frobenius
 
-@[expose] public section
+/-! Algorithm 1, (18)–(23) — Use the unnormalized remainder to prove the norm identities and
+handle current-step breakdown. -/
+
+public section
 
 /-! Algorithm 1, lines 13–20. Here m = k+1. Only the first k
 normalizations after initialization are needed. The last work vector can vanish. -/
-set_option autoImplicit false
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».FGMRES.Arnoldi
 variable {I : Type*} [Fintype I] {k : ℕ} {Q : ℕ → EuclideanSpace ℝ I}
 
-set_option linter.unusedSectionVars false in
+omit [Fintype I] in
 theorem synth (y : Coeff k) :
     basisMap (cols Q k) y = ∑ i : Fin k, y i • Q i.val := by
   ext a
@@ -29,6 +27,7 @@ theorem synth (y : Coeff k) :
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
 variable {P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I}
+omit [Fintype I] in
 theorem append_trial (y : Coeff (k+1)) :
     basisMap (trial P Q (k+1)) y =
     basisMap (trial P Q k) (fun i => y i.castSucc) + y (Fin.last k) • P k (Q k) := by
@@ -42,11 +41,13 @@ local notation "B" => H A P Q (k+1) (k+1)
 local notation "T" => H A P Q (k+1) (k+2)
 local notation "w" => work A P Q k
 
-def full (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+/-- Physical residual of a trial vector after appending the current column. -/
+@[expose] def full (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (Q : ℕ → EuclideanSpace ℝ I) (r : EuclideanSpace ℝ I) (y : Coeff (k+1)) :=
   r - A.toEuclideanLin (basisMap (trial P Q (k+1)) y)
 
-def small (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+/-- Residual in the rectangular Hessenberg least-squares problem. -/
+@[expose] def small (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (Q : ℕ → EuclideanSpace ℝ I) (r : EuclideanSpace ℝ I) (y : Coeff (k+1)) :
     EuclideanSpace ℝ (Fin (k+2)) :=
   WithLp.toLp 2 (rhs (k+2) ‖r‖ - (H A P Q (k+1) (k+2)).mulVec y)

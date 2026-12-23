@@ -88,3 +88,31 @@ elab "#statement " id:ident : command => liftTermElabM do
 #statement «MSRB-krylov».FGMRES.Arnoldi.paperlib_norm
 #statement «MSRB-krylov».FGMRES.Arnoldi.paperlib_minimal
 #statement «MSRB-krylov».FGMRES.Arnoldi.gram_arnoldi
+
+#eval IO.println "\n--- Assembly, selection and concrete examples ---"
+
+#eval IO.println "\n--- FCG/Galerkin.lean ---"
+#statement «MSRB-krylov».FCG.romError_zero
+
+#eval IO.println "\n--- FCG/IPCG.lean ---"
+#statement «MSRB-krylov».FCG.IPCG.regular_example
+
+#eval IO.println "\n--- FCG/POD.lean ---"
+#statement «MSRB-krylov».FCG.POD.normalized_zero
+
+#eval IO.println "\n--- FGMRES/Example.lean ---"
+#statement «MSRB-krylov».FGMRES.Arnoldi.shear_run
+
+#eval IO.println "\n--- RTE/Assembly.lean ---"
+#statement «MSRB-krylov».RTE.snapshot_average
+#statement «MSRB-krylov».RTE.signed_defect
+#statement «MSRB-krylov».RTE.assembled_bound
+
+#eval IO.println "\n--- RTE/Characteristics.lean ---"
+#statement «MSRB-krylov».RTE.Cell.slab_example
+
+#eval IO.println "\n--- RTE/UpwindDG.lean ---"
+#statement «MSRB-krylov».RTE.DG.unit_cell
+
+#eval IO.println "\n--- Selection/FCG.lean ---"
+#statement «MSRB-krylov».Selection.selected_galerkin

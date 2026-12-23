@@ -1,16 +1,15 @@
-/-
-(56), (60), (63)
-Define the energy geometry, step length and squared projection ratio shared by the abstract and matrix proofs.
--/
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
-@[expose] public section
+/-! (56), (60), (63) — Define the energy geometry, step length and squared projection ratio
+shared by the abstract and matrix proofs. -/
+
+public section
 
 /-! Energy geometry used by the single-step FCG verification.
 The bilinear form B determines all lengths. -/
@@ -21,28 +20,29 @@ namespace «MSRB-krylov».FCG
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- A real symmetric positive definite bilinear form, e.g. B x y = xᵀ A y. -/
-def IsSPD (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) : Prop :=
+@[expose] def IsSPD (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) : Prop :=
   (∀ x y, B x y = B y x) ∧ ∀ x, x ≠ 0 → 0 < B x x
 
 variable (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
 
 /-- Energy norm. Its use as a norm requires SPD, as in all theorems below. -/
-def energyNorm (x : V) : ℝ := Real.sqrt (B x x)
+@[expose] def energyNorm (x : V) : ℝ := Real.sqrt (B x x)
 
 /-- The FCG step length with r = A e. -/
-def stepSize (e d : V) : ℝ := B e d / B d d
+@[expose] def stepSize (e d : V) : ℝ := B e d / B d d
 
 /-- Updated error, in exact arithmetic. -/
-def nextError (e d : V) : V := e - stepSize B e d • d
+@[expose] def nextError (e d : V) : V := e - stepSize B e d • d
 
 /-- Relative inverse-action error, (56). -/
-def relativeError (e w : V) : ℝ := energyNorm B (e - w) / energyNorm B e
+@[expose] def relativeError (e w : V) : ℝ := energyNorm B (e - w) / energyNorm B e
 
 /-- Projection formula for the squared cosine in (60), including m = 0. -/
-def projectionRatioSq (w d : V) : ℝ := B (w - d) (w - d) / B w w
+@[expose] def projectionRatioSq (w d : V) : ℝ := B (w - d) (w - d) / B w w
 
 /-- Squared energy error ratio, the left side of (63). -/
-def energyRatioSq (e d : V) : ℝ := (energyNorm B (nextError B e d)) ^ 2 / (energyNorm B e) ^ 2
+@[expose] def energyRatioSq (e d : V) : ℝ :=
+  (energyNorm B (nextError B e d)) ^ 2 / (energyNorm B e) ^ 2
 
 theorem nonneg (hb : IsSPD B) (x : V) : 0 ≤ B x x := by
   by_cases hx : x = 0

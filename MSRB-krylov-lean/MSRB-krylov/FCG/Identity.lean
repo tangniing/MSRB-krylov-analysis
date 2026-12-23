@@ -1,12 +1,11 @@
-/-
-(63)–(70)
-Separate the energy algebra from the induction over the history of search directions.
--/
 module
 
 public import «MSRB-krylov».FCG.Core
 
-@[expose] public section
+/-! (63)–(70) — Separate the energy algebra from the induction over the history of search
+directions. -/
+
+public section
 
 /-!
 # Pure Galerkin FCG: one exact step
@@ -116,7 +115,8 @@ theorem local_one_step (hb : IsSPD B) (e w d : V) (hw : w ≠ 0)
     field_simp
     ring
   -- The cancellation is established before deriving the bounds.
-  have hcross : energyRatioSq B e d * (1 - projectionRatioSq B w d) = relativeError B e w ^ 2 - projectionRatioSq B w d := by
+  have hcross : energyRatioSq B e d * (1 - projectionRatioSq B w d) =
+    relativeError B e w ^ 2 - projectionRatioSq B w d := by
     rw [energyRatioSq_eq B hb, hnext, hs, hc]
     exact cancel_energy E W D
   have hexact := (eq_div_iff hpos.ne').mpr hcross

@@ -1,22 +1,21 @@
-/-
-(7)
-Prove minimality at a prescribed tolerance and eventual recovery of all positive modes.
--/
 module
 
 public import «MSRB-krylov».FGMRES.Offline
 
-@[expose] public section
+/-! (7) — Prove minimality at a prescribed tolerance and eventual recovery of all positive
+modes. -/
+
+public section
 
 /-! Equation (7). A spectrum is read only up to N. The effective rank
 is the first prefix capturing all energy, including for zero spectra. -/
-set_option autoImplicit false
 noncomputable section
 namespace «MSRB-krylov».Selection
 open scoped Classical
 variable (σ : ℕ → ℝ) (N : ℕ)
 
-def mass (k : ℕ) := ∑ i ∈ Finset.range k, σ i ^ 2
+/-- Squared singular values summed over the first k modes. -/
+@[expose] def mass (k : ℕ) := ∑ i ∈ Finset.range k, σ i ^ 2
 
 theorem mass_nonneg (k : ℕ) : 0 ≤ mass σ k :=
   Finset.sum_nonneg fun _ _ => sq_nonneg _
@@ -25,15 +24,18 @@ theorem mass_mono : Monotone (mass σ) := by
   intro i j hij
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hij) (fun _ _ _ => sq_nonneg _)
 
-def Fits (ε : ℝ) (k : ℕ) : Prop :=
+/-- Rank k captures the requested fraction of the total snapshot energy. -/
+@[expose] def Fits (ε : ℝ) (k : ℕ) : Prop :=
   k ≤ N ∧ (1-ε^2)*mass σ N ≤ mass σ k
 
 theorem exists_rank (ε : ℝ) : ∃ k, Fits σ N ε k := by
   refine ⟨N, le_rfl, ?_⟩
   nlinarith only [mul_nonneg (sq_nonneg ε) (mass_nonneg σ N)]
 
-def pick (ε : ℝ) := Nat.find (exists_rank σ N ε)
-def rank := pick σ N 0
+/-- Smallest admissible rank at tolerance ε. -/
+@[expose] def pick (ε : ℝ) := Nat.find (exists_rank σ N ε)
+/-- First prefix containing all of the snapshot energy. -/
+@[expose] def rank := pick σ N 0
 
 theorem selected (ε : ℝ) : Fits σ N ε (pick σ N ε) := Nat.find_spec _
 theorem minimal {ε : ℝ} {k : ℕ} (hk : Fits σ N ε k) : pick σ N ε ≤ k :=
@@ -88,8 +90,10 @@ theorem rank_of_support {r : ℕ} (hr : r ≤ N)
   · by_contra! h
     exact hp _ h (trailing_zero σ N le_rfl (lt_of_lt_of_le h hr))
 
-def tol (ε α : ℝ) (n : ℕ) := ε * α^n
-def candidate (ε α : ℝ) (n : ℕ) := pick σ N (tol ε α n)
+/-- Geometrically tightened tolerance after n reductions. -/
+@[expose] def tol (ε α : ℝ) (n : ℕ) := ε * α^n
+/-- Rank selected by the energy criterion at tightening step n. -/
+@[expose] def candidate (ε α : ℝ) (n : ℕ) := pick σ N (tol ε α n)
 variable {ε α : ℝ}
 
 theorem tol_step (n : ℕ) : tol ε α (n+1) = α * tol ε α n := by

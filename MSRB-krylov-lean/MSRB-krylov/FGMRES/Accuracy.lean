@@ -1,12 +1,11 @@
-/-
-Corollary 3.2, (23)
-Derive positivity of both residual norms before applying the ratio test.
--/
 module
 
 public import «MSRB-krylov».FGMRES.OneStep
 
-@[expose] public section
+/-! Corollary 3.2, (23) — Derive positivity of both residual norms before applying the ratio
+test. -/
+
+public section
 
 noncomputable section
 /-! ## Corollary 3.2 — accuracy criterion (23)

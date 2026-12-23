@@ -1,16 +1,14 @@
-/-
-(54)
-Expand the energy difference for a fine solve followed by a reduced solve. Compare optimized steps separately.
--/
 module
 
 public import «MSRB-krylov».FCG.Theorem
 
-@[expose] public section
+/-! (54) — Expand the energy difference for a fine solve followed by a reduced solve. Compare
+optimized steps separately. -/
+
+public section
 
 /-! Equation (54). Compare both candidates at exactly the same error,
 basis and (for an FCG comparison) retained history. -/
-set_option autoImplicit false
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».FCG.TwoLevel
@@ -91,10 +89,12 @@ omit hb
 variable {n p : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
 variable {A : Matrix n n ℝ} (W : Matrix n p ℝ) (r s : n → ℝ)
 
-def finePart (A : Matrix n n ℝ) (W : Matrix n p ℝ) (s : n → ℝ) :=
+/-- Component of the fine correction outside the Galerkin space. -/
+@[expose] def finePart (A : Matrix n n ℝ) (W : Matrix n p ℝ) (s : n → ℝ) :=
   s - romPrecond A W *ᵥ (A *ᵥ s)
 
-def twoLevel (A : Matrix n n ℝ) (W : Matrix n p ℝ) (r s : n → ℝ) :=
+/-- Correction obtained by a fine solve and a coarse residual correction. -/
+@[expose] def twoLevel (A : Matrix n n ℝ) (W : Matrix n p ℝ) (r s : n → ℝ) :=
   s + romPrecond A W *ᵥ (r - A *ᵥ s)
 
 omit [DecidableEq n] in

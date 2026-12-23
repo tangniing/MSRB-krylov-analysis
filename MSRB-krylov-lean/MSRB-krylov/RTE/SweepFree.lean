@@ -1,38 +1,43 @@
-/-
-Lemma 3.4 and Theorem 3.5
-Enclose the angular average and bound the defect through spatial solves with the total cross-section matrix.
--/
 module
 
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Positivity
 
-@[expose] public section
+/-! Lemma 3.4 and Theorem 3.5 — Enclose the angular average and bound the defect through spatial
+solves with the total cross-section matrix. -/
+
+public section
 
 /-! # Weighted enclosure and sweep-free defect estimate, manuscript §3.3.
 Real matrices, arbitrary finite spatial and angular index types.
 T = Σₜ, S = Σₛ. The Euclidean norm is explicit to avoid the Pi sup norm.
 -/
-set_option autoImplicit false
 noncomputable section
 open Matrix
 namespace «MSRB-krylov».RTE
 variable {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J]
+/-- Real square matrix on the spatial degrees of freedom. -/
 abbrev Mat (I : Type*) := Matrix I I ℝ
+/-- Spatial vector in the coordinates of the discrete transport problem. -/
 abbrev Vec (I : Type*) := I → ℝ
 variable {T M : Mat I} {L : J → Mat I} {ω : J → ℝ}
 
-def weighted (T : Mat I) (x : Vec I) := Real.sqrt (x ⬝ᵥ (T *ᵥ x))
-def l2 (x : Vec I) := ‖WithLp.toLp 2 x‖
-def center (T : Mat I) (g : Vec I) := (1/2 : ℝ) • (T⁻¹ *ᵥ g)
-def average (ω : J → ℝ) (ψ : J → Vec I) := ∑ j, ω j • ψ j
-def solutions (L : J → Mat I) (g : Vec I) (j : J) := (L j)⁻¹ *ᵥ g
+/-- Norm induced by a positive definite weight matrix T. -/
+@[expose] def weighted (T : Mat I) (x : Vec I) := Real.sqrt (x ⬝ᵥ (T *ᵥ x))
+/-- Euclidean norm of the vector of spatial coefficients. -/
+@[expose] def l2 (x : Vec I) := ‖WithLp.toLp 2 x‖
+/-- Center of the ellipsoid enclosing all directional solutions for source g. -/
+@[expose] def center (T : Mat I) (g : Vec I) := (1/2 : ℝ) • (T⁻¹ *ᵥ g)
+/-- Angular quadrature sum of directional vectors. -/
+@[expose] def average (ω : J → ℝ) (ψ : J → Vec I) := ∑ j, ω j • ψ j
+/-- Directional inverse actions on a common isotropic source. -/
+@[expose] def solutions (L : J → Mat I) (g : Vec I) (j : J) := (L j)⁻¹ *ᵥ g
 
 /-- Quadratic form version of sym(M) ≥ T. -/
-def Coercive (T M : Mat I) : Prop := ∀ x : Vec I, x ⬝ᵥ (T *ᵥ x) ≤ x ⬝ᵥ (M *ᵥ x)
+@[expose] def Coercive (T M : Mat I) : Prop := ∀ x : Vec I, x ⬝ᵥ (T *ᵥ x) ≤ x ⬝ᵥ (M *ᵥ x)
 
 omit [DecidableEq I] in
 theorem sym_form (M : Mat I) (x : Vec I) :
@@ -159,7 +164,7 @@ theorem euclidean_bound {σ : ℝ} (hT : T.PosDef) (hσ : 0 < σ)
   exact pow_le_pow_left₀ (Real.sqrt_nonneg _) he 2
 
 /-- The expression under the square root in (44). -/
-def radicand (T : Mat I) (σ : ℝ) (e h : Vec I) : ℝ :=
+@[expose] def radicand (T : Mat I) (σ : ℝ) (e h : Vec I) : ℝ :=
   l2 (e-h) ^ 2 + 2 * weighted T h * weighted T⁻¹ (e-h) + weighted T h ^ 2 / σ
 
 theorem distance_sq {σ : ℝ} (hT : T.PosDef) (hσ : 0 < σ)
@@ -172,17 +177,18 @@ theorem distance_sq {σ : ℝ} (hT : T.PosDef) (hσ : 0 < σ)
   have hex : l2 (e-y) ^ 2 =
       l2 (e-h) ^ 2 - 2 * ((e-h) ⬝ᵥ (y-h)) + l2 (y-h) ^ 2 := by
     rw [← sub_sub_sub_cancel_right e y h, l2_sq, l2_sq, l2_sq,
-      sub_dotProduct, dotProduct_sub (e-h) (e-h) (y-h), dotProduct_sub (y-h) (e-h) (y-h), dotProduct_comm (y-h) (e-h)]
+      sub_dotProduct, dotProduct_sub (e-h) (e-h) (y-h), dotProduct_sub (y-h) (e-h) (y-h),
+        dotProduct_comm (y-h) (e-h)]
     ring
   rw [hex, radicand]
   linarith
 
 /-- Sweep-free estimator, depending only on e, T, S and σ. -/
-def delta (T S : Mat I) (σ : ℝ) (e : Vec I) :=
+@[expose] def delta (T S : Mat I) (σ : ℝ) (e : Vec I) :=
   Real.sqrt (radicand T σ e (center T (S *ᵥ e)))
 
 /-- Scalar-flux operator (28). -/
-def flux (L : J → Mat I) (ω : J → ℝ) (S : Mat I) (x : Vec I) :=
+@[expose] def flux (L : J → Mat I) (ω : J → ℝ) (S : Mat I) (x : Vec I) :=
   x - average ω (solutions L (S *ᵥ x))
 
 theorem flux_sub (S : Mat I) (x y : Vec I) :
@@ -222,7 +228,7 @@ theorem delta_zero (T S : Mat I) (σ : ℝ) : delta T S σ 0 = 0 := by
   simp [delta, radicand, center, weighted, l2]
 
 /-- Matrix representation of the scalar-flux operator (28). -/
-def fluxMatrix (L : J → Mat I) (ω : J → ℝ) (S : Mat I) : Mat I :=
+@[expose] def fluxMatrix (L : J → Mat I) (ω : J → ℝ) (S : Mat I) : Mat I :=
   1 - ∑ j, ω j • ((L j)⁻¹ * S)
 
 theorem flux_apply (S : Mat I) (x : Vec I) :
@@ -242,6 +248,7 @@ theorem coeff_solve {G : Mat K} (hG : IsUnit G) (W : J → Matrix I K ℝ)
     (S : Mat I) (q : Vec I) :
     G *ᵥ coeff G W S q = (∑ j, W j)ᵀ *ᵥ (S *ᵥ q) := solve hG _
 
+/-- Scalar-flux inverse approximation reconstructed from the reduced solve in (30). -/
 def romAction (ω : J → ℝ) (G : Mat K) (W : J → Matrix I K ℝ) (S : Mat I) (q : Vec I) :=
   q + (∑ j, ω j • W j) *ᵥ coeff G W S q
 
@@ -269,7 +276,8 @@ omit [DecidableEq I] in
 theorem coercive_of_psd
     (hc : ((1/2 : ℝ) • (M + Mᵀ) - T).PosSemidef) : Coercive T M := by
   intro x
-  have hn : 0 ≤ x ⬝ᵥ (((1/2 : ℝ) • (M + Mᵀ) - T) *ᵥ x) := by simpa using hc.dotProduct_mulVec_nonneg x
+  have hn : 0 ≤ x ⬝ᵥ (((1/2 : ℝ) • (M + Mᵀ) - T) *ᵥ x) := by
+    simpa using hc.dotProduct_mulVec_nonneg x
   rw [sub_mulVec, dotProduct_sub, sym_form] at hn
   exact sub_nonneg.mp hn
 

@@ -1,24 +1,23 @@
-/-
-Remark 3.7
-Integrate along rays subject to the stated geometric and exact averaging hypotheses.
--/
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import «MSRB-krylov».RTE.CellVolume
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.LinearCombination
 
-@[expose] public section
+/-! Remark 3.7 — Integrate along rays subject to the stated geometric and exact averaging
+hypotheses. -/
+
+public section
 
 /-! Step characteristics with piecewise constant cell data and flat incoming
 traces. Time along a ray is measured in units of streaming distance. -/
-set_option autoImplicit false
 noncomputable section
 open MeasureTheory
 namespace «MSRB-krylov».RTE.Cell
 
+/-- Solution along a characteristic with incoming value a and constant source q. -/
 def ray (s q a t : ℝ) := q / s + (a - q / s) * Real.exp (-(s*t))
 
 theorem ray_ode {s : ℝ} (hs : 0 < s) (q a t : ℝ) :
@@ -30,6 +29,7 @@ theorem ray_ode {s : ℝ} (hs : 0 < s) (q a t : ℝ) :
   have eq : s * (q/s) = q := mul_div_cancel₀ q hs.ne'
   linear_combination -eq
 
+/-- Integral of the angular flux along a chord of length L. -/
 def path (s q a L : ℝ) := ∫ t in (0:ℝ)..L, ray s q a t
 
 /-- Test the transport ODE by twice the ray solution. Bound each
@@ -85,9 +85,12 @@ variable {D : Type*} [Fintype D]
 /-- Pure geometry: the chord map sends projected exit-face area to
 projected entry-face area. Integrating chord length gives cell volume. -/
 structure Chords (R D : Type*) [MeasurableSpace R] [Fintype D] (V : ℝ) (b : D → ℝ) where
+  /-- Projected area measure on the outgoing face. -/
   μ : D → Measure R
   finite : ∀ d, IsFiniteMeasure (μ d)
+  /-- Incoming face reached by tracing an outgoing ray backwards. -/
   entry : D → R → D
+  /-- Streaming distance from entry to exit along each chord. -/
   len : D → R → ℝ
   nonneg : ∀ d r, 0 ≤ len d r
   integrable : ∀ d, Integrable (len d) (μ d)
@@ -96,11 +99,14 @@ structure Chords (R D : Type*) [MeasurableSpace R] [Fintype D] (V : ℝ) (b : D 
   volume : (∑ d, ∫ r, len d r ∂(μ d)) = V
 
 variable {V s q x : ℝ} {b u v : D → ℝ}
+/-- Flux at the end of a chord with the prescribed incoming trace. -/
 def exitValue (c : Chords R D V b) (s q : ℝ) (u : D → ℝ) (d : D) (r : R) :=
   ray s q (u (c.entry d r)) (c.len d r)
+/-- Integrated flux along the chord ending at the selected face point. -/
 def chordIntegral (c : Chords R D V b) (s q : ℝ) (u : D → ℝ) (d : D) (r : R) :=
   path s q (u (c.entry d r)) (c.len d r)
 
+/-- Integrability and exact face and cell averages of the characteristic solution. -/
 structure ExactAverages (c : Chords R D V b) (s q x : ℝ) (u v : D → ℝ) : Prop where
   incoming : ∀ d, Integrable (fun r => u (c.entry d r) ^ 2) (c.μ d)
   outgoing : ∀ d, Integrable (exitValue c s q u d) (c.μ d)
@@ -133,5 +139,40 @@ theorem step_characteristics {I : Type*} [Fintype I]
     (ha : ∀ i, ExactAverages (c i) (σ i) (g i) (y i) (incoming i) (outgoing i)) :
     Energy vol σ y g :=
   assemble vol σ y g area incoming outgoing hl (fun i => cell_estimate (c i) (hs i) (ha i))
+
+/-- Unit slab with unit source and absorption and vacuum inflow. The exit trace and
+cell mean are both positive, so the exact averaging hypotheses have a nonzero model. -/
+theorem slab_example :
+    ∃ (c : Chords Unit Unit 1 (fun _ => 1)) (x v : ℝ),
+      ExactAverages c 1 1 x (fun _ => 0) (fun _ => v) ∧
+      0 < x ∧ 0 < v ∧ Energy (fun _ : Unit => 1) (fun _ => 1) (fun _ => x) (fun _ => 1) := by
+  let c : Chords Unit Unit 1 (fun _ => 1) :=
+    { μ := fun _ => Measure.dirac ()
+      finite := fun _ => inferInstance
+      entry := fun _ _ => ()
+      len := fun _ _ => 1
+      nonneg := by simp
+      integrable := fun _ => integrable_const _
+      area := by simp [measureReal_def]
+      transfer := by simp
+      volume := by simp }
+  let x := path 1 1 0 1
+  let v := ray 1 1 0 1
+  have ha : ExactAverages c 1 1 x (fun _ => 0) (fun _ => v) := by
+    constructor
+    · exact fun _ => integrable_const (μ := Measure.dirac ()) ((0 : ℝ) ^ 2)
+    · exact fun _ => integrable_const (μ := Measure.dirac ()) v
+    · exact fun _ => integrable_const (μ := Measure.dirac ()) x
+    · simp [c, exitValue, v]
+    · simp [c, chordIntegral, x]
+  have hv : 0 < v := by simp [v, ray, sub_eq_add_neg]
+  have hb := cell_estimate c (by norm_num : (0 : ℝ) < 1) ha
+  simp only [Fintype.sum_unique, one_mul, ne_eq, OfNat.ofNat_ne_zero,
+    not_false_eq_true, zero_pow, sub_zero, mul_one] at hb
+  have hx : 0 < x := by nlinarith [sq_pos_of_pos hv, sq_nonneg x]
+  have hl : Links (fun _ : Unit => fun _ : Unit => 1) (fun _ _ => 0) (fun _ _ => v) :=
+    ⟨fun _ _ => zero_le_one, fun _ => ⟨Equiv.refl _, fun _ => Or.inl rfl⟩⟩
+  exact ⟨c, x, v, ha, hx, hv, step_characteristics _ _ _ _ _ _ _ hl
+    (fun _ => zero_lt_one) (fun _ => c) (fun _ => ha)⟩
 
 end «MSRB-krylov».RTE.Cell

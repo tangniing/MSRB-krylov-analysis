@@ -1,13 +1,12 @@
-/-
-Remark 4.5
-Pass from a weighted decomposition to a uniform bound on individual nonzero training errors.
--/
 module
 
 public import «MSRB-krylov».FCG.Galerkin
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-@[expose] public section
+/-! Remark 4.5 — Pass from a weighted decomposition to a uniform bound on individual nonzero
+training errors. -/
+
+public section
 
 noncomputable section
 namespace «MSRB-krylov».FCG.POD
@@ -16,10 +15,16 @@ variable {n p ι κ : Type*} [Fintype n] [DecidableEq n] [Fintype p] [DecidableE
   [Fintype ι] [Fintype κ] [DecidableEq κ]
 variable {A H : Matrix n n ℝ} {W : Matrix n p ℝ}
 
-def quad (A : Matrix n n ℝ) (x : n → ℝ) := energyForm A x x
+/-- Quadratic form of A at x, equal to the squared energy norm for SPD matrices. -/
+@[expose] def quad (A : Matrix n n ℝ) (x : n → ℝ) := energyForm A x x
 
-def normalized (H : Matrix n n ℝ) (e : n → ℝ) :=
-  (energyNorm (energyForm H) e)⁻¹ • e
+/-- Snapshot divided by its H-norm, with the zero column left unchanged. -/
+@[expose] def normalized (H : Matrix n n ℝ) (e : n → ℝ) :=
+  if e = 0 then 0 else (energyNorm (energyForm H) e)⁻¹ • e
+
+/-- A zero snapshot does not enter a normalization by its norm. -/
+theorem normalized_zero (H : Matrix n n ℝ) : normalized H 0 = 0 := by
+  simp [normalized]
 
 /-- Galerkin best approximation, tested against any coefficients t. -/
 theorem best (hA : A.PosDef) (hW : Function.Injective W.mulVec)
@@ -61,7 +66,7 @@ theorem rescale (hH : H.PosDef) {e : n → ℝ} (he : e ≠ 0) (x : n → ℝ) :
   let t := energyNorm (energyForm H) e
   have ht : 0 < t := Real.sqrt_pos.mpr ((energyForm_isSPD hH).2 e he)
   have hu : e - t • x = t • (normalized H e - x) := by
-    rw [smul_sub, normalized, smul_inv_smul₀ ht.ne']
+    rw [smul_sub, normalized, ite_eq_right he, smul_inv_smul₀ ht.ne']
   have hscale (v : n → ℝ) : quad H (t • v) = quad H e * quad H v := by
     unfold quad
     simp only [map_smul, LinearMap.smul_apply, smul_eq_mul]
@@ -75,7 +80,7 @@ theorem sample_sq (hH : H.PosDef) (hA : A.PosDef) (hW : Function.Injective W.mul
     (hu : (b • H - A).PosSemidef) {e : n → ℝ} (he : e ≠ 0) (c : p → ℝ) :
     romError A W e ^ 2 ≤ b / a * quad H (normalized H e - W *ᵥ c) := by
   have hp : 0 < quad A e := (energyForm_isSPD hA).2 e he
-  rw [romError, relativeError_sq _ (energyForm_isSPD hA)]
+  rw [romError, ite_eq_right he, relativeError_sq _ (energyForm_isSPD hA)]
   apply (div_le_iff₀ hp).mpr
   have ht := best hA hW e (energyNorm (energyForm H) e • c)
   rw [mulVec_smul] at ht
@@ -89,7 +94,7 @@ theorem sample_sq (hH : H.PosDef) (hA : A.PosDef) (hW : Function.Injective W.mul
       (mul_nonneg (div_nonneg hb.le ha.le) (quad_nn hH _))
 
 /-- κ indexes only the discarded modes. -/
-def tailVec (u : κ → n → ℝ) (σ : κ → ℝ) (v : κ → ι → ℝ) (i : ι) :=
+@[expose] def tailVec (u : κ → n → ℝ) (σ : κ → ℝ) (v : κ → ι → ℝ) (i : ι) :=
   ∑ q, (σ q * v q i) • u q
 
 theorem parseval (u : κ → n → ℝ)
@@ -114,8 +119,11 @@ theorem tail_identity (u : κ → n → ℝ) (σ : κ → ℝ) (v : κ → ι �
 No estimate on the tail is assumed. Columns are not scaled by 1/√N. -/
 structure TailData (H : Matrix n n ℝ) (W : Matrix n p ℝ)
     (e : ι → n → ℝ) (σ : κ → ℝ) where
+  /-- Coordinates of each retained contribution in the basis W. -/
   c : ι → p → ℝ
+  /-- Discarded H-orthonormal left singular vectors. -/
   u : κ → n → ℝ
+  /-- Right singular vectors indexed by discarded mode and training sample. -/
   v : κ → ι → ℝ
   left_orth : ∀ q r, energyForm H (u q) (u r) = if q = r then 1 else 0
   right_unit : ∀ q, ∑ i, (v q i)^2 = 1
@@ -141,8 +149,10 @@ theorem local_bound (D : TailData H W e σ) (hH : H.PosDef) (hA : A.PosDef)
 
 variable [Nonempty ι]
 
+/-- Worst ratio of upper to lower spectral equivalence constants. -/
 def gamma (a b : ι → ℝ) := Finset.univ.sup' Finset.univ_nonempty (fun i => b i / a i)
 
+/-- Root mean square of the discarded energy per training sample. -/
 def delta (ι : Type*) [Fintype ι] (σ : κ → ℝ) :=
   Real.sqrt ((∑ q, (σ q)^2) / (Fintype.card ι : ℝ))
 
@@ -154,7 +164,8 @@ theorem delta_sq (ι : Type*) [Fintype ι] [Nonempty ι] (σ : κ → ℝ) :
     (Fintype.card ι : ℝ) * delta ι σ ^ 2 = ∑ q, (σ q)^2 := by
   have hN : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
   unfold delta
-  rw [Real.sq_sqrt (by positivity), mul_div_cancel₀ _ hN.ne']
+  rw [Real.sq_sqrt (div_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) hN.le),
+    mul_div_cancel₀ _ hN.ne']
 
 /-- Remark 4.5. Evaluated for any nonzero active sample, using the exact max. -/
 theorem pod_tail_bound (D : TailData H W e σ) (hH : H.PosDef)
@@ -174,8 +185,9 @@ theorem pod_tail_bound (D : TailData H W e σ) (hH : H.PosDef)
   have hs := hm.trans (mul_le_mul hr ht (quad_nn hH _) hg.le)
   have hpos : 0 ≤ Real.sqrt ((Fintype.card ι : ℝ) * gamma a b) * delta ι σ :=
     mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-  apply (sq_le_sq₀ (show 0 ≤ romError (M i) W (e i) from
-    div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) hpos).mp
+  apply (sq_le_sq₀ (show 0 ≤ romError (M i) W (e i) by
+    rw [romError, ite_eq_right he]
+    exact div_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)) hpos).mp
   rw [mul_pow, Real.sq_sqrt (by positivity), mul_comm _ (gamma a b), mul_assoc, delta_sq]
   exact hs
 

@@ -1,13 +1,15 @@
-/-
-Remark 4.3
-Match the residual-difference recurrence to one retained direction and transfer the contraction results.
--/
 module
 
 public import «MSRB-krylov».FCG.Local
 public import «MSRB-krylov».FCG.Theorem
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
+import Mathlib.Algebra.Order.Star.Real
 
-@[expose] public section
+/-! Remark 4.3 — Match the residual-difference recurrence to one retained direction and transfer
+the contraction results. -/
+
+public section
 
 /-! # Remark 4.3. FCG(1) and the residual-difference IPCG recurrence.
 
@@ -19,29 +21,42 @@ No division at the terminal index is required.
 noncomputable section
 namespace «MSRB-krylov».FCG.IPCG
 open Matrix
+/-- Real vectors indexed by the unknowns of the SPD system. -/
 abbrev Vec (n : Type*) := n → ℝ
 variable {n : Type*} [Fintype n] [DecidableEq n]
 variable {A : Matrix n n ℝ} {N : ℕ}
 
 /-- e is the error, w the supplied preconditioned residual and d the search direction. -/
 structure Trace (n : Type*) where
+  /-- Error before each update. -/
   e : ℕ → Vec n
+  /-- Preconditioned residual supplied at each iteration. -/
   w : ℕ → Vec n
+  /-- Search direction used in the line search. -/
   d : ℕ → Vec n
+  /-- Step length multiplying the current direction. -/
   α : ℕ → ℝ
+  /-- Coefficient of the current direction in the next direction. -/
   β : ℕ → ℝ
 
 variable (A : Matrix n n ℝ) (X : Trace n)
 
+/-- Residual reconstructed from the error by applying A. -/
 def residual (k : ℕ) : Vec n := A *ᵥ X.e k
 
+/-- Squared energy norm of the current search direction. -/
 def curvature (k : ℕ) : ℝ := X.d k ⬝ᵥ (A *ᵥ X.d k)
 
+/-- Pairing of the preconditioned residual with the residual. -/
 def work (k : ℕ) : ℝ := X.w k ⬝ᵥ residual A X k
 
+/-- FCG step length using the search direction in the numerator. -/
 def fcgAlpha (k : ℕ) : ℝ := (X.d k ⬝ᵥ residual A X k) / curvature A X k
+/-- IPCG step length using the preconditioned residual in the numerator. -/
 def ipcgAlpha (k : ℕ) : ℝ := work A X k / curvature A X k
+/-- Signed projection coefficient for the single retained direction. -/
 def fcgBeta (k : ℕ) : ℝ := -(X.w (k+1) ⬝ᵥ (A *ᵥ X.d k) / curvature A X k)
+/-- IPCG coefficient computed from two consecutive residuals. -/
 def ipcgBeta (k : ℕ) : ℝ :=
   (X.w (k+1) ⬝ᵥ (residual A X (k+1) - residual A X k)) / work A X k
 
@@ -51,9 +66,11 @@ structure Updates (N : ℕ) : Prop where
   error : ∀ k < N, X.e (k+1) = X.e k - X.α k • X.d k
   direction : ∀ k < N, X.d (k+1) = X.w (k+1) + X.β k • X.d k
 
+/-- Trace satisfying the FCG(1) recurrences through N updates. -/
 def FCGPrefix (N : ℕ) : Prop :=
   Updates X N ∧ ∀ k < N, X.α k = fcgAlpha A X k ∧ X.β k = fcgBeta A X k
 
+/-- Trace satisfying the residual-difference IPCG recurrences through N updates. -/
 def IPCGPrefix (N : ℕ) : Prop :=
   Updates X N ∧ ∀ k < N, X.α k = ipcgAlpha A X k ∧ X.β k = ipcgBeta A X k
 
@@ -267,5 +284,34 @@ theorem exact_identity (hA : A.PosDef) (hr : Regular A X N) (hi : IPCGPrefix A X
       (ε ^ 2 - c) / (1 - c) := by
   rw [alpha_eq_step hA hr hi]
   exact (rom_one_step hA hr hi W hW hw hrom).exact_ratio
+
+/-- One regular update on the identity system, with a nonzero residual left over.
+The same trace has step length two and direction coefficient minus one in both methods. -/
+theorem regular_example :
+    ∃ X : Trace (Fin 2), Regular 1 X 1 ∧ FCGPrefix 1 X 1 ∧ IPCGPrefix 1 X 1 ∧
+      X.α 0 = 2 ∧ X.β 0 = -1 ∧ X.e 1 ≠ 0 := by
+  let T : Trace (Fin 2) :=
+    { e := fun k => if k = 0 then ![2,1] else ![0,1]
+      w := fun k => if k = 0 then ![1,0] else ![1,1]
+      d := fun k => if k = 0 then ![1,0] else ![0,1]
+      α := fun _ => 2
+      β := fun _ => -1 }
+  have hr : Regular 1 T 1 := by
+    intro k hk
+    obtain rfl : k = 0 := by omega
+    constructor
+    · intro h
+      simpa [T] using congrFun h 0
+    · norm_num [work, residual, T, dotProduct, Fin.sum_univ_succ]
+  have hf : FCGPrefix 1 T 1 := by
+    refine ⟨⟨rfl, ?_, ?_⟩, ?_⟩ <;> intro k hk <;> obtain rfl : k = 0 := by omega
+    · ext i
+      fin_cases i <;> norm_num [T]
+    · ext i
+      fin_cases i <;> norm_num [T]
+    · norm_num [T, fcgAlpha, fcgBeta, curvature, residual, dotProduct, Fin.sum_univ_succ]
+  refine ⟨T, hr, hf, (equivalent PosDef.one hr).mp hf, rfl, rfl, ?_⟩
+  intro h
+  simpa [T] using congrFun h 1
 
 end «MSRB-krylov».FCG.IPCG

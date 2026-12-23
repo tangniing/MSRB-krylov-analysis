@@ -1,29 +1,30 @@
-/-
-Algorithm 1, (17)
-Generate the orthonormal family and matrix decomposition from successive projections.
--/
 module
 
 public import «MSRB-krylov».FGMRES.Accuracy
 
-@[expose] public section
+/-! Algorithm 1, (17) — Generate the orthonormal family and matrix decomposition from successive
+projections. -/
+
+public section
 
 /-! Algorithm 1, flexible Arnoldi by sequential modified Gram–Schmidt.
 Indices start at zero. No linearity is required of the preconditioner. -/
-set_option autoImplicit false
 noncomputable section
 namespace «MSRB-krylov».FGMRES.Arnoldi
 variable {I : Type*} [Fintype I]
 variable (Q : ℕ → EuclideanSpace ℝ I) (v : EuclideanSpace ℝ I)
 
-def rem (Q : ℕ → EuclideanSpace ℝ I) (v : EuclideanSpace ℝ I) : ℕ → EuclideanSpace ℝ I
+/-- Work vector after n sequential modified Gram–Schmidt subtractions. -/
+@[expose] def rem (Q : ℕ → EuclideanSpace ℝ I) (v : EuclideanSpace ℝ I) : ℕ → EuclideanSpace ℝ I
   | 0 => v
   | i+1 => let w := rem Q v i
            w - inner ℝ (Q i) w • Q i
 
-def coeff (i : ℕ) := inner ℝ (Q i) (rem Q v i)
+/-- Projection coefficient computed before subtraction i. -/
+@[expose] def coeff (i : ℕ) := inner ℝ (Q i) (rem Q v i)
 
-def entry (i j : ℕ) : ℝ :=
+/-- Hessenberg entry in column j, including the norm on the subdiagonal. -/
+@[expose] def entry (i j : ℕ) : ℝ :=
   if i ≤ j then coeff Q v i else if i = j+1 then ‖rem Q v (j+1)‖ else 0
 
 theorem expansion (n : ℕ) (a : I) :
@@ -51,10 +52,14 @@ theorem orthogonal (n : ℕ) (hu : ∀ i < n, ‖Q i‖ = 1)
 
 variable {Q v} {k : ℕ} [DecidableEq I] {A : Matrix I I ℝ} {r : EuclideanSpace ℝ I}
   {P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I}
-def image (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I) (Q : ℕ → EuclideanSpace ℝ I) (j : ℕ) :=
+/-- Apply the iteration-dependent preconditioner and then the system matrix. -/
+@[expose] def image (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+    (Q : ℕ → EuclideanSpace ℝ I) (j : ℕ) :=
   A.toEuclideanLin (P j (Q j))
 
-structure Run (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I) (r : EuclideanSpace ℝ I) (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) : Prop where
+/-- Arnoldi prefix with a nonzero initial residual and k valid normalizations. -/
+structure Run (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+    (r : EuclideanSpace ℝ I) (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) : Prop where
   active : r ≠ 0
   start : Q 0 = ‖r‖⁻¹ • r
   regular : ∀ j < k, rem Q (image A P Q j) (j+1) ≠ 0
@@ -105,17 +110,21 @@ theorem column (j : ℕ) (hj : j < k) (a : I) :
       simp [entry, show i ≤ j by omega]
   · simpa [entry, w] using he.symm
 
-def cols (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) : Matrix I (Fin k) ℝ :=
+/-- First k Arnoldi vectors as columns in the original coordinate system. -/
+@[expose] def cols (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) : Matrix I (Fin k) ℝ :=
   Matrix.of fun a j => Q j.val a
 
-def trial (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+/-- Matrix of the first k preconditioned search vectors. -/
+@[expose] def trial (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) := cols (fun j => P j (Q j)) k
 
-def H (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+/-- First n rows and k columns of the flexible Hessenberg matrix. -/
+@[expose] def H (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) (n : ℕ) : Matrix (Fin n) (Fin k) ℝ :=
   Matrix.of fun i j => entry Q (image A P Q j.val) i.val j.val
 
-def last (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+/-- Row k of the rectangular Hessenberg matrix with k columns. -/
+@[expose] def last (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (Q : ℕ → EuclideanSpace ℝ I) (k : ℕ) : Coeff k :=
   fun j => entry Q (image A P Q j.val) k j.val
 
@@ -171,11 +180,12 @@ theorem rem_congr {U : ℕ → EuclideanSpace ℝ I} (n : ℕ) (he : ∀ i < n, 
     simp only [rem]
     simp only [he n (by omega), ih (fun i hi => he i (by omega))]
 
-def work (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+/-- Remainder before the normalization that would produce vector j + 1. -/
+@[expose] def work (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (Q : ℕ → EuclideanSpace ℝ I) (j : ℕ) := rem Q (image A P Q j) (j+1)
 
 /-- Extend the table one column at a time. Entries above index k are unused. -/
-def generate (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
+@[expose] def generate (A : Matrix I I ℝ) (P : ℕ → EuclideanSpace ℝ I → EuclideanSpace ℝ I)
     (r : EuclideanSpace ℝ I) : ℕ → ℕ → EuclideanSpace ℝ I
   | 0 => fun _ => ‖r‖⁻¹ • r
   | k+1 => let U := generate A P r k

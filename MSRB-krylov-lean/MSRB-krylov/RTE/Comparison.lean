@@ -1,12 +1,10 @@
-/-
-Remark 3.6
-Characterize equality and strict gain over the triangle bound.
--/
 module
 
 public import «MSRB-krylov».RTE.SweepFree
 
-@[expose] public section
+/-! Remark 3.6 — Characterize equality and strict gain over the triangle bound. -/
+
+public section
 
 noncomputable section
 open Matrix
@@ -16,7 +14,8 @@ The scalar σ is any certified positive lower bound, not necessarily optimal.
 namespace «MSRB-krylov».RTE
 variable {I : Type*} [Fintype I] [DecidableEq I] {T : Mat I} {σ : ℝ}
 
-def triangleBound (T S : Mat I) (σ : ℝ) (e : Vec I) :=
+/-- One-solve estimate obtained by bounding the two distances to the center. -/
+@[expose] def triangleBound (T S : Mat I) (σ : ℝ) (e : Vec I) :=
   let h := center T (S *ᵥ e)
   l2 (e-h) + weighted T h / Real.sqrt σ
 
@@ -117,8 +116,10 @@ theorem equality_iff (hT : T.PosDef) (hσ : 0 < σ)
       h = 0 ∨ T *ᵥ (e-h) = σ • (e-h) := by
   intro h
   have hh : delta T S σ e = triangleBound T S σ e ↔ ¬ delta T S σ e < triangleBound T S σ e :=
-    ⟨fun he => not_lt_of_ge he.ge, fun hn => le_antisymm (delta_le_triangle hT hσ hl S e) (le_of_not_gt hn)⟩
-  have hi : delta T S σ e < triangleBound T S σ e ↔ h ≠ 0 ∧ T *ᵥ (e-h) ≠ σ • (e-h) := strict_iff hT hσ hl S e
+    ⟨fun he => not_lt_of_ge he.ge,
+      fun hn => le_antisymm (delta_le_triangle hT hσ hl S e) (le_of_not_gt hn)⟩
+  have hi : delta T S σ e < triangleBound T S σ e ↔ h ≠ 0 ∧ T *ᵥ (e-h) ≠ σ • (e-h) :=
+    strict_iff hT hσ hl S e
   rw [hh, hi]
   simp only [ne_eq, not_and_or, not_not]
 

@@ -1,12 +1,11 @@
-/-
-Algorithms 3 and 4, (57)–(58)
-Use a half-open history window to prove the orthogonality invariants by induction.
--/
 module
 
 public import «MSRB-krylov».FCG.Core
 
-@[expose] public section
+/-! Algorithms 3 and 4, (57)–(58) — Use a half-open history window to prove the orthogonality
+invariants by induction. -/
+
+public section
 
 /-!
 # Finite-memory FCG orthogonality
@@ -24,10 +23,10 @@ namespace «MSRB-krylov».FCG
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- Retained indices, including all earlier steps when `t ≥ m`. -/
-def retainedIndices (t m : ℕ) : Finset ℕ := Finset.Ico (m - t) m
+@[expose] def retainedIndices (t m : ℕ) : Finset ℕ := Finset.Ico (m - t) m
 
 /-- Remove the energy projections along all retained directions. -/
-def searchDir (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (t m : ℕ) (w : V) (d : ℕ → V) : V :=
+@[expose] def searchDir (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (t m : ℕ) (w : V) (d : ℕ → V) : V :=
   w - ∑ k ∈ retainedIndices t m, (B w (d k) / B (d k) (d k)) • d k
 
 @[simp] theorem searchDir_zero (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (t : ℕ) (w : V) (d : ℕ → V) :
@@ -81,7 +80,8 @@ theorem retained_orthogonal (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hb : IsSPD B)
       · rw [stepSize, div_mul_cancel₀ _ (hb.2 _ (hne _ (Nat.lt_succ_self _))).ne', sub_self]
       · rw [herr i hi', hdir i hi', mul_zero, sub_zero]
     · intro i hi j hj hij
-      rcases retainedIndices_succ hi with rfl | hi' <;> rcases retainedIndices_succ hj with rfl | hj'
+      rcases retainedIndices_succ hi with rfl | hi' <;>
+        rcases retainedIndices_succ hj with rfl | hj'
       · exact (hij rfl).elim
       · exact hdir j hj'
       · rw [hb.1]
