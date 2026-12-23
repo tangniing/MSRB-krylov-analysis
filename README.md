@@ -1,6 +1,10 @@
 # Adaptive MSRB Preconditioners for Flexible Krylov Methods
 
-MATLAB code for *Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods* by Ning Tang and Zhichao Peng.
+MATLAB examples and Lean 4 proofs for *Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods* by Ning Tang and Zhichao Peng.
+
+The [Lean 4 proof guide](MSRB-krylov-lean/README.md) links results in Sections 3 and 4 to their formal proofs. See the [quick start](MSRB-krylov-lean/README.md#quick-start) to build the project and check the axioms used by the proofs.
+
+## MATLAB examples
 
 The four examples study how to choose a reduced basis for each Krylov iteration. They compare adaptive multispace reduced basis (MSRB) preconditioners with fixed-tolerance MSRB methods and conventional solvers, measuring training cost, convergence and online speedup.
 

@@ -1,0 +1,415 @@
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+✔ [10257/10317] Built «MSRB-krylov».FCG.Core (3.3s)
+✔ [10259/10317] Built «MSRB-krylov».RTE.SweepFree (2.3s)
+✔ [10261/10317] Built «MSRB-krylov».FGMRES.OneStep (2.6s)
+✔ [10263/10317] Built «MSRB-krylov».FCG.Window (1.7s)
+✔ [10265/10317] Built «MSRB-krylov».FCG.Galerkin (2.3s)
+✔ [10267/10317] Built «MSRB-krylov».RTE.CellVolume (1.9s)
+✔ [10269/10317] Built «MSRB-krylov».RTE.Comparison (2.0s)
+✔ [10271/10317] Built «MSRB-krylov».RTE.UpwindDG (2.1s)
+✔ [10273/10317] Built «MSRB-krylov».FGMRES.Accuracy (2.4s)
+✔ [10275/10317] Built «MSRB-krylov».FCG.Local (1.9s)
+✔ [10277/10317] Built «MSRB-krylov».FCG.Cholesky (2.2s)
+✔ [10279/10317] Built «MSRB-krylov».FCG.POD (2.1s)
+✔ [10281/10317] Built «MSRB-krylov».FCG.Identity (4.7s)
+✔ [10283/10317] Built «MSRB-krylov».FGMRES.Offline (1.6s)
+✔ [10285/10317] Built «MSRB-krylov».RTE.Characteristics (2.6s)
+✔ [10287/10317] Built «MSRB-krylov».FGMRES.Arnoldi (2.4s)
+✔ [10289/10317] Built «MSRB-krylov».FCG.Canonical (1.5s)
+✔ [10291/10317] Built «MSRB-krylov».FCG.Theorem (1.6s)
+✔ [10293/10317] Built «MSRB-krylov».Selection.Rank (1.6s)
+✔ [10295/10317] Built «MSRB-krylov».FCG.Weighted (2.2s)
+✔ [10297/10317] Built «MSRB-krylov».FCG.TwoLevel (1.0s)
+✔ [10299/10317] Built «MSRB-krylov».FCG.IPCG (1.9s)
+✔ [10301/10317] Built «MSRB-krylov».FCG.Example (2.2s)
+✔ [10303/10317] Built «MSRB-krylov».Selection.Loop (2.3s)
+✔ [10305/10317] Built «MSRB-krylov».FGMRES.Residuals (3.8s)
+✔ [10307/10317] Built «MSRB-krylov».Selection.Nonmonotone (3.5s)
+✔ [10309/10317] Built «MSRB-krylov».Selection.FCG (1.5s)
+✔ [10311/10317] Built «MSRB-krylov».FCG.FineExample (1.8s)
+✔ [10313/10317] Built «MSRB-krylov».FGMRES.PaperLib (1.4s)
+✔ [10315/10317] Built «MSRB-krylov» (1.1s)
+Build completed successfully (10317 jobs).
+Original type fingerprints matched for 298 declarations.
+
+======= FCG | Energy error and contraction (Section 4) =======
+
+--- FCG/Cholesky.lean | Corollary 4.4 | Cholesky evaluation and updates (72)-(76) ---
+'«MSRB-krylov».FCG.sqNorm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.sqNorm_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.denominator_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.factor_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.inv_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.forward_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.correction_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.galerkin_pythagoras' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.cholesky_evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.append_rhs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.append_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.extend_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.new_block_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.block_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.sqNorm_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.schur_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.incremental_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.incremental_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.captured_le_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Core.lean | Energy norms and projection ratios (56), (60), (63) ---
+'«MSRB-krylov».FCG.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.energyNorm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.relativeError_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.energyRatioSq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Example.lean | Theorem 4.2 | Three-dimensional example ---
+'«MSRB-krylov».FCG.Example.concrete_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.Example.nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/FineExample.lean | Fine correction examples (54) ---
+'«MSRB-krylov».FCG.FineExample.spd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.basis_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.valid_history' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.directions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.better_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.FineExample.worse_approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Galerkin.lean | Reduced Galerkin equations (52)-(53) ---
+'«MSRB-krylov».FCG.energyForm_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.energyForm_isSPD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.step_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.galerkin_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.gram_posDef' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.rom_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/IPCG.lean | Remark 4.3 | IPCG and FCG(1) equivalence ---
+'«MSRB-krylov».FCG.IPCG.residual_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.iterate_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.curvature_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.next_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.work_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.beta_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.search_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.to_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.same_trajectory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.rom_one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.rom_work_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.general_one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.work_pos_of_accuracy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.alpha_eq_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.IPCG.exact_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Identity.lean | Theorem 4.2 | Energy identities (63)-(70) ---
+'«MSRB-krylov».FCG.expand_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.cancel_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.local_one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Local.lean | Lemma 4.1 and Theorem 4.2 (1) | Local optimality and contraction ---
+'«MSRB-krylov».FCG.direction_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.correction_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.updated_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.local_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.local_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.general_contraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.general_contraction_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/POD.lean | Remark 4.5 | Weighted POD tail bound ---
+'«MSRB-krylov».FCG.POD.best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.quad_nn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.spectral_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.spectral_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.rescale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.sample_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.parseval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.tail_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.tail_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.gamma_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.delta_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.pod_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.accuracy_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Theorem.lean | Theorem 4.2 (2) | Exact contraction (62)-(63) ---
+'«MSRB-krylov».FCG.one_step_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.one_step_rom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.exact_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.one_step_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.OneStep.strict_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.OneStep.zero_ratio_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/TwoLevel.lean | Two-level correction and energy gain (54) ---
+'«MSRB-krylov».FCG.TwoLevel.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.improves_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.tie_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.relative_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.damping_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.optimal_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.step_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.fcg_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.multiplicative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.complement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.fine_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.coarse_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.residual_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.fine_work' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.approximation_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.TwoLevel.computable_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Window.lean | Lemma 4.1 | Retained directions in Algorithms 3 and 4 ---
+'«MSRB-krylov».FCG.searchDir_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.retainedIndices_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.searchDir_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.retained_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.current_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.window_orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+======= FGMRES | Residual bounds and accuracy (Sections 2 and 3) =======
+
+--- FGMRES/Accuracy.lean | Corollary 3.2 | Accuracy criterion (23) ---
+'«MSRB-krylov».FGMRES.prev_le_ffom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.denominators_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.ratio_of_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.accuracy_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.accuracy_criterion_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.first_step_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/Arnoldi.lean | Algorithm 1 | Flexible Arnoldi decomposition (17) ---
+'«MSRB-krylov».FGMRES.Arnoldi.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.orthogonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.orthonormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.subdiag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.rem_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.work_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.generated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.generated_decomposition' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/Offline.lean | Remark 3.3 | Offline updates and sample certification ---
+'«MSRB-krylov».FGMRES.inverse_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.defect_representation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.affine_assembly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.evaluated_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/OneStep.lean | Proposition 3.1 | One-step residual bound (19)-(22) ---
+'«MSRB-krylov».FGMRES.ffom_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.fgResidual_attained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.fg_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.ffom_collinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.bound_of_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.one_step_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.one_step_bound_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/Residuals.lean | Algorithm 1 | FGMRES and FFOM residuals (18)-(23) ---
+'«MSRB-krylov».FGMRES.Arnoldi.synth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.append_trial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.bottom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.unnormalized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.residual_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.perp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.galerkin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.norm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.ffom_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.ffom_scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.ffom_formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.full_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.argmin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.least_squares' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.computed_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.returned_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.happy_breakdown' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.ffom_direction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.breakdown_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.reported_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.scalar_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+======= RTE | Sweep-free transport estimates (Section 3.3) =======
+
+--- RTE/CellVolume.lean | Remark 3.7 | Diamond and weighted diamond difference ---
+'«MSRB-krylov».RTE.Cell.telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.diamond_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.wdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.dd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.matrix_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.scale_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.scale_dot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.scaled_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.scale_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.sweep_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.streaming_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.coercivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.zero_streaming' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.norm_conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.euclidean_sweep_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/Characteristics.lean | Remark 3.7 | Step characteristics ---
+'«MSRB-krylov».RTE.Cell.ray_ode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.ray_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.face_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.cell_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.Cell.step_characteristics' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/Comparison.lean | Remark 3.6 | Comparison with the triangle bound ---
+'«MSRB-krylov».RTE.inverse_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.inverse_comparison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.triangle_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.comparison_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.delta_le_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.strict_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.uniform_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.center_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.strict_source_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/SweepFree.lean | Lemma 3.4 and Theorem 3.5 | Enclosure and defect bound ---
+'«MSRB-krylov».RTE.sym_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.l2_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.quad_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.weighted_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.symmetry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.quad_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.transport_isUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.center_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.directional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.average_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.weighted_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.dual_cauchy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.euclidean_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.distance_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.flux_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.defect_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.sweep_free_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.two_solves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.delta_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.flux_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.coeff_solve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.sweep_free_rom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.coercive_of_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.lower_of_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.weighted_enclosure_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.sweep_free_bound_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- RTE/UpwindDG.lean | Upwind DG coercivity (35) and defect bound (44) ---
+'«MSRB-krylov».RTE.DG.green_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.rank_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.transpose_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.volume' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.face' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.streaming_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.mass_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.mass_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.mass_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.reaction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.coercivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.sweep_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+======= Rank selection | POD tolerances and stopping rules =======
+
+--- Selection/FCG.lean | FCG indicator and nested spaces (71) ---
+'«MSRB-krylov».Selection.rom_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.exact_space' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.undo_scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.worst_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.worst_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.fcg_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.accepted_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.span_of_zero_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- Selection/Loop.lean | Algorithm 2 | Acceptance and termination ---
+'«MSRB-krylov».Selection.certified_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.exhausted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.unavailable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.terminates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.first_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.first_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.full_success' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.empty_set' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.max_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.zero_stop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.guarded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.missing_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.exact_correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- Selection/Nonmonotone.lean | Counterexample | FGMRES indicators (24), (51) ---
+'«MSRB-krylov».Selection.Counterexample.coercive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.nested' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.corrections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.apply_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.defects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.defect_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.delta_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.delta_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.both_increase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.normalized_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.included' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.masses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.pick_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.rank_path' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.Counterexample.full_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- Selection/Rank.lean | POD rank and tolerance (7) ---
+'«MSRB-krylov».Selection.mass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.mass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.exists_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.fraction_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.zero_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.positive_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.tighter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.rank_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.full_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.trailing_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.rank_of_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.tol_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.candidates_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».Selection.reaches' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+======= PaperLib | Additional results for FCG and FGMRES =======
+
+--- FCG/Canonical.lean | Corollary 4.4 | Reduced solve and Cholesky factor ---
+'«MSRB-krylov».FCG.reduced_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.canonical_evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FCG/Weighted.lean | Remark 4.5 | Weighted POD from a thin SVD ---
+'«MSRB-krylov».FCG.POD.column_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.head_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.weighted_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.canonical_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FCG.POD.canonical_pod_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/PaperLib.lean | Algorithm 1 | Flexible Arnoldi and least squares ---
+'«MSRB-krylov».FGMRES.Arnoldi.initial_vector' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.initial_coefficients' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.paperlib_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.paperlib_norm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».FGMRES.Arnoldi.paperlib_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+--- FGMRES/Residuals.lean | Algorithm 1 | Arnoldi Gram matrix ---
+'«MSRB-krylov».FGMRES.Arnoldi.gram_arnoldi' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom checks passed for 311 declarations.

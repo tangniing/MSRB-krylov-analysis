@@ -1,0 +1,20 @@
+name = "MSRB-krylov"
+version = "1.0.0"
+defaultTargets = ["MSRB-krylov"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "MSRB-krylov"
+
+[[require]]
+name = "PaperLib"
+git = "https://github.com/google-deepmind/formal-papers"
+rev = "bad099820035dac0f20e8ee86ef297a3174c1c3e"
