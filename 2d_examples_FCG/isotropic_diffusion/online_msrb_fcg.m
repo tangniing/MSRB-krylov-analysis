@@ -37,8 +37,8 @@ online_config.reference_tol = 1e-13;
 online_config.reference_maxit = 5000;
 
 root_dir = fileparts(mfilename('fullpath'));
-online_config.basis_dir = fullfile(isotropic_results_dir(),'offline_msrb_fcg_results');
-online_config.output_parent = fullfile(isotropic_results_dir(),'online_msrb_fcg_results');
+online_config.basis_dir = fullfile(isotropic_results_dir(),'offline-results');
+online_config.output_parent = fullfile(isotropic_results_dir(),'online-results');
 % --------------------------------------------------------------------------
 
 % Apply the single-run workflow settings after the standalone defaults.

@@ -2,11 +2,11 @@
 
 Compare adaptive and fixed MSRB-FCG on the isotropic diffusion problem in Section 5.2.1. For sample 18, the sensitivity study also records the orthogonalization angle and energy error reduction at the third update.
 
-[FCG guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../../2d_example_results/README.md)
+[FCG guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../README.md#data-and-results)
 
 **Snapshot generation and workflow**
 
-Start a fresh MATLAB session in this folder. All paths below are relative to `2d_example_results/FCG/isotropic_diffusion/` inside the project. Generate the snapshots locally before the first run.
+Start a fresh MATLAB session in this folder. Generate the snapshots locally before the first run. All output paths are relative to this example folder.
 
 ```matlab
 generate_snapshot_isotropic    % Only if snapshots are missing
@@ -77,7 +77,7 @@ For every test parameter in `both` mode, matrix/RHS assembly, parameter-dependen
 
 Shared assembly time is charged equally to each method. The same measured GMG setup time is charged in full only to methods that actually apply GMG; it is not divided between methods. Thus `total_seconds = assembly_seconds + charged_gmg_setup_seconds + median_solve_seconds` estimates each method's individual per-query cost, rather than the wall time of the comparison harness. References, warmup, diagnostics and extra timing repetitions are excluded. One-time affine assembly, GMG geometry construction and basis loading are stored separately in the paired summary; include applicable one-time costs when reporting a whole-batch cost.
 
-New paired comparisons use the ordinary archive layout, with `compare-` prepended to each policy's experiment name: `offline_results/compare-adaptive-...`, `offline_results/compare-fixed-...`, and the same names under `online_results/`. Offline directories contain the respective bases and cost tables; online directories contain the respective histories plus the shared `performance.csv`, `average_performance.csv`, `iteration_comparison.csv` (all test parameters), `shared_setup_reference.csv`, `timing_repeats.csv`, and comparison figure. All four directories contain the combined `workflow_summary.mat`, `workflow.txt` and `workflow.pdf`. Timestamped original logs live in the usual `worklogs/`. The returned `output_dir` points to the adaptive online directory; `variants{k}.config` gives all four paths. The two cost-percentage tables use the same shared CG baseline. Paired archives are excluded from single-policy pruning so neither half is removed independently. Paired timing uses version `paired-shared-setup-median-v1`; existing measurements are not rewritten.
+New paired comparisons use the ordinary archive layout, with `compare-` prepended to each policy's experiment name: `offline-results/compare-adaptive-...`, `offline-results/compare-fixed-...`, and the same names under `online-results/`. Offline directories contain the respective bases and cost tables; online directories contain the respective histories plus the shared `performance.csv`, `average_performance.csv`, `iteration_comparison.csv` (all test parameters), `shared_setup_reference.csv`, `timing_repeats.csv`. The shared comparison figure is in `plot/<adaptive-run>/`. All four directories contain the combined `workflow_summary.mat`, `workflow.txt` and `workflow.pdf`. Timestamped original logs live in the usual `offline-results/worklogs/`. The returned `output_dir` points to the adaptive online directory; `variants{k}.config` gives all four paths. The two cost-percentage tables use the same shared CG baseline. Paired archives are excluded from single-policy pruning so neither half is removed independently. Paired timing uses version `paired-shared-setup-median-v1`; existing measurements are not rewritten.
 
 Set `snapshot_dir` to reuse an existing compatible snapshot directory. Mesh, PDE version and snapshot settings must agree. The main entry currently defaults to an 80 x 80 x 80 mesh, 30 online samples and seed 10086. All workflows compare MSRB-FCG with CG and GMG-FCG on the same seeded test parameters. Keep their online settings consistent when comparing independent archives.
 
@@ -96,7 +96,7 @@ mu1 in [a1,b1], mu2 in [a2,b2]
 
 The source remains fixed; the Dirichlet data use the formula above. Set `adaptive_workflow_config.parameter_bounds = [a1 b1; a2 b2]` at the top of `run_msrb_fcg_comparison.m` to choose the run's domain. Online tests sample uniformly in this box; internal validation selects from the loaded training parameters. This setting does not modify the global model file or generate new snapshots. Set `snapshot_dir` to data with the same domain in its model metadata. To generate new data, set the default bounds in `materials/isotropic_model_definition.m` and the two training grids in `generate_snapshot_isotropic.m`; generator checks read those model bounds. Omitting the workflow option uses the model defaults. Offline snapshots and online bases are checked against the selected domain, which is saved with the run and bases.
 
-The boundary weights sum to 1. For `mu2` in `[2,3]` they are nonnegative, with endpoint data `g_radial` and `g_planar`. The default domain is `[2,3]^2`, with 11 points per parameter (121 snapshots), and model identity `unshifted-dirichlet-sum1-v3`. Entry scripts use `snapshots/unshifted-box2-3`. Existing data can be reused only when its domain and boundary formula match the model metadata; otherwise regenerate snapshots and retrain.
+The boundary weights sum to 1. For `mu2` in `[2,3]` they are nonnegative, with endpoint data `g_radial` and `g_planar`. The default domain is `[2,3]^2`, with 11 points per parameter (121 snapshots), and model identity `unshifted-dirichlet-sum1-v3`. Entry scripts use `data/unshifted-box2-3`. Existing data can be reused only when its domain and boundary formula match the model metadata; otherwise regenerate snapshots and retrain.
 
 The exact affine expansion is `A = A0 + 10^mu1*A1`, with component fields `1` and `sin(20*pi*phi)^2`. Boundary elimination and reduced operators use these two components.
 
@@ -106,7 +106,7 @@ The exact affine expansion is `A = A0 + 10^mu1*A1`, with component fields `1` an
 - For fixed first-level POD followed by adaptive selection, set `run_mode='adaptive'` and `first_level_selection='fixed-pod'` in `run_msrb_fcg_comparison.m`.
 - Fixed: `pod_tolerances = [1e-3, 1e-3, 1e-3]` prescribes one POD tolerance per level. Its length determines the number of levels; different tolerances at different levels are supported. The resulting dimensions are selected by POD, not prescribed directly.
 - Online: `ntest`, `test_seed`, `tol`, `maxit`, reference-solve settings, and optional `save_solution_fields` for the existing 3-D field plots.
-- Plot: `plot_figure_05_residual_bounds` defaults to `result_source='compare'`. Empty experiment names select the newest completed comparison matching the current model in `online_results/compare-adaptive-*/`. All four methods come from that shared run. Grid, aware levels, memory and fixed POD tolerances are read from the archive. Set `adaptive_experiment` to an exact folder name to select an older comparison; an optional `fixed_experiment` must name its paired fixed archive. `fixed_pod_tolerances=[]` accepts the saved tolerances; a scalar or vector filters comparisons. Use `result_source='independent'` for the previous selection of compatible individual online summaries. `sample_index` and `max_iteration` control the displayed sample and upper-panel iteration limit. Incompatible test parameters or solver settings are rejected.
+- Plot: `plot_figure_05_residual_bounds` defaults to `result_source='compare'`. Empty experiment names select the newest completed comparison matching the current model in `online-results/compare-adaptive-*/`. All four methods come from that shared run. Grid, aware levels, memory and fixed POD tolerances are read from the archive. Set `adaptive_experiment` to an exact folder name to select an older comparison; an optional `fixed_experiment` must name its paired fixed archive. `fixed_pod_tolerances=[]` accepts the saved tolerances; a scalar or vector filters comparisons. Use `result_source='independent'` for the previous selection of compatible individual online summaries. `sample_index` and `max_iteration` control the displayed sample and upper-panel iteration limit. Incompatible test parameters or solver settings are rejected.
 
 ## Rank selection and FCG
 
@@ -124,11 +124,11 @@ The default Isotropic diffusion offline FCG update projects and reconstructs one
 
 Each invocation writes to a fresh timestamped directory. For single-policy runs, after both numerical stages and their completion logs succeed, older completed offline/online pairs with the same numerical configuration are removed. Thus each single-policy configuration retains only its newest completed result; a failed run never deletes the previous completed pair. Paired comparisons are retained with the `compare-` prefix described above.
 
-- `offline_results/<experiment>/`: configuration, bases, per-level timing/rank tables, detailed offline summary, workflow stage times and summary. After the online CG baseline is available, `offline_cost_seconds.txt`, `offline_cost_percent.txt`, and `offline_cost_table.tex` report the four offline cost columns separately.
-- `online_results/<experiment>/`: per-sample and average performance, both 2-norm and A-inverse residual histories, reference accuracy, geometry diagnostics, and `energy_bounds.txt`.
-- Both archive directories contain `workflow.txt` and `workflow.pdf`. Timestamped originals remain in `worklogs/`.
-- `latest_adaptive.mat` and `latest_fixed.mat` point to the newest retained completed run of each mode and are refreshed before removing duplicates.
-- `figures/figure_05_residual_and_energy_bounds_*.eps` and `.png`: the combined figure, exported only in these two formats.
+- `offline-results/<experiment>/`: configuration, bases, per-level timing/rank tables, detailed offline summary, workflow stage times and summary. After the online CG baseline is available, `offline_cost_seconds.txt`, `offline_cost_percent.txt`, and `offline_cost_table.tex` report the four offline cost columns separately.
+- `online-results/<experiment>/`: per-sample and average performance, both 2-norm and A-inverse residual histories, reference accuracy, geometry diagnostics, and `energy_bounds.txt`.
+- Both archive directories contain `workflow.txt` and `workflow.pdf`. Timestamped originals remain in `offline-results/worklogs/`.
+- `offline-results/latest_adaptive.mat` and `offline-results/latest_fixed.mat` point to the newest retained completed run of each mode and are refreshed before removing duplicates.
+- `plot/figure_05_residual_and_energy_bounds_*.eps` and `.png`: the combined figure, exported only in these two formats.
 
 Offline production wall time includes loading, assembly, basis construction and result writes; it excludes snapshot generation and optional geometry/benchmark diagnostics. Rank verification that determines acceptance remains part of rank selection. Online production totals include per-parameter assembly, the solver, and GMG setup only for methods that actually apply GMG; reference solves, energy/bound diagnostics and final true-residual verification are excluded. Workflow stage wall times include diagnostics and reporting, and are stored separately from production timings.
 
@@ -184,7 +184,7 @@ basis loading are reported separately. These costs are not divided by six.
 `online_isotropic_paired` supports this six-ROM experiment while retaining the
 original adaptive/fixed comparison's setup charging based on actual GMG use.
 
-Outputs go to `sensitivity_results/shared-six-<timestamp>/`: the combined
+Each sensitivity batch stores models under `offline-results/shared-six-<timestamp>/` and figures under `plot/shared-six-<timestamp>/`. The matching `online-results/shared-six-<timestamp>/` folder contains the combined
 `workflow_summary.mat` and TXT/PDF worklog, `performance.csv`,
 `shared_setup_reference.csv` (including construction counts),
 `timing_repeats.csv`, `sensitivity_summary.txt`, `angle_summary.txt`,
@@ -230,13 +230,13 @@ Randomized POD forms a range basis, performs SVD on the projected matrix, and ex
 
 ## Three-dimensional solution fields
 
-Enable `save_solution_fields = true` in the workflow settings to save nodal solution and residual fields. Run `plotting/plot_figure_05_solution.m` directly; it adds its own dependencies and selects the newest paired adaptive run in `online_results` with a complete matching set of field files. Set `experiment_name` to an exact archive folder name to choose a specific run, and `test_index` to choose the test sample. The configuration tag is taken from the saved filenames, so tolerances do not need to be entered again. PNG and EPS figures are written to `figures/` as `figure_05_field_ini<initial tolerance>-rel<target>-t<memory>_solution` and `_residual`, using the saved `config.mat`. Filenames contain no timestamp or sample number: plotting another run or sample with the same ini/rel/t replaces those figures.
+Enable `save_solution_fields = true` in the workflow settings to save nodal solution and residual fields. Run `plotting/plot_figure_05_solution.m` directly; it adds its own dependencies and selects the newest paired adaptive run in `online-results` with a complete matching set of field files. Set `experiment_name` to an exact archive folder name to choose a specific run, and `test_index` to choose the test sample. The configuration tag is taken from the saved filenames, so tolerances do not need to be entered again. PNG and EPS figures are written to `plot/` as `figure_05_field_ini<initial tolerance>-rel<target>-t<memory>_solution` and `_residual`, using the saved `config.mat`. Filenames contain no timestamp or sample number: plotting another run or sample with the same ini/rel/t replaces those figures.
 
 All-level adaptive runs use the distinct prefix `figure_05_field_auto-start<search seed>-rel<target>-growth<factor>-t<memory>` so their plots do not overwrite older fixed-first figures. Solution exports include the prescribed Dirichlet boundary values. The plotter also restores those values for older archives that left boundary rows at zero. Nodal residuals are defined on free nodes and remain zero on prescribed boundary nodes.
 
 ## Result retention
 
-`prune_isotropic_results(root)` previews retention; `prune_isotropic_results(root, false)` removes duplicate completed pairs. The workflow calls it after successful completion. Grouping compares the saved numerical configuration, including mesh, method, POD tolerances, memory, selection settings, snapshot source, solver tolerances, test count and seed. Output paths, `save_solution_fields`, and optional benchmark reporting are excluded. Different solver tolerances remain different configurations. Both result directories are removed together for each superseded run; incomplete/unreadable records are left intact. Snapshot data, worklogs, and `figures/` are outside this cleanup.
+`prune_isotropic_results(root)` previews retention; `prune_isotropic_results(root, false)` removes duplicate completed pairs. The workflow calls it after successful completion. Grouping compares the saved numerical configuration, including mesh, method, POD tolerances, memory, selection settings, snapshot source, solver tolerances, test count and seed. Output paths, `save_solution_fields`, and optional benchmark reporting are excluded. Different solver tolerances remain different configurations. Both result directories are removed together for each superseded run; incomplete/unreadable records are left intact. Snapshot data, worklogs, and `plot/` are outside this cleanup.
 
 ## GMG and energy diagnostics
 

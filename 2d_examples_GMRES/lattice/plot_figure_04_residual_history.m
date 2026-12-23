@@ -39,7 +39,7 @@ validateattributes(fixed_pod_tolerance,{'numeric'},{'scalar','real','finite','>'
 plot_script_dir = fileparts(mfilename('fullpath'));
 plot_previous_path = path;
 addpath(fullfile(plot_script_dir,'rom'));
-plot_results_dir = gmres_results_dir(plot_script_dir);
+plot_results_dir = plot_script_dir;
 try
     if isempty(nosweep_plot_run)
         nosweep_plot_run = select_completed_sweep_free_run(plot_results_dir,'adaptive', ...
@@ -229,7 +229,7 @@ if last_rom_iteration>0 && last_rom_iteration<=max_plot_iteration ...
 end
 
 % Save both diagnostic plots in the shared plot folder.
-output_dir = fullfile(plot_results_dir,'figures');
+output_dir = fullfile(plot_results_dir,'plot');
 if ~isfolder(output_dir), mkdir(output_dir); end
 output_stem = fullfile(output_dir,sprintf('figure_04_residual_history_sample%d',test_index));
 print(fig,[output_stem '.eps'],'-depsc','-r300');

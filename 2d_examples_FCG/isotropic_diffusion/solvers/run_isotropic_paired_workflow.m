@@ -62,7 +62,7 @@ for k=1:2
 end
 output=configs{1}.output_parent;
 mkdir(output);
-log=workflow_worklog('start',fullfile(output_root,'worklogs'),'run_msrb_fcg_comparison');
+log=workflow_worklog('start',fullfile(output_root,'offline-results','worklogs'),'run_msrb_fcg_comparison');
 log.archive_dir=output;
 
 try

@@ -183,7 +183,11 @@ writetable(result.gmg_spd,fullfile(output,'gmg_spd_setup.csv'));
 writetable(result.reference,fullfile(output,'reference_verification.csv'));
 writematrix(result.test_parameters,fullfile(output,'test_parameters.csv'));
 if ~isempty(geometry), writetable(geometry,fullfile(output,'energy_bounds_geometry.csv')); end
-plot_santo_paper(result,output);
+[~,stem,ext]=fileparts(output);
+run_name=[stem ext];
+plot_dir=fullfile(anisotropic_results_dir(),'plot','table_10_baselines',run_name);
+if ~isfolder(plot_dir), mkdir(plot_dir); end
+plot_santo_paper(result,plot_dir);
 end
 
 function row = report_online_run(sample,method,q,setup_seconds,config,log_id,history_id)

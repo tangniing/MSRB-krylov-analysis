@@ -41,9 +41,9 @@ end
 assert(~isfolder(fullfile(r.output_dir,'ROM-loose')) && ~isfolder(fullfile(r.output_dir,'ROM-tight')));
 assert(numel(r.online.basis_load_seconds)==1);
 assert(isfile(r.worklog.pdf) && isfile(r.worklog.txt));
-assert(startsWith(r.worklog.pdf,fullfile(work,'worklogs','worklog_run_ad_msrb_fcg_')));
-assert(startsWith(r.offline_output_dir,fullfile(work,'offline_results')));
-assert(startsWith(r.online_output_dir,fullfile(work,'online_results')));
+assert(startsWith(r.worklog.pdf,fullfile(work,'offline-results','worklogs','worklog_run_ad_msrb_fcg_')));
+assert(startsWith(r.offline_output_dir,fullfile(work,'offline-results')));
+assert(startsWith(r.online_output_dir,fullfile(work,'online-results')));
 assert(all(startsWith(r.variants{1}.basis_files,r.offline_output_dir)));
 assert(isfile(fullfile(r.offline_output_dir,'offline_cost_percent.csv')));
 if nargin>0
@@ -54,8 +54,9 @@ end
 assert(~isnan(r.online.average_performance.N_BE_vs_cg(3)));
 assert(isfile(fullfile(r.output_dir,'table10_online.csv')));
 assert(isfile(fullfile(r.offline_output_dir,'table9_offline_costs.csv')));
-assert(isfile(fullfile(r.output_dir,'figure6_residual_energy.png')));
-assert(isfile(fullfile(r.output_dir,'pareto_storage_time.png')));
+[~,run_name]=fileparts(r.output_dir);
+assert(isfile(fullfile(work,'plot',run_name,'figure6_residual_energy.png')));
+assert(isfile(fullfile(work,'plot',run_name,'pareto_storage_time.png')));
 h=readtable(fullfile(r.output_dir,'online_iteration_history.csv'));
 assert(height(h)==sum(cellfun(@(q) numel(q.residual_history),r.online.runs),'all'));
 assert(numel(unique(h.method))==3 && any(strcmp(h.phase,'ROM')) && any(strcmp(h.phase,'GMG')));
@@ -72,7 +73,7 @@ catch err
     failed=true;
 end
 assert(failed);
-f=dir(fullfile(config.output_root,'offline_results','run_ad_msrb_fcg_*','workflow_summary.mat')); assert(numel(f)==1);
+f=dir(fullfile(config.output_root,'offline-results','run_ad_msrb_fcg_*','workflow_summary.mat')); assert(numel(f)==1);
 saved=load(fullfile(f.folder,f.name),'result');
 assert(~isfield(saved.result,'online') && numel(saved.result.variants)==1);
 assert(all(cellfun(@isfile,saved.result.variants{1}.basis_files)));

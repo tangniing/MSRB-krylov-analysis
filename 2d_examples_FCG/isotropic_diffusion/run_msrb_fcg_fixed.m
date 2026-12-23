@@ -11,7 +11,7 @@ fixed_rank_workflow_config.gmg_jacobi_weight = 2/3; % Used only for weighted-jac
 
 fixed_rank_workflow_config.parameter_bounds = [2 3;2 3]; % Rows: [mu1_min mu1_max; mu2_min mu2_max].
 % Select snapshots generated for the same parameter domain.
-fixed_rank_workflow_config.snapshot_dir = fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
+fixed_rank_workflow_config.snapshot_dir = fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
 
 fixed_rank_workflow_config.pod_tolerances = [1e-3, 1e-3]; % One tolerance per level; the first is used for level 1.
 fixed_rank_workflow_config.memory = 2; % Paired with the adaptive experiment
@@ -104,21 +104,21 @@ try
 
     workflow_name = workflow_stem;
     workflow_repeat = 1;
-    while isfolder(fullfile(workflow_output_root,'offline_results',workflow_name)) || ...
-            isfolder(fullfile(workflow_output_root,'online_results',workflow_name))
+    while isfolder(fullfile(workflow_output_root,'offline-results',workflow_name)) || ...
+            isfolder(fullfile(workflow_output_root,'online-results',workflow_name))
         workflow_repeat = workflow_repeat+1;
         workflow_name = sprintf('%s-repeat%d',workflow_stem,workflow_repeat);
     end
 
-    poi_workflow_config.output_dir = fullfile(workflow_output_root,'offline_results',workflow_name);
+    poi_workflow_config.output_dir = fullfile(workflow_output_root,'offline-results',workflow_name);
     poi_workflow_config.basis_dir = poi_workflow_config.output_dir;
-    poi_workflow_config.output_parent = fullfile(workflow_output_root,'online_results',workflow_name);
+    poi_workflow_config.output_parent = fullfile(workflow_output_root,'online-results',workflow_name);
     mkdir(poi_workflow_config.output_dir);
     mkdir(poi_workflow_config.output_parent);
     save(fullfile(poi_workflow_config.output_dir,'config.mat'),'poi_workflow_config');
     save(fullfile(poi_workflow_config.output_parent,'config.mat'),'poi_workflow_config');
 
-    workflow_log = workflow_worklog('start',fullfile(workflow_output_root,'worklogs'), ...
+    workflow_log = workflow_worklog('start',fullfile(workflow_output_root,'offline-results','worklogs'), ...
         [poi_workflow_config.update_mode '_workflow']);
     workflow_log.archive_dir = poi_workflow_config.output_dir;
     workflow_error = [];
@@ -293,7 +293,7 @@ try
         % Publish a pointer only after every numerical stage and archive write succeeds.
         workflow_latest = fullfile(poi_workflow_config.output_dir,'latest_run.tmp.mat');
         save(workflow_latest,'workflow_name','poi_workflow_config');
-        movefile(workflow_latest,fullfile(workflow_output_root, ...
+        movefile(workflow_latest,fullfile(workflow_output_root,'offline-results', ...
             ['latest_' poi_workflow_config.update_mode '.mat']),'f');
     catch workflow_error
         % Export the transcript on failure, then rethrow the original exception.

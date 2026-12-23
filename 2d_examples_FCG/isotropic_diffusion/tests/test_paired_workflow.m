@@ -39,9 +39,9 @@ for k=1:2
     c=paired.variants{k}.config;
     [parent,name,extension]=fileparts(c.output_dir);
     name=[name extension]; % Decimal tolerances are part of the directory name.
-    assert(strcmp(parent,fullfile(folder,'offline_results')));
+    assert(strcmp(parent,fullfile(folder,'offline-results')));
     assert(startsWith(name,['compare-' c.update_mode '-']));
-    assert(strcmp(c.output_parent,fullfile(folder,'online_results',name)));
+    assert(strcmp(c.output_parent,fullfile(folder,'online-results',name)));
     assert(isfile(fullfile(c.output_dir,'workflow.pdf')));
     assert(isfile(fullfile(c.output_parent,'workflow.pdf')));
     assert(isfile(fullfile(c.output_parent,'iteration_comparison.csv')));
@@ -87,7 +87,7 @@ assert(all(strcmp(paired.online.gmg_spd.smoother,'weighted-jacobi')));
 for k=1:2
     variant=paired.variants{k};
     assert(strcmp(variant.config.validation_strategy,'slowest'));
-    assert(isfile(fullfile(variant.config.output_parent,'residual_energy_protocol.pdf')));
+    assert(isfile(fullfile(variant.config.plot_dir,'residual_energy_protocol.pdf')));
     assert(isfile(fullfile(variant.config.output_dir,'offline_cost_percent.txt')));
     listing=dir(fullfile(variant.config.output_parent,'online_summary_*.mat'));
     saved=load(fullfile(listing(1).folder,listing(1).name),'online_result');

@@ -2,11 +2,11 @@
 
 Compare direct and sweep-free rank selection for the pin-cell problem in Section 5.1.1. Table 3 varies the training grid and residual targets. Appendix B varies the number of samples used for direct evaluation.
 
-[FGMRES guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../../2d_example_results/README.md)
+[FGMRES guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../README.md#data-and-results)
 
 **Snapshot generation and workflow**
 
-Start a fresh MATLAB session in this folder. All paths below are relative to `2d_example_results/GMRES/pin_cell/` inside the project. Generate the snapshots locally before the first run.
+Start a fresh MATLAB session in this folder. Generate the snapshots locally before the first run. All output paths are relative to this example folder.
 
 ```matlab
 generate_converged_snapshot_gmres_dsa  % Only for missing training grids
@@ -97,9 +97,9 @@ at `1e-1`, tightens geometrically, skips repeated ranks, and reports an
 uncertified full-rank fallback if the target cannot be met.
 
 New Direct archives have `epsilon<count>-seed<seed>` in their names. They
-create matching experiment folders under `data/`, `offline_results/`,
-`online_results/` and `figures/`, and keep complete offline/online logs in
-`worklogs/direct/` and the offline archive. `latest_epsilon_run.mat` is updated
+create matching experiment folders under `offline-results/`,
+`online-results/` and `plot/`, and keep complete offline/online logs in
+`offline-results/worklogs/direct/` and the offline archive. `online-results/latest_epsilon_run.mat` is updated
 after both stages finish successfully. Existing sweep-free latest-run pointers
 and logs are preserved. Online outputs use variant `adaptive-epsilon` and
 include `online_summary.txt`, `all_methods.txt`, residual histories and
@@ -126,7 +126,7 @@ in `data/`. Nonfinite solutions or residuals still stop generation.
 iteration count, true residual and convergence flag; dataset metadata also stores
 these residuals, convergence flags and unconverged sample IDs.
 
-Each invocation automatically records a TXT log in `worklogs/snapshot_sidsa/`
+Each invocation automatically records a TXT log in `offline-results/worklogs/snapshot_sidsa/`
 and exports a PDF on normal completion or a caught error, using the basename
 `worklog_generate_converged_snapshot_sidsa`. Reruns replace these logs, and the
 previous MATLAB diary settings are restored. Snapshot arrays are written after
@@ -168,24 +168,24 @@ The workflows control baselines and online bounds through their configuration. T
 
 ## Per-experiment output
 
-Each manual run creates matching experiment folders under `offline_results/`, `online_results/` and `data/`. Names encode the training count and adaptive or fixed tolerance settings; adaptive names include `-growth5` for the geometric relaxation multiplier. Repeated configurations reuse the same name without a `-repeatN` suffix. A new run is built in one reusable `.pending/<experiment>/` working directory and publishes its generated files only after success. Matching files are replaced individually. Other files, including optional diagnostics and nested true-residual results, stay in place. Failed runs leave the previous complete result available. No per-experiment plot directory is created. Grouping uses the existing experiment name (training count, strategy, tolerance targets, growth and fixed tolerances/ranks); changing a setting not encoded in that name updates matching files in that group. Full settings remain in `config.mat`.
+Each run uses matching names in `offline-results/` and `online-results/`. The names include the training count and target settings. New files are staged under `offline-results/.pending/` and published after success. A failed run leaves the previous published results available. See `config.mat` for all settings.
 
-Offline outputs are saved under `offline_results/<experiment>/`:
+Offline outputs are saved under `offline-results/<experiment>/`:
 
 - `config.mat`, `ranks.txt`: effective configuration, retained rank and selected POD tolerance at each completed level; adaptive results also record the per-level residual reduction targets. Candidate reports `pod_selection_*.txt` record the current target alongside each sample's effective budget.
 - `offline_time_breakdown.txt`: the five nonoverlapping stage times at each level: `evaluation_seconds`, `basis_construction_seconds`, `operator_construction_seconds`, `additional_arnoldi_seconds` and `additional_sweep_seconds`. It also records their sum, other level work, production time, diagnostic time and wall time.
 - `offline_totals.txt`: variant, training sample count, completed levels, total production time, diagnostic-inclusive wall time, setup time, all five stage totals and remaining work. Fixed-POD evaluation time is zero because no adaptive selection criterion is evaluated.
 - `storage_by_level.txt`, `storage_summary.txt`: retained ranks, angular/scalar basis bytes, reduced-operator bytes, actual model/basis file sizes and separate correction-snapshot checkpoint sizes.
-- `rom_model.mat`: effective configuration, POD tolerances, scalar bases and reduced operators. Angular bases and correction snapshots are stored in `data/<experiment>/`.
+- `rom_model.mat`: effective configuration, POD tolerances, scalar bases and reduced operators. Angular bases and correction snapshots are stored in `offline-results/corrections/<experiment>/`.
 - `offline_timing_*.mat`: raw timing arrays, the five-stage breakdown, total times, ranks and storage tables in one archive. Legacy per-stage TXT records are also retained.
 - `evaluation_preparation.txt`, `pod_selection_*.txt`: preparation costs and adaptive selection results. With `compare_sweep = true`, `defect_comparison.txt` also contains direct defects, ellipsoid/triangle bounds and paired candidate evaluation costs.
 - `workflow_stage_times.txt`, `workflow_timing.mat`: the adaptive workflow's full setup/offline/online stage wall times, including diagnostics and reporting within those stages. Use `offline_totals.txt` for the production offline cost.
 
-Online outputs are saved under `online_results/<experiment>/`. Method tables contain only enabled methods; SI-DSA and GMRES-DSA files are omitted when their baselines are disabled. Bound files and plots are written only when their corresponding diagnostics are enabled:
+Online outputs are saved under `online-results/<experiment>/`. Method tables contain only enabled methods; SI-DSA and GMRES-DSA files are omitted when their baselines are disabled. Bound files and plots are written only when their corresponding diagnostics are enabled:
 
 - `all_methods.txt`: per-sample sweep counts, iterations, time, convergence and residual norms for enabled methods. Both `total_sweeps` and `deployment_sweeps` equal `solve_sweeps + rhs_sweeps`, excluding extra residual/reference diagnostics. `sweep_seconds` contains only operator sweeps used by the solver; RHS time is reported separately as `rhs_seconds`.
 - `online_summary.txt`: mean deployment sweeps, iterations and time for enabled baselines and the current MSRB variant, with convergence counts and separately reported sweep-free diagnostic cost.
-- `ffom_bounds.txt`: the actual MSRB defect `epsilon_m` (also named `defect` for compatibility), FFOM residual, FGMRES residual, exact-defect one-step bound, sweep-free defect bound and sweep-free one-step bound. The TXT contains all test samples; `ffom_bounds.png` plots the first sample.
+- `ffom_bounds.txt`: the actual MSRB defect `epsilon_m` (also named `defect` for compatibility), FFOM residual, FGMRES residual, exact-defect one-step bound, sweep-free defect bound and sweep-free one-step bound. The TXT contains all test samples; `plot/<experiment>/ffom_bounds.png` plots the first sample.
 - `nosweep_bounds.txt`, `nosweep_bounds.mat`: actual defects, raw ellipsoid bounds, reference-residual-corrected bounds, triangle bounds, reference convergence flags, signed bound margins and violations for every ROM step actually used. Sweep-free values are NaN at initialization and after switching from ROM to DSA.
 - `nosweep_diagnostic_costs.txt`: collision setup, reference solve, bound evaluation and total diagnostic times, plus reference sweep counts per sample.
 - `online_comparison-*.mat`: all three performance tables, residual histories, MSRB epsilon/FFOM histories and sweep-free diagnostic tables. Epsilon, FFOM and sweep-free bounds describe the MSRB trajectory; the baselines provide their own performance and residual histories.
@@ -212,7 +212,7 @@ require a high-accuracy reference solution. Step zero is included without
 an extra sweep because the initial iterate is zero.
 
 Each execution updates its output files in the selected sample group under
-`online_results/<experiment>/true-residual/samples-<indices>/`.
+`online-results/<experiment>/true-residual/samples-<indices>/`.
 It contains `config.mat`, `true_residual.mat/.txt`, `sample_summary.txt`,
 individual `sampleN.mat/.txt`, and `workflow.txt/.pdf` plus the latest driver worklog.
 The records distinguish computed and explicitly evaluated residual norms,
@@ -228,9 +228,7 @@ latest-run pointers and production workflow logs are not overwritten.
 
 ## Logs
 
-The four `plot_*.m` scripts never create output directories. They save figures
-directly in the existing shared `figures/` directory, or beside the scripts if
-`figures/` is absent, without creating experiment or comparison subfolders.
+The figure scripts create `plot/` in this example folder as needed.
 
 `plot_figure_02_residual_history.m` retains its original automatic vertical range and
 annotation spacing. `plot_figure_02_bounds.m` uses `residual_y_limits` to match that
@@ -272,7 +270,7 @@ No FFOM or bound curves are plotted. The legend sits inside the upper-right
 corner in two columns; baselines without compatible saved data are omitted from
 the curves and legend with a warning.
 EPS and PNG files named `figure_02_residual_history_sample<index>.*` are saved
-directly in the shared `figures/` folder.
+directly in the shared `plot/` folder.
 
 `plot_figure_02_bounds.m` plots one adaptive test sample (edit `test_index`, default 2):
 the AD-MSRB-FGMRES true residual in the same vermilion with a solid line and open circles,
@@ -315,9 +313,9 @@ steps), with missing values left as gaps. For sample 2, the sweep-free bound is
 plotted at `m = 1,2,3` and the FFOM-based bound at `m = 1,...,8`.
 The script does not recompute any
 diagnostics. EPS and PNG files named `figure_02_residual_bounds_sample<index>.*` are
-saved directly in the same `figures/` folder as the residual comparison figures.
+saved directly in the same `plot/` folder as the residual comparison figures.
 
-The adaptive workflow saves a full `workflow.txt` and `workflow.pdf` under its offline experiment folder, overwrites one source log per driver in `worklogs/`, and updates the latest `workflow.txt/pdf` in the case results directory. Its log includes configuration, offline/online progress, ranks, all five offline stage times, total time, storage and the online comparison.
+The adaptive workflow saves a full `workflow.txt` and `workflow.pdf` under its offline experiment folder, overwrites one source log per driver in `offline-results/worklogs/`, and updates the latest `workflow.txt/pdf` in `offline-results/worklogs/`. Its log includes configuration, offline/online progress, ranks, all five offline stage times, total time, storage and the online comparison.
 
 Normal run errors are written to the active log before being rethrown. PDF-export failures retain the TXT and issue a warning. PDF export occurs outside the production offline/online timers, and the logger restores the previous MATLAB diary settings.
 

@@ -14,9 +14,9 @@ snapshot_log_state = [];
 snapshot_error = [];
 try
     addpath(fullfile(snapshot_script_dir,'rom'));
-    snapshot_root = gmres_results_dir(snapshot_script_dir);
+    snapshot_root = snapshot_script_dir;
     snapshot_log_state = online_worklog('start', ...
-        fullfile(snapshot_root,'worklogs','snapshot_sidsa'), ...
+        fullfile(snapshot_root,'offline-results','worklogs','snapshot_sidsa'), ...
         'generate_converged_snapshot_sidsa');
     validateattributes(N_training_s,{'numeric'},{'scalar','integer','>=',2,'finite'});
     validateattributes(N_training_a,{'numeric'},{'scalar','integer','>=',2,'finite'});

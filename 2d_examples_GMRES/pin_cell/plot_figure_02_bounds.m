@@ -20,7 +20,7 @@ inset_position = [0.62,0.5,0.255,0.21];
 plot_script_dir = fileparts(mfilename('fullpath'));
 plot_previous_path = path;
 addpath(fullfile(plot_script_dir,'rom'));
-plot_results_dir = gmres_results_dir(plot_script_dir);
+plot_results_dir = plot_script_dir;
 try
     adaptive_settings = struct('training_count',plot_training_count, ...
         'residual_factor',residual_factor,'residual_growth',residual_growth, ...
@@ -292,7 +292,7 @@ if any(isfinite(ffom_effectivity))
 end
 
 % Save in an existing directory; plotting never creates folders.
-output_dir = fullfile(plot_results_dir,'figures');
+output_dir = fullfile(plot_results_dir,'plot');
 if ~isfolder(output_dir), mkdir(output_dir); end
 output_stem = fullfile(output_dir,sprintf('figure_02_residual_bounds_sample%d',test_index));
 print(fig,[output_stem '.eps'],'-depsc','-r300');

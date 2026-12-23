@@ -5,8 +5,8 @@
 
 plot_root = fileparts(mfilename('fullpath'));
 plot_config = struct();
-plot_config.results_dir = fullfile(isotropic_results_dir(),'online_results');
-plot_config.output_dir = fullfile(isotropic_results_dir(),'figures');
+plot_config.results_dir = fullfile(isotropic_results_dir(),'online-results');
+plot_config.output_dir = fullfile(isotropic_results_dir(),'plot');
 plot_config.result_source = 'compare'; % 'compare' or 'independent'.
 plot_config.adaptive_experiment = ''; % Optional archive folder name.
 plot_config.fixed_experiment = '';    % Optional archive folder name.

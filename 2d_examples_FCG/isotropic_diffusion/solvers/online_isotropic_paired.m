@@ -165,12 +165,14 @@ writetable(paired,fullfile(output,'iteration_comparison.csv'));
 for k=1:nv
     export_variant(result,models{k},k,solutions{k},nodal_residuals{k});
 end
-plot_comparison(result,output,figure_stem);
+comparison_dir=models{1}.config.plot_dir;
+if isfield(config,'variant_names'), comparison_dir=config.plot_dir; end
+if ~isfolder(comparison_dir), mkdir(comparison_dir); end
+plot_comparison(result,comparison_dir,figure_stem);
 
 % Shared comparison reports accompany each policy's ordinary online outputs.
 shared_files={'performance.csv','average_performance.csv','shared_setup_reference.csv', ...
-    'timing_repeats.csv','gmg_spd_setup.csv','test_parameters.csv','iteration_comparison.csv', ...
-    [figure_stem '.png'],[figure_stem '.pdf']};
+    'timing_repeats.csv','gmg_spd_setup.csv','test_parameters.csv','iteration_comparison.csv'};
 for k=1:nv
     destination=models{k}.config.output_parent;
     if strcmp(destination,output), continue; end
@@ -272,7 +274,7 @@ if c.save_solution_fields
     writematrix(nodal_residuals,file('tar_fcg_gmg_nodal_residuals'),'Delimiter','tab');
 end
 save(fullfile(output,['online_summary_' tag '.mat']),'online_result','-v7.3');
-plot_isotropic_protocol(online_result,output);
+plot_isotropic_protocol(online_result,c.plot_dir);
 end
 
 function data = energy_table(runs)

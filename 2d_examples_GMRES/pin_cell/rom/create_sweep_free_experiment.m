@@ -30,7 +30,7 @@ if ~contains(base,'residualfactorNA')
     residual_reduction_schedule(config.residual_reduction_factor,growth,config.total_aware_level);
     base = sprintf('%s-growth%.15g',base,growth);
 end
-staging_dir = fullfile(project_dir,'.pending',base);
+staging_dir = fullfile(project_dir,'offline-results','.pending',base);
 if isfolder(staging_dir), rmdir(staging_dir,'s'); end
 paths = sweep_free_experiment_paths(staging_dir,base);
 paths.publish_project_dir = project_dir;

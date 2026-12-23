@@ -5,8 +5,8 @@
 santo_root=fileparts(mfilename('fullpath'));
 santo_config=struct();
 santo_config.nelems=[80 80 80];       % Elements in x, y, z (512000 total).
-santo_config.snapshot_dir=fullfile(anisotropic_results_dir(),'snapshots');
-santo_config.output_root=fullfile(anisotropic_results_dir(),'paper_results');
+santo_config.snapshot_dir=fullfile(anisotropic_results_dir(),'data');
+santo_config.output_root=fullfile(anisotropic_results_dir(),'offline-results');
 
 santo_config.total_aware_level=3;     % Number of learned ROM corrections, N_w.
 santo_config.memory=2;               % FCG history length, t.

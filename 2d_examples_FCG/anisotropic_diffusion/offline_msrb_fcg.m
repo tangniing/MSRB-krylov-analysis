@@ -33,8 +33,8 @@ offline_config.compare_rank_evaluators = false;
 offline_config.benchmark_repeats = 3;
 
 root_dir = fileparts(mfilename('fullpath'));
-offline_config.snapshot_dir = fullfile(anisotropic_results_dir(),'snapshots');
-offline_config.output_dir = fullfile(anisotropic_results_dir(),'offline_msrb_fcg_results');
+offline_config.snapshot_dir = fullfile(anisotropic_results_dir(),'data');
+offline_config.output_dir = fullfile(anisotropic_results_dir(),'offline-results');
 % --------------------------------------------------------------------------
 
 % Apply the experiment row after the editable standalone defaults.

@@ -2,11 +2,11 @@
 
 Compare adaptive MSRB-FGMRES with GMRES-DSA and two fixed POD tolerances on the heterogeneous lattice in Section 5.1.2.
 
-[FGMRES guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../../2d_example_results/README.md)
+[FGMRES guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../README.md#data-and-results)
 
 **Snapshot generation and workflow**
 
-Start a fresh MATLAB session in this folder. All paths below are relative to `2d_example_results/GMRES/lattice/` inside the project. Generate the snapshots locally before the first run.
+Start a fresh MATLAB session in this folder. Generate the snapshots locally before the first run. All output paths are relative to this example folder.
 
 ```matlab
 generate_converged_snapshot_gmres_dsa  % Only if snapshots are missing
@@ -63,7 +63,7 @@ their last iterate and generation continues; nonfinite results stop the run.
 After the entire training loop, the matching `data/*-50-50-train121` files are
 replaced. There is no per-sample checkpoint or automatic resume.
 
-Each invocation creates a timestamped TXT log in `worklogs/snapshot_sidsa/`;
+Each invocation creates a timestamped TXT log in `offline-results/worklogs/snapshot_sidsa/`;
 normal completion or a caught error also exports a PDF and restores the prior
 MATLAB diary settings. Outputs include the scalar/angular/RHS snapshots,
 parameters, iteration counts, residual histories and
@@ -128,8 +128,8 @@ GMRES-DSA baseline switch. These switches do not disable offline POD target
 checks or the ROM solver's DSA fallback. Effective switches are saved with
 the online results.
 
-Each configuration uses fixed directories below `data/`, `offline_results/`,
-`online_results/` and `figures/`. Starting the same configuration clears and
+Each configuration uses fixed directories below `offline-results/corrections/`, `offline-results/`,
+`online-results/` and `plot/`. Starting the same configuration clears and
 recreates those generated-output directories, replacing the previous results
 without a numbered suffix. Source snapshots directly under `data/` and other
 configurations are retained. Existing historical directories remain readable.
@@ -138,14 +138,12 @@ experiment names include `-growth<value>` so schedules are separated
 from each other and from older first-level-unchecked runs. Plotting and true
 residual scripts use `residual_growth` to select these archives; set it to `[]`
 to read legacy names. Completed runs
-publish `latest_run.mat` or `latest_fixed_rank.mat`.
-Both workflows save
-`workflow.txt` and `workflow.pdf` at the case results root, in `worklogs/`, and in
-its offline archive. The root logs refer to the last finished run.
+publish `online-results/latest_run.mat` or `online-results/latest_fixed_rank.mat`.
+Both workflows save `workflow.txt` and `workflow.pdf` in the offline archive and `offline-results/worklogs/`.
 
 ## Timing and diagnostic records
 
-`offline_results/<experiment>/offline_totals.txt` records setup, input loading,
+`offline-results/<experiment>/offline_totals.txt` records setup, input loading,
 training and core exports, minus separately measured diagnostic work.
 High-fidelity snapshot generation is separate. Final summary serialization,
 console summary display and workflow/PDF publication are outside this timer.
@@ -236,7 +234,7 @@ require a high-accuracy reference solution. Step zero is included without
 an extra sweep because the initial iterate is zero.
 
 Each execution replaces the fixed directory
-`online_results/<experiment>/true-residual/samples-<indices>/`.
+`online-results/<experiment>/true-residual/samples-<indices>/`.
 Previous diagnostics for that sample group are cleared before writing the new
 results; other sample groups and the production online results are retained.
 It contains `config.mat`, `true_residual.mat/.txt`, `sample_summary.txt`,
@@ -295,7 +293,7 @@ and 10 pt last-ROM labels. Titles use normal weight; the bound inset
 uses 8 pt text. Both plots retain faint horizontal and vertical major grids and a 1 pt
 black tolerance line labelled from the saved stopping tolerance.
 
-Both figures are saved as PNG and EPS in the same `figures/` directory, using
+Both figures are saved as PNG and EPS in the same `plot/` directory, using
 `figure_04_residual_history_sampleN` and `figure_04_residual_bounds_sampleN`.
 
 ## Verification

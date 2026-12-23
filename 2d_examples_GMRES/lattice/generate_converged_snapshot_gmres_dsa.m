@@ -135,7 +135,7 @@ try
     % All samples have converged. Write flat, count-tagged files in data/.
     % Different sample counts coexist; repeating the same tag replaces that set.
     snapshot_save_timer = tic;
-    snapshot_root = gmres_results_dir(snapshot_script_dir);
+    snapshot_root = snapshot_script_dir;
     snapshot_run_dir = fullfile(snapshot_root,'data');
     if ~isfolder(snapshot_run_dir), mkdir(snapshot_run_dir); end
     % Keep paths in dataset metadata relative to the case results folder.

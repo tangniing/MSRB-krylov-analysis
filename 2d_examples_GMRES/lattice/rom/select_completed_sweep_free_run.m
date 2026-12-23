@@ -1,7 +1,7 @@
 function selected = select_completed_sweep_free_run(project_dir,variant,training_count,factor,growth,fixed_tol)
 % Ignore unfinished runs and choose the newest matching online archive.
 if nargin < 6, fixed_tol = 1e-5; end
-configs = dir(fullfile(project_dir,'offline_results','*','config.mat'));
+configs = dir(fullfile(project_dir,'offline-results','*','config.mat'));
 selected = '';
 newest = -Inf;
 for k = 1:numel(configs)
@@ -25,7 +25,7 @@ for k = 1:numel(configs)
     [~,name,extension] = fileparts(configs(k).folder);
     name = [name extension]; % Experiment names contain decimal points.
     if ~isfile(fullfile(configs(k).folder,'rom_model.mat')), continue; end
-    files = dir(fullfile(project_dir,'online_results',name,'online_comparison-*.mat'));
+    files = dir(fullfile(project_dir,'online-results',name,'online_comparison-*.mat'));
     if isscalar(files) && files.datenum>newest
         selected = name;
         newest = files.datenum;

@@ -5,19 +5,15 @@ from statistics import mean, median
 import h5py
 from scipy.io import loadmat
 
-project = Path(__file__).resolve().parents[4]
-results = project / '2d_example_results'
-root = results / 'FCG' / 'anisotropic_diffusion'
-base = root / 'paper_results' / 'table_10_baselines'
-online = base/'online_isolated'
+root = Path(__file__).resolve().parents[2]
+base = root / 'offline-results' / 'table_10_baselines'
+online = root / 'online-results' / 'table_10_baselines'
 # New paired runs use the paper name. The original baseline retains its run ID.
 benchmarks = sorted(base.glob('table_09_direct_vs_incremental_*/ROM-adaptive/offline'))
 if benchmarks:
     bench = benchmarks[-1]
 else:
     bench, = base.glob('cholesky_*/ROM-adaptive/offline')
-out = results/'output'
-out.mkdir(exist_ok=True)
 def rows(path, sep=','):
     with path.open() as f:
         return list(csv.DictReader(f, delimiter=sep))
@@ -61,7 +57,7 @@ for method,m in mn.items():
     for key,raw in [('mean_iterations','iterations'),('mean_true_relative_residual','true_relative_residual'),('total_seconds','total_seconds')]:
         check(m[key],mean(float(r[raw]) for r in p))
     check(m['speedup_vs_cg'],cg/float(m['total_seconds']))
-with h5py.File(root/'snapshots/snapshot_matrix.mat') as f:
+with h5py.File(root/'data/snapshot_matrix.mat') as f:
     times=f['solve_times'][()].ravel()
     assert len(times)==600
     snapshot=math.fsum(times)
@@ -93,7 +89,7 @@ summary=rows(next(bench.glob('rank_summary*.txt')),'\t')
 costs=rows(bench/'table9_offline_costs.csv')
 replays=rows(bench/'rank_evaluator_repeats.csv')
 assert len(replays)==18 and len(summary)==len(costs)==3
-nine=[f'% Source: {bench.relative_to(project)}', f'% CG reference: {cg:.12f} s, from the five-method online comparison.',r'\begin{table}[htbp]',r'\centering',
+nine=[f'% Source: {bench.relative_to(root)}', f'% CG reference: {cg:.12f} s, from the five-method online comparison.',r'\begin{table}[htbp]',r'\centering',
       r'\caption{Basis selection and relative offline costs for the anisotropic diffusion problem with $N_w=3$, $t=2$, $N_{\mathrm{eva}}=10$, and $\tau_{\mathrm{rel},i}=10^{-4}\times10^{i-1}$. Costs are normalized by the mean total CG time in Table~\ref{tab:santo-online} ($\bar T_{\mathrm{CG}}='+caption_seconds(cg)+r'$). Direct rebuilds each candidate. Incremental reuses operator blocks and Cholesky factors. Each reported selector time is the median of three timings on the same data. Selection speedup is the ratio of $T_{\mathrm{eva}}+T_{\mathrm{operator}}$ for Direct to that for Incremental.}',
       r'\label{tab:santo_offline_incremental}',r'\small',r'\setlength{\tabcolsep}{4pt}',r'\begin{tabular}{cccccccccc}',r'\toprule',
       r'& & & & & \multicolumn{2}{c}{Direct} & \multicolumn{2}{c}{Incremental} & \\',r'\cmidrule(lr){6-7}\cmidrule(lr){8-9}',
@@ -120,7 +116,7 @@ failuretext=''
 if failed:
     fail_limit=all(int(r['iterations'])==1000 and r['status']=='iteration-limit' for r in failed) if 'status' in failed[0] else all(int(r['iterations'])==1000 for r in failed)
     failuretext=(f' CG reached the 1,000-iteration limit on {len(failed)} of 30 test parameters.' if fail_limit else f' CG did not converge for {len(failed)} of 30 test parameters.')+' Averages include their measured elapsed times.'
-ten=[f'% Source: {(online/"table10_online.csv").relative_to(project)}',f'% Recorded snapshot solves: {snapshot:.9f} s. Break-even includes snapshot solves, ROM training and relative startup costs.',
+ten=[f'% Source: {(online/"table10_online.csv").relative_to(root)}',f'% Recorded snapshot solves: {snapshot:.9f} s. Break-even includes snapshot solves, ROM training and relative startup costs.',
      r'\begin{table}[htbp]',r'\centering',
      r'\caption{Online performance for the anisotropic diffusion problem with $N_w=3$, $t=2$, and weighted Jacobi smoothing (weight $2/3$) for GMG. The loose and tight MSRB-FCG methods use fixed POD tolerances of $10^{-3}$ and $10^{-5}$, respectively. AD-MSRB-FCG uses the level targets $\tau_{\mathrm{rel},i}=10^{-4}\times10^{i-1}$.'+failuretext+'}',
      r'\label{tab:santo-online}',r'\begin{tabular}{lccccc}',r'\toprule',row('Method',r'$r_{\mathrm{svd}}$',r'$\overline{\mathcal R}_2$',r'$\bar n_{\mathrm{iter}}$','Speedup',r'$N_{\mathrm{BE}}$'),r'\midrule']
@@ -135,7 +131,7 @@ for m,l in zip(methods,labels):
     val=float(m['N_BE_vs_cg']);n=str(int(val)) if math.isfinite(val) else (r'$\infty$' if math.isinf(val) else '--')
     ten.append(row(l,rk,residual,f"{float(m['mean_iterations']):.1f}",'$'+speed+'$',n))
 ten.extend([r'\bottomrule',r'\end{tabular}',r'\end{table}'])
-table(out/'table_09_direct_vs_incremental_baseline.tex',nine)
-table(out/'table_10_anisotropic_baseline.tex',ten)
+table(online/'table_09_direct_vs_incremental_baseline.tex',nine)
+table(online/'table_10_anisotropic_baseline.tex',ten)
 print('CG',cg,'failed samples',[r['sample'] for r in failed], 'snapshot',snapshot)
 for lines in (nine,ten): print('\n'.join(lines[lines.index(r'\midrule')+1:lines.index(r'\bottomrule')]))

@@ -9,7 +9,7 @@ snapshot_config.snapshot_tolerance = 1e-13;
 snapshot_config.snapshot_max_iterations = 500;
 
 root_dir = fileparts(mfilename('fullpath'));
-snapshot_config.output_dir = fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
+snapshot_config.output_dir = fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
 % --------------------------------------------------------------------------
 
 if exist('poi_snapshot_overrides','var')

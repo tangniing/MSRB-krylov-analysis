@@ -129,7 +129,7 @@ assert(expected_failure,'A nonfinite sample must not be accepted.');
 assert(isequal(read_rom_matrix(rho_file,4),limited_rho));
 assert(strcmp(fileread(summary_file),summary_before));
 assert(strcmp(pwd,previous_dir));
-logs = dir(fullfile(fixture_dir,'worklogs','snapshot_sidsa','*.txt'));
+logs = dir(fullfile(fixture_dir,'offline-results','worklogs','snapshot_sidsa','*.txt'));
 assert(numel(logs)==3,'Every invocation must preserve its own log.');
 [~,last] = max([logs.datenum]);
 log_file = fullfile(logs(last).folder,logs(last).name);

@@ -58,7 +58,7 @@ settings=struct('training_count',4,'residual_factor',0.01,'residual_growth',1, .
     root,comparison,saved_config,[1,2],1e-11,'');
 assert(isequal(histories{1},[1,1e-12]) && metrics{1}.iterations==1 && indices(1)==1);
 assert(isequal(histories{2},[1,1e-12]) && metrics{2}.iterations==1);
-assert(numel(dir(fullfile(root,'offline_results','train*')))==1);
+assert(numel(dir(fullfile(root,'offline-results','train*')))==1);
 % An online filename colliding with a retained directory fails after the
 % offline model has been installed. Both the old file and staged input survive.
 paths=create_sweep_free_experiment(root,config);

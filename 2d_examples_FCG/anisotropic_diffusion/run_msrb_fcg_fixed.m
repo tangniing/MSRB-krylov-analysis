@@ -6,8 +6,8 @@
 santo_root=fileparts(mfilename('fullpath'));
 santo_config=struct();
 santo_config.nelems=[80 80 80];
-santo_config.snapshot_dir=fullfile(anisotropic_results_dir(),'snapshots');
-santo_config.output_root=anisotropic_results_dir(); % offline_results, online_results and worklogs live here.
+santo_config.snapshot_dir=fullfile(anisotropic_results_dir(),'data');
+santo_config.output_root=anisotropic_results_dir(); % offline-results, online-results and worklogs live here.
 
 santo_config.pod_tolerances=[1e-5,1e-5,1e-5]; % One tolerance per level; N_w follows the length.
 santo_config.memory=2;
@@ -83,18 +83,18 @@ task='fixed_tolerance';
 
 run_name=[mfilename '_' datestr(now,'yyyymmdd_HHMMSS_FFF')];
 run_stem=run_name; run_repeat=1;
-while isfolder(fullfile(santo_config.output_root,'offline_results',run_name)) || ...
-        isfolder(fullfile(santo_config.output_root,'online_results',run_name))
+while isfolder(fullfile(santo_config.output_root,'offline-results',run_name)) || ...
+        isfolder(fullfile(santo_config.output_root,'online-results',run_name))
     run_repeat=run_repeat+1; run_name=sprintf('%s_%d',run_stem,run_repeat);
 end
 
-offline_output=fullfile(santo_config.output_root,'offline_results',run_name);
-output=fullfile(santo_config.output_root,'online_results',run_name);
+offline_output=fullfile(santo_config.output_root,'offline-results',run_name);
+output=fullfile(santo_config.output_root,'online-results',run_name);
 mkdir(offline_output); mkdir(output);
 save(fullfile(offline_output,'config.mat'),'santo_config');
 save(fullfile(output,'config.mat'),'santo_config');
 
-worklog=anisotropic_workflow_worklog('start',fullfile(santo_config.output_root,'worklogs'),run_name);
+worklog=anisotropic_workflow_worklog('start',fullfile(santo_config.output_root,'offline-results','worklogs'),run_name);
 try
     fprintf('Fixed POD tolerances: %s; N_w=%d; t=%d; smoother=%s\n', ...
         mat2str(santo_config.pod_tolerances),santo_config.total_aware_level, ...

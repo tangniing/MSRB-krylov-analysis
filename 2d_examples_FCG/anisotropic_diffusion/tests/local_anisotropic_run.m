@@ -1,6 +1,6 @@
 function file = local_anisotropic_run(mode,tolerance)
 % Locate a completed local workflow for integration checks.
-root = fullfile(anisotropic_results_dir(),'online_results');
+root = fullfile(anisotropic_results_dir(),'online-results');
 entries = dir(fullfile(root,'run_*','workflow_summary.mat'));
 [~,order] = sort([entries.datenum],'descend');
 for k = order

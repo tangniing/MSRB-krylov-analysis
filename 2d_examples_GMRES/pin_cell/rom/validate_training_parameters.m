@@ -1,7 +1,7 @@
 function validate_training_parameters(expected,data_dir)
 % Snapshots must retain the original s-outer/a-inner training column order.
 global Nx Ny
-if nargin<2, data_dir=fullfile(gmres_results_dir(pwd),'data'); end
+if nargin<2, data_dir=fullfile(fileparts(fileparts(mfilename('fullpath'))),'data'); end
 paths = {fullfile(data_dir,sprintf('training-parameters-%d-%d-train%d.txt',Nx,Ny,size(expected,1))), ...
     fullfile(data_dir,'training-parameters.txt')};
 for k = 1:numel(paths)

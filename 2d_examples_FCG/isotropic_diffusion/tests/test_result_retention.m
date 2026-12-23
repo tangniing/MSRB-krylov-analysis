@@ -23,30 +23,30 @@ write_pair(test_root,d,cfg,true); % Different solver tolerance survives.
 cfg.update_mode='fixed';cfg.pod_tolerances=[0.01 0.001 0.001];
 write_pair(test_root,e,cfg,true);
 preview=prune_isotropic_results(test_root);
-assert(isequal(preview.removed,{a}) && isfolder(fullfile(test_root,'offline_results',a)));
+assert(isequal(preview.removed,{a}) && isfolder(fullfile(test_root,'offline-results',a)));
 assert(ismember(c,preview.skipped) && numel(preview.kept)==3);
 report=prune_isotropic_results(test_root,false);
 assert(isequal(report.removed,{a}));
-for tree={'offline_results','online_results'}
+for tree={'offline-results','online-results'}
     assert(~isfolder(fullfile(test_root,tree{1},a)));
     for name={b,c,d,e},assert(isfolder(fullfile(test_root,tree{1},name{1})));end
 end
-latest=load(fullfile(test_root,'latest_adaptive.mat'));
+latest=load(fullfile(test_root,'offline-results','latest_adaptive.mat'));
 assert(strcmp(latest.workflow_name,d));
-latest=load(fullfile(test_root,'latest_fixed.mat'));
+latest=load(fullfile(test_root,'offline-results','latest_fixed.mat'));
 assert(strcmp(latest.workflow_name,e));
 assert(isempty(prune_isotropic_results(test_root).removed),'Cleanup must be idempotent.');
 % A later successful retry now replaces b, while the distinct tolerance stays.
 cfg.update_mode='adaptive';cfg=rmfield(cfg,'pod_tolerances');cfg.tol=1e-11;
 write_pair(test_root,c,cfg,true);
 retry=prune_isotropic_results(test_root,false);
-assert(isequal(retry.removed,{b}) && isfolder(fullfile(test_root,'offline_results',d)));
+assert(isequal(retry.removed,{b}) && isfolder(fullfile(test_root,'offline-results',d)));
 fprintf('RETENTION PASS: preview, paired deletion, parameter grouping, export switches, failed-run preservation, pointers and repeated cleanup.\n');
 end
 function write_pair(root,name,poi_workflow_config,completed)
-poi_workflow_config.output_dir=fullfile(root,'offline_results',name);
+poi_workflow_config.output_dir=fullfile(root,'offline-results',name);
 poi_workflow_config.basis_dir=poi_workflow_config.output_dir;
-poi_workflow_config.output_parent=fullfile(root,'online_results',name);
+poi_workflow_config.output_parent=fullfile(root,'online-results',name);
 for folder={poi_workflow_config.output_dir,poi_workflow_config.output_parent}
     if ~isfolder(folder{1}),mkdir(folder{1});end
     save(fullfile(folder{1},'config.mat'),'poi_workflow_config');

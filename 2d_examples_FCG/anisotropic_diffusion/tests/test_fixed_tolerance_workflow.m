@@ -63,9 +63,9 @@ assert(isequal(a.N_BE_vs_cg(3),expected_nbe));
 assert(norm(r.offline_cost_percent{:,4:7}- ...
     100*costs{:,{'evaluation_seconds','svd_seconds','operator_build_seconds','fcg_mean_seconds'}}/a.total_seconds(1),'fro')<1e-10);
 assert(isfile(r.worklog.txt) && isfile(r.worklog.pdf));
-assert(startsWith(r.worklog.pdf,fullfile(work,'worklogs','worklog_run_msrb_fcg_fixed_')));
-assert(startsWith(r.offline_output_dir,fullfile(work,'offline_results')));
-assert(startsWith(r.online_output_dir,fullfile(work,'online_results')));
+assert(startsWith(r.worklog.pdf,fullfile(work,'offline-results','worklogs','worklog_run_msrb_fcg_fixed_')));
+assert(startsWith(r.offline_output_dir,fullfile(work,'offline-results')));
+assert(startsWith(r.online_output_dir,fullfile(work,'online-results')));
 assert(isfile(fullfile(r.offline_output_dir,'workflow_summary.mat')));
 assert(isfile(fullfile(r.offline_output_dir,'offline_cost_percent.csv')));
 assert(all(startsWith(r.variants{1}.basis_files,r.offline_output_dir)));
@@ -76,7 +76,8 @@ if nargin>0
     copyfile(r.worklog.txt,fullfile(artifact_dir,'fixed_worklog.txt'));
 end
 assert(isfile(fullfile(r.output_dir,'table10_online.csv')));
-assert(isfile(fullfile(r.output_dir,'figure6_residual_energy.png')));
+[~,run_name]=fileparts(r.output_dir);
+assert(isfile(fullfile(work,'plot',run_name,'figure6_residual_energy.png')));
 h=readtable(fullfile(r.output_dir,'online_iteration_history.csv'));
 assert(height(h)==sum(cellfun(@(q) numel(q.residual_history),r.online.runs),'all'));
 saved=load(fullfile(r.output_dir,'workflow_summary.mat'),'result');

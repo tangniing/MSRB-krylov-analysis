@@ -26,7 +26,7 @@ for method=1:2
         if ~isfield(saved,'baseline_config')
             online_root=fileparts(files(i).folder);
             [~,experiment,extension]=fileparts(files(i).folder);
-            offline_root=strrep(online_root,'online_results','offline_results');
+            offline_root=strrep(online_root,'online-results','offline-results');
             config_file=fullfile(offline_root,[experiment extension],'config.mat');
             if ~isfile(config_file), continue; end
             data=load(config_file);

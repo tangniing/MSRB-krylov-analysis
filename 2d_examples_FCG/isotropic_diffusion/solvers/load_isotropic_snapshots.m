@@ -3,7 +3,7 @@ function [u_star,parameters] = load_isotropic_snapshots(root_dir,snapshot_dir,me
 if nargin<4, model_definition=isotropic_model_definition(); end
 parameter_bounds=model_definition.parameter_bounds;
 if strcmp(snapshot_dir,fullfile(root_dir,'data'))
-    snapshot_dir = fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
+    snapshot_dir = fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
 end
 model_file = fullfile(snapshot_dir,'snapshot_model.mat');
 metadata = [];

@@ -101,12 +101,12 @@ fprintf('LATTICE_ADAPTIVE_WORKFLOW_PASSED: all-level targets, partial retirement
 end
 
 function [archive,model,state] = inspect_run(fixture)
-latest = load(fullfile(fixture,'latest_run.mat'));
-archive = fullfile(fixture,'offline_results',latest.experiment_name);
+latest = load(fullfile(fixture,'online-results','latest_run.mat'));
+archive = fullfile(fixture,'offline-results',latest.experiment_name);
 saved = load(fullfile(archive,'config.mat'));
 model = saved.model_config;
 state = load(fullfile(archive,'test_state.mat'));
-online_dir = fullfile(fixture,'online_results',latest.experiment_name);
+online_dir = fullfile(fixture,'online-results',latest.experiment_name);
 files = dir(fullfile(online_dir,'online_comparison-*.mat'));
 assert(numel(files)==1);
 online = load(fullfile(files.folder,files.name));

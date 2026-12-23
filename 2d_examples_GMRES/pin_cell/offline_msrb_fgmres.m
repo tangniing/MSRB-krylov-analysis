@@ -113,15 +113,15 @@ end
 residual_reduction_factors = residual_reduction_schedule( ...
     residual_reduction_factor,residual_reduction_growth,total_aware_level);
 
-case_results = gmres_results_dir(fileparts(mfilename('fullpath')));
+case_results = fileparts(mfilename('fullpath'));
 snapshot_data_dir = fullfile(case_results,'data');
-offline_dir = string(fullfile(case_results,'offline_results'));
+offline_dir = string(fullfile(case_results,'offline-results'));
 correction_dir = string(snapshot_data_dir);
 if exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'output_paths')
     offline_dir = string(nosweep_workflow_config.output_paths.offline);
     correction_dir = string(nosweep_workflow_config.output_paths.data);
 elseif exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'output_dir')
-    offline_dir = fullfile(nosweep_workflow_config.output_dir,"offline_results");
+    offline_dir = fullfile(nosweep_workflow_config.output_dir,"offline-results");
     correction_dir = fullfile(nosweep_workflow_config.output_dir,"data");
 end
 if ~isfolder(offline_dir), mkdir(offline_dir); end

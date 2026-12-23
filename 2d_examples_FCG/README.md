@@ -7,7 +7,7 @@
 
 Each folder contains its own solver and snapshot generator. Start a fresh MATLAB session in the selected folder. Both problems use a three-dimensional grid.
 
-[Project overview](../README.md) · [Paper tables and timings](#paper-records) · [Results index](../2d_example_results/README.md)
+[Project overview](../README.md) · [Paper tables and timings](#paper-records) · [Local data paths](#data-and-results)
 
 **Snapshot generation and workflow**
 
@@ -50,11 +50,17 @@ Run `addpath('tests')` in the selected example folder, then use the correspondin
 | `isotropic_diffusion` | `test_paired_workflow` and `test_ad_msrb_fcg_sensitivity` |
 | `anisotropic_diffusion` | `test_direct_rom_error`, `test_adaptive_only_workflow` and `test_fixed_tolerance_workflow` |
 
-**Data and results**
+## Data and results
 
-Each case uses `2d_example_results/FCG/<case>/` inside this project. The generators write to `snapshots/`. Workflows create `offline_results/`, `online_results/`, `worklogs/` and `figures/`. Table 8 uses `sensitivity_results/` and Table 9 uses `paper_results/`.
+Run the generator in each example before training. Isotropic snapshots go to `data/unshifted-box2-3/grid80x80x80/` and anisotropic snapshots go to `data/`. The following locations are relative to the selected example folder.
 
-Generate the snapshots locally before the first run. Review the [local results guide](../2d_example_results/README.md) before repeating a configuration, since a new run can replace previous results.
+| Location | Contents |
+| --- | --- |
+| `offline-results/<run>/` | Basis files, rank decisions and training costs. Table 9 uses `offline-results/table_09_direct_vs_incremental_<timestamp>/`. |
+| `online-results/<run>/` | Test data, residual histories, timings and summaries. Table 8 and its angle diagnostics use `online-results/shared-six-<timestamp>/`. |
+| `plot/` | Figures 5–6 and run-specific diagnostic plots. |
+
+The paired stages use matching run names. To regenerate Figure 5, save the solution fields in the paired comparison. Figure 6 reads the matching adaptive bases and online records from the anisotropic example.
 
 **AI use**
 
@@ -102,6 +108,6 @@ Tables 9 and 10 use three levels and FCG memory `t = 2`. For Table 10, run the f
 
 [Baseline export script](anisotropic_diffusion/paper_results/table_10_baselines/publish.py)
 
-The Python script summarizes the isolated baseline experiment only. It writes `table_09_direct_vs_incremental_baseline.tex` and `table_10_anisotropic_baseline.tex` to `2d_example_results/output/` in this project.
+The Python script summarizes the isolated baseline experiment only. It writes `table_09_direct_vs_incremental_baseline.tex` and `table_10_anisotropic_baseline.tex` to `online-results/table_10_baselines/` in the anisotropic example.
 
 </details>

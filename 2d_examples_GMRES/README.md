@@ -7,7 +7,7 @@
 
 Each folder contains its own solver and snapshot generators. Start a fresh MATLAB session in the selected folder. The two examples use some of the same function names.
 
-[Project overview](../README.md) · [Paper tables and timings](#paper-records) · [Results index](../2d_example_results/README.md)
+[Project overview](../README.md) · [Paper tables and timings](#paper-records) · [Local data paths](#data-and-results)
 
 **Snapshot generation and workflow**
 
@@ -37,11 +37,17 @@ test_sidsa_snapshot_generation
 test_residual_reduction_relaxation
 ```
 
-**Data and results**
+## Data and results
 
-Each case uses `2d_example_results/GMRES/<case>/` inside this project. The generators write to `data/`. Workflows save models and measurements in `offline_results/` and `online_results/`. Figures 1 and 3 read the online fields selected by `latest_run.mat`.
+Each example keeps its own snapshots in `data/`. Use the same training grid in the generator and workflow. Repeating a configuration can replace previous results.
 
-Generate the snapshots locally before the first run. Review the [local results guide](../2d_example_results/README.md) before repeating a configuration, since a new run can replace previous results.
+| Location in the example folder | Contents |
+| --- | --- |
+| `offline-results/<run>/` | Model, ranks and offline timing. Correction snapshots and angular bases are in `offline-results/corrections/<run>/`. |
+| `online-results/<run>/` | Solver comparisons and solution fields. Run `calculate_true_residual` to generate the sample diagnostics for the bounds panels. |
+| `plot/` | Figures 1–4. Per-run diagnostic figures go to `plot/<run>/`. |
+
+The solution plotters use `online-results/latest_run.mat` to find the latest completed sweep-free run. You can also set `plot_experiment` to a specific run name. Worklogs are in `offline-results/worklogs/`.
 
 **AI use**
 

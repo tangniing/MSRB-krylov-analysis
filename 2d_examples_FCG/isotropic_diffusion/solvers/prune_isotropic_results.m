@@ -3,8 +3,8 @@ function report = prune_isotropic_results(output_root,dry_run)
 % Preview by default. Locations and output-only switches do not define a run.
 if nargin < 2, dry_run = true; end
 validateattributes(dry_run,{'logical'},{'scalar'});
-offline_root = fullfile(output_root,'offline_results');
-online_root = fullfile(output_root,'online_results');
+offline_root = fullfile(output_root,'offline-results');
+online_root = fullfile(output_root,'online-results');
 folders = dir(offline_root);
 entries = struct('name',{},'config',{},'parameters',{},'stamp',{},'repeat',{});
 report = struct('kept',{{}},'removed',{{}},'skipped',{{}},'dry_run',dry_run);
@@ -83,7 +83,7 @@ for mode = {'adaptive','fixed'}
             poi_workflow_config = entries(k).config;
             pointer = [tempname(output_root) '.mat'];
             save(pointer,'workflow_name','poi_workflow_config');
-            [ok,message] = movefile(pointer,fullfile(output_root,['latest_' mode{1} '.mat']),'f');
+            [ok,message] = movefile(pointer,fullfile(offline_root,['latest_' mode{1} '.mat']),'f');
             assert(ok,'poi:RetentionPointer','Could not update latest pointer: %s',message);
             break;
         end

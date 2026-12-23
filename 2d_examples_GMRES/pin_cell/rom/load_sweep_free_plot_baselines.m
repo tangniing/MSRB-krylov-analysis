@@ -13,13 +13,13 @@ sample_indices = nan(1,2);
 source_files = cell(1,2);
 explicit_run = ~isempty(experiment);
 if explicit_run
-    candidates = dir(fullfile(project_dir,'online_results',char(experiment),'online_comparison-*.mat'));
-    candidates = [candidates;dir(fullfile(project_dir,'online_results',char(experiment),'baseline_*.mat'))];
+    candidates = dir(fullfile(project_dir,'online-results',char(experiment),'online_comparison-*.mat'));
+    candidates = [candidates;dir(fullfile(project_dir,'online-results',char(experiment),'baseline_*.mat'))];
     assert(~isempty(candidates),'nosweep:MissingBaselineArchive', ...
         'No online comparison or baseline cache in baseline_plot_run = %s.',char(experiment));
 else
-    candidates = dir(fullfile(project_dir,'online_results','*','online_comparison-*.mat'));
-    candidates = [candidates;dir(fullfile(project_dir,'online_results','*','baseline_*.mat'))];
+    candidates = dir(fullfile(project_dir,'online-results','*','online_comparison-*.mat'));
+    candidates = [candidates;dir(fullfile(project_dir,'online-results','*','baseline_*.mat'))];
     [~,order] = sort([candidates.datenum],'descend');
     candidates = candidates(order);
 end
@@ -55,7 +55,7 @@ for candidate_index = 1:numel(candidate_files)
             candidate_config = saved.baseline_config;
         else
             [~,name,extension] = fileparts(fileparts(candidate_file));
-            config_file = fullfile(project_dir,'offline_results',[name extension],'config.mat');
+            config_file = fullfile(project_dir,'offline-results',[name extension],'config.mat');
             if ~isfile(config_file) || ~isfield(reference_config,'discretization'), continue; end
             config_data = load(config_file);
             if isfield(config_data,'model_config')

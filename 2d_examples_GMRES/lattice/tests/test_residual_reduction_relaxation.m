@@ -8,7 +8,7 @@ cleanup = onCleanup(@() restore_test(old_path,work)); %#ok<NASGU>
 addpath(fullfile(root,'rom'));
 
 offline = fileread(fullfile(root,'offline_msrb_fgmres.m'));
-settings_end = strfind(offline,'case_results = gmres_results_dir(');
+settings_end = strfind(offline,'case_results = fileparts(');
 settings = offline(1:settings_end(1)-1);
 expected = [1e-3,5e-3,2.5e-2,1.25e-1];
 
@@ -25,6 +25,7 @@ assert(norm(residual_reduction_factors-expected,inf)<1e-15);
 paths = create_sweep_free_experiment(work,nosweep_workflow_config);
 assert(contains(paths.experiment_name,'-growth5'));
 % Reruns replace all generated outputs without touching input snapshots.
+mkdir(fullfile(work,'data'));
 source_marker = fullfile(work,'data','source_snapshot.mat');
 save(source_marker,'expected');
 folders = {paths.data,paths.offline,paths.online,paths.plot};

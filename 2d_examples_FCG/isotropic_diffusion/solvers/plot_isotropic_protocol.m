@@ -1,4 +1,5 @@
 function plot_isotropic_protocol(result,output)
+if ~isfolder(output), mkdir(output); end
 % Paired residual histories and reference-based energy bounds for sample 1.
 sample=1; names={['ROM-' result.config.update_mode],'GMG-FCG','CG'};
 

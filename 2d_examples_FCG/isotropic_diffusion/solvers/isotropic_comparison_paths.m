@@ -19,9 +19,10 @@ for k=1:numel(configs)
             'Use a simple folder name for experiment_name.');
         name=['compare-' c.update_mode '-' custom];
     end
-    c.output_dir=fullfile(output_root,'offline_results',name);
+    c.output_dir=fullfile(output_root,'offline-results',name);
     c.basis_dir=c.output_dir;
-    c.output_parent=fullfile(output_root,'online_results',name);
+    c.output_parent=fullfile(output_root,'online-results',name);
+    c.plot_dir=fullfile(output_root,'plot',name);
     configs{k}=c;
 end
 end

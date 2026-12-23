@@ -8,8 +8,8 @@
 %% Editable settings
 plot_root = fileparts(mfilename('fullpath'));
 plot_config = struct();
-plot_config.results_dir = fullfile(anisotropic_results_dir(),'online_results');
-plot_config.output_dir = fullfile(anisotropic_results_dir(),'figures');
+plot_config.results_dir = fullfile(anisotropic_results_dir(),'online-results');
+plot_config.output_dir = fullfile(anisotropic_results_dir(),'plot');
 plot_config.adaptive_experiment = ''; % Newest completed adaptive run.
 plot_config.fixed_pod_tolerances = []; % Prefer loose (1e-3). Set a tolerance to require it.
 plot_config.fixed_experiment = '';    % Optional folder restriction; 'none' hides MSRB.

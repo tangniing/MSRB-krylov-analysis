@@ -44,12 +44,12 @@ nosweep_workflow_previous_path = path;
 
 nosweep_workflow_timer = tic;
 addpath(fullfile(nosweep_workflow_dir,'rom'));
-workflow_results_dir = gmres_results_dir(nosweep_workflow_dir);
+workflow_results_dir = nosweep_workflow_dir;
 
-workflow_log_dir = fullfile(workflow_results_dir,'worklogs');
-workflow_latest_dir = workflow_results_dir;
+workflow_log_dir = fullfile(workflow_results_dir,'offline-results','worklogs');
+workflow_latest_dir = workflow_log_dir;
 workflow_driver = 'msrb_fgmres_fixed';
-workflow_latest_file = fullfile(workflow_results_dir,'latest_fixed_rank.mat');
+workflow_latest_file = fullfile(workflow_results_dir,'online-results','latest_fixed_rank.mat');
 try
     nosweep_log_state = online_worklog('start', ...
         workflow_log_dir,workflow_driver);

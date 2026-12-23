@@ -7,11 +7,11 @@
 %% Editable settings
 plot_root = fileparts(mfilename('fullpath'));
 plot3d_config = struct();
-plot3d_config.results_dir = fullfile(anisotropic_results_dir(),'online_results');
+plot3d_config.results_dir = fullfile(anisotropic_results_dir(),'online-results');
 plot3d_config.experiment = '';       % Latest completed adaptive run, or its folder name.
 
 plot3d_config.sample_index = 6;      % Same numbering as plot_figure_06_residual_bounds.m.
-plot3d_config.output_dir = fullfile(anisotropic_results_dir(),'figures','solution_fields');
+plot3d_config.output_dir = fullfile(anisotropic_results_dir(),'plot','solution_fields');
 plot3d_config.rebuild_solution = false; % True recomputes this sample and refreshes its cache.
 plot3d_config.visible = 'on';        % Display and keep the five figures open; 'off' exports only.
 
@@ -70,7 +70,7 @@ if isfile(cache_file) && ~plot3d_config.rebuild_solution
 end
 if isempty(field_data)
     fprintf('Reconstructing only sample %d from %s\nmu=%s\n',test_index,source_file,mat2str(mu,8));
-    local_bases=fullfile(fileparts(plot3d_config.results_dir),'offline_results',experiment_name);
+    local_bases=fullfile(fileparts(plot3d_config.results_dir),'offline-results',experiment_name);
     field_data=reconstruct_sample(archive,variant,test_index,mu,mesh,local_bases);
     field_data.cache_key=cache_key;
     save(cache_file,'field_data','-v7.3');

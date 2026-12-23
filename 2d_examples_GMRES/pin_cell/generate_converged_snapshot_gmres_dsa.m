@@ -25,7 +25,7 @@ try
     set_up_problem_and_discretization;
     % An absolute snapshot_output_dir can select an alternate dataset.
     if ~exist('snapshot_output_dir','var') || isempty(snapshot_output_dir)
-        snapshot_output_dir = fullfile(gmres_results_dir(snapshot_script_dir),'data');
+        snapshot_output_dir = fullfile(snapshot_script_dir,'data');
     end
     apply_dsa = true;
     apply_zero_initial_guess = true;

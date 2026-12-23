@@ -21,7 +21,7 @@ run_timer = tic;
 log_state = [];
 diagnostic_error = [];
 addpath(fullfile(project_dir,'rom'));
-results_dir = gmres_results_dir(project_dir);
+results_dir = project_dir;
 
 try
     validateattributes(residual_factor,{'numeric'},{'scalar','real','finite','>',0,'<=',1});
@@ -39,8 +39,8 @@ try
         experiment_name = char(experiment_override);
     end
 
-    offline_dir = fullfile(results_dir,'offline_results',experiment_name);
-    online_dir = fullfile(results_dir,'online_results',experiment_name);
+    offline_dir = fullfile(results_dir,'offline-results',experiment_name);
+    online_dir = fullfile(results_dir,'online-results',experiment_name);
     model_file = fullfile(offline_dir,'rom_model.mat');
     comparison_files = dir(fullfile(online_dir,'online_comparison-*.mat'));
     assert(isfile(model_file),'trueResidual:MissingModel', ...

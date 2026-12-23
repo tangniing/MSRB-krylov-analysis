@@ -43,9 +43,9 @@ epsilon_previous_path = path;
 
 epsilon_workflow_timer = tic;
 addpath(fullfile(epsilon_workflow_dir,'rom'));
-workflow_results_dir = gmres_results_dir(epsilon_workflow_dir);
+workflow_results_dir = epsilon_workflow_dir;
 
-epsilon_log_dir = fullfile(workflow_results_dir,'worklogs','direct');
+epsilon_log_dir = fullfile(workflow_results_dir,'offline-results','worklogs','direct');
 try
     epsilon_log_state = online_worklog('start',epsilon_log_dir,'ad_msrb_fgmres_direct');
 catch epsilon_start_error
@@ -101,7 +101,7 @@ try
     experiment_name = epsilon_paths.experiment_name;
     epsilon_latest_tmp = fullfile(epsilon_paths.offline,'latest_epsilon_run.tmp.mat');
     save(epsilon_latest_tmp,'experiment_name');
-    movefile(epsilon_latest_tmp,fullfile(workflow_results_dir,'latest_epsilon_run.mat'),'f');
+    movefile(epsilon_latest_tmp,fullfile(workflow_results_dir,'online-results','latest_epsilon_run.mat'),'f');
     fprintf('\nDirect-defect offline/online workflow completed in %.3f seconds.\n',epsilon_workflow_wall_seconds);
     disp(epsilon_stage_timing);
 catch epsilon_workflow_error

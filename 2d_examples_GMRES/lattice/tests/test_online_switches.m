@@ -69,6 +69,7 @@ nosweep_workflow_config.enable_gmres_dsa = gm;
 nosweep_workflow_config.enable_bound_diagnostics = bounds;
 nosweep_workflow_config.enable_nosweep_diagnostics = nosweep;
 nosweep_workflow_config.output_paths.online = fullfile(fixture,'switch-results',name);
+nosweep_workflow_config.output_paths.plot = fullfile(fixture,'plot',name);
 run(fullfile(fixture,'online_msrb_fgmres.m'));
 out = nosweep_workflow_config.output_paths.online;
 files = dir(fullfile(out,'online_comparison-*.mat'));
@@ -92,7 +93,7 @@ if gm, assert(all(saved.gmres_dsa_results.method=="GMRES-DSA")); end
 assert(~isempty(dir(fullfile(out,'sidsa_metrics-*.txt')))==si);
 assert(~isempty(dir(fullfile(out,'gmres_dsa_metrics-*.txt')))==gm);
 assert(isfile(fullfile(out,'ffom_bounds.txt'))==bounds);
-assert(isfile(fullfile(out,'ffom_bounds.png'))==bounds);
+assert(isfile(fullfile(fixture,'plot',name,'ffom_bounds.png'))==bounds);
 assert(isempty(saved.bound_table)==~bounds);
 assert(isfile(fullfile(out,'nosweep_bounds.txt'))==(bounds && nosweep));
 if bounds && nosweep

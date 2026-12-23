@@ -60,7 +60,7 @@ full_solution(mesh.boundary) = dirichlet( ...
     boundary_xyz(:,1),boundary_xyz(:,2),boundary_xyz(:,3));
 parameter_title = sprintf( ...
     '$\\mu_1=%.4f,\\quad\\mu_2=%.4f$',mu1,mu2);
-output_dir = fullfile(isotropic_results_dir(),'figures');
+output_dir = fullfile(isotropic_results_dir(),'plot');
 if ~isfolder(output_dir), mkdir(output_dir); end
 % Repeated runs and sample selections replace the figures for this setting.
 if isfield(export_config,'first_level_selection') && ...
@@ -175,7 +175,7 @@ fprintf('3-D figures saved:\n%s\n%s\n%s\n%s\n', ...
     solution_png,residual_png,solution_eps,residual_eps);
 
 function [data_dir,result_tag] = select_field_archive(root_dir,experiment_name)
-results_dir = fullfile(root_dir,'online_results');
+results_dir = fullfile(root_dir,'online-results');
 if isempty(experiment_name)
     % The paired workflow writes fixed fields last. Figure 5 uses the adaptive run.
     candidates = dir(fullfile(results_dir,'compare-adaptive-*','tar_fcg_gmg_solutions_*.txt'));

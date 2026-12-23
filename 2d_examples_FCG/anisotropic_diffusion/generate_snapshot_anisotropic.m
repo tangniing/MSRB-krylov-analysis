@@ -9,7 +9,7 @@ snapshot_config.snapshot_tolerance = 1e-13;
 snapshot_config.snapshot_max_iterations = 5000;
 
 root_dir = fileparts(mfilename('fullpath'));
-snapshot_config.output_dir = fullfile(anisotropic_results_dir(),'snapshots');
+snapshot_config.output_dir = fullfile(anisotropic_results_dir(),'data');
 % --------------------------------------------------------------------------
 
 addpath(fullfile(root_dir,'materials'), ...

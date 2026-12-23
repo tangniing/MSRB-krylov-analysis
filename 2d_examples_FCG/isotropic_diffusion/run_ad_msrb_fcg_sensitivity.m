@@ -14,8 +14,8 @@ sensi_config.settings=[2 1 1e-2 1; ...      % [1e-2 1e-2]
 
 sensi_config.nelems=[80 80 80];
 sensi_config.parameter_bounds=[2 3;2 3];
-sensi_config.snapshot_dir=fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
-sensi_config.output_root=fullfile(isotropic_results_dir(),'sensitivity_results');
+sensi_config.snapshot_dir=fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
+sensi_config.output_root=isotropic_results_dir();
 sensi_config.reuse_batch_dir=''; % Optional previous batch; reuse matching trained bases only.
 
 sensi_config.gmg_smoother='symmetric-gauss-seidel';
@@ -88,7 +88,10 @@ end
 
 snapshot_seconds=recorded_snapshot_seconds(config.snapshot_dir);
 stamp=char(datetime('now','Format','yyyyMMdd_HHmmss_SSS'));
-output=fullfile(config.output_root,['shared-six-' stamp]);
+batch_name=['shared-six-' stamp];
+offline=fullfile(config.output_root,'offline-results',batch_name);
+output=fullfile(config.output_root,'online-results',batch_name);
+config.plot_dir=fullfile(config.output_root,'plot',batch_name);
 assert(~isfolder(output)); mkdir(output);
 log=workflow_worklog('start',fullfile(output,'worklogs'),'run_ad_msrb_fcg_sensitivity');
 log.archive_dir=output;
@@ -106,8 +109,9 @@ try
         c.tau_rel=config.settings(k,3); c.tau_rel_growth=config.settings(k,4);
         c.tau_rel_schedule=isotropic_tau_schedule(c.tau_rel,c.tau_rel_growth,c.total_aware_level);
         c.experiment_name=sprintf('run%02d_Nw%d_t%d',k,c.total_aware_level,c.memory);
-        c.output_dir=fullfile(output,'offline_results',c.experiment_name);
-        c.output_parent=fullfile(output,'online_results',c.experiment_name);
+        c.output_dir=fullfile(offline,c.experiment_name);
+        c.output_parent=fullfile(output,c.experiment_name);
+        c.plot_dir=fullfile(config.plot_dir,c.experiment_name);
         c.basis_dir=c.output_dir;
         mkdir(c.output_dir); mkdir(c.output_parent);
         isotropic_svd_config(c); correction_rank_config(c,isotropic_fine_config(c));
@@ -167,7 +171,11 @@ end
 function variant=prepare_variant(root,c,reuse_folder)
 % Reuse is explicit and affects only offline bases/costs, never online timings.
 if ~isempty(reuse_folder)
-    files=dir(fullfile(reuse_folder,'offline_results','*','workflow_summary.mat'));
+    % Accept the offline batch folder or its paired online folder.
+    [parent,batch]=fileparts(reuse_folder);
+    [case_root,stage]=fileparts(parent);
+    if strcmp(stage,'online-results'), reuse_folder=fullfile(case_root,'offline-results',batch); end
+    files=dir(fullfile(reuse_folder,'*','workflow_summary.mat'));
     for k=1:numel(files)
         source=fullfile(files(k).folder,files(k).name);
         saved=load(source,'workflow_result');
@@ -176,7 +184,7 @@ if ~isempty(reuse_folder)
         old_snapshot={'/poi-update/snapshot_results/unshifted-box2-3/grid64x64x64', ...
             '/2d_examples_FCG/isotropic_diffusion/snapshots/unshifted-box2-3/grid80x80x80'};
         if isfield(w.config,'snapshot_dir') && endsWith(strrep(w.config.snapshot_dir,'\','/'),old_snapshot)
-            w.config.snapshot_dir=fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
+            w.config.snapshot_dir=fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
         end
         fields={'nelems','model_definition','snapshot_dir','total_aware_level','memory', ...
             'tau_rel','tau_rel_growth','eps_svd_initial','alpha_svd','svd_method', ...

@@ -5,7 +5,7 @@ file=fullfile(config.snapshot_dir,'snapshot_matrix.mat');
 % Read pre-rename summaries without changing the archived configuration.
 if ~isfile(file) && endsWith(strrep(config.snapshot_dir,'\','/'), ...
         {'/santo-update/snapshot_results','/2d_examples_FCG/anisotropic_diffusion/snapshots'})
-    file=fullfile(anisotropic_results_dir(),'snapshots','snapshot_matrix.mat');
+    file=fullfile(anisotropic_results_dir(),'data','snapshot_matrix.mat');
 end
 assert(isfile(file),'santo:MissingSnapshotTiming','Snapshot archive not found: %s',file);
 variables=whos('-file',file);

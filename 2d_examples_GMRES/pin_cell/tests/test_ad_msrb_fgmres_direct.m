@@ -46,17 +46,19 @@ entry = regexprep(entry,'epsilon_workflow_config\.N_test = [^;]+;', ...
 entry_file = fullfile(fixture,'run_ad_msrb_fgmres_direct.m');
 write_text(entry_file,entry);
 experiment_name = 'preserve-nosweep-run';
-save(fullfile(fixture,'latest_run.mat'),'experiment_name');
-write_text(fullfile(fixture,'workflow.txt'),'preserve-nosweep-log');
+mkdir(fullfile(fixture,'online-results'));
+assert(isfolder(fullfile(fixture,'offline-results','worklogs')));
+save(fullfile(fixture,'online-results','latest_run.mat'),'experiment_name');
+write_text(fullfile(fixture,'offline-results','worklogs','workflow.txt'),'preserve-nosweep-log');
 run_entry(entry_file);
 
-latest = load(fullfile(fixture,'latest_epsilon_run.mat'));
-archive = fullfile(fixture,'offline_results',latest.experiment_name);
+latest = load(fullfile(fixture,'online-results','latest_epsilon_run.mat'));
+archive = fullfile(fixture,'offline-results',latest.experiment_name);
 assert(contains(latest.experiment_name,'epsilon5-seed10086'));
-assert(isfolder(fullfile(fixture,'online_results',latest.experiment_name)));
-previous_latest = load(fullfile(fixture,'latest_run.mat'));
+assert(isfolder(fullfile(fixture,'online-results',latest.experiment_name)));
+previous_latest = load(fullfile(fixture,'online-results','latest_run.mat'));
 assert(strcmp(previous_latest.experiment_name,'preserve-nosweep-run'));
-assert(strcmp(fileread(fullfile(fixture,'workflow.txt')),'preserve-nosweep-log'));
+assert(strcmp(fileread(fullfile(fixture,'offline-results','worklogs','workflow.txt')),'preserve-nosweep-log'));
 assert(~isfile(fullfile(archive,'defect_comparison.txt')));
 stages = readtable(fullfile(archive,'workflow_stage_times.txt'));
 assert(isequal(string(stages.stage),["set_up_problem_and_discretization"; ...
@@ -67,8 +69,8 @@ assert(strcmp(config.model_config.pod_selection_policy,'all-levels-direct-defect
 assert(isfield(config,'epsilon_workflow_config'));
 assert(abs(stages.seconds(1)-config.epsilon_workflow_config.setup_seconds)<1e-9, ...
     'Online per-sample setup times must not overwrite the workflow setup time.');
-check_online(fullfile(fixture,'online_results',latest.experiment_name),2);
-online_dir = fullfile(fixture,'online_results',latest.experiment_name);
+check_online(fullfile(fixture,'online-results',latest.experiment_name),2);
+online_dir = fullfile(fixture,'online-results',latest.experiment_name);
 rates = readtable(fullfile(online_dir,'online_reduction_summary.txt'));
 samples = readtable(fullfile(online_dir,'online_reduction_samples.txt'));
 archive_file = dir(fullfile(online_dir,'online_comparison-*.mat'));
@@ -157,13 +159,13 @@ retiring_entry = strrep(retiring_entry,'enable_online_reduction_check = true;', 
     'enable_online_reduction_check = false;');
 write_text(entry_file,retiring_entry);
 run_entry(entry_file);
-retired_latest = load(fullfile(fixture,'latest_epsilon_run.mat'));
+retired_latest = load(fullfile(fixture,'online-results','latest_epsilon_run.mat'));
 assert(strcmp(retired_latest.experiment_name,latest.experiment_name));
-retired_archive = fullfile(fixture,'offline_results',retired_latest.experiment_name);
+retired_archive = fullfile(fixture,'offline-results',retired_latest.experiment_name);
 retired_ranks = readtable(fullfile(retired_archive,'ranks.txt'));
 retired_times = readtable(fullfile(retired_archive,'epsilon_evaluation_times.txt'));
 assert(height(retired_ranks)==1 && height(retired_times)==1);
-check_online(fullfile(fixture,'online_results',retired_latest.experiment_name),1);
+check_online(fullfile(fixture,'online-results',retired_latest.experiment_name),1);
 assert(isequaln(rates,readtable(fullfile(online_dir,'online_reduction_summary.txt'))) && ...
     isequaln(samples,readtable(fullfile(online_dir,'online_reduction_samples.txt'))));
 fprintf('EPSILON_WORKFLOW_PASSED: direct defects, subsets, timing, isolation, retirement and online solves.\n');

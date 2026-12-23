@@ -1,7 +1,7 @@
 %RUN_MSRB_FCG_COMPARISON Train/test adaptive, fixed, or both ROM configurations.
 % Both mode shares assembly, GMG setup and references in one online experiment.
 % Edit this block, then Run. Single modes retain the newest completed matching run.
-% Both mode uses offline_results/online_results with compare- prefixed names.
+% Both mode uses offline-results/online-results with compare- prefixed names.
 % Generate compatible snapshots once, or point snapshot_dir to existing data.
 
 adaptive_workflow_config = struct();
@@ -25,7 +25,7 @@ adaptive_workflow_config.gmg_jacobi_weight = 2/3; % Used only for weighted-jacob
 adaptive_workflow_config.parameter_bounds = [2 3;2 3]; % Rows: [mu1_min mu1_max; mu2_min mu2_max].
 
 % Use snapshots generated for this same domain; this setting also controls online sampling.
-adaptive_workflow_config.snapshot_dir = fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
+adaptive_workflow_config.snapshot_dir = fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
 
 adaptive_workflow_config.total_aware_level = 2;
 adaptive_workflow_config.memory = 2;
@@ -199,15 +199,15 @@ try
             'Use a simple folder name for experiment_name.');
     end
 
-    poi_workflow_config.output_dir = fullfile(workflow_output_root,'offline_results',workflow_name);
+    poi_workflow_config.output_dir = fullfile(workflow_output_root,'offline-results',workflow_name);
     poi_workflow_config.basis_dir = poi_workflow_config.output_dir;
-    poi_workflow_config.output_parent = fullfile(workflow_output_root,'online_results',workflow_name);
+    poi_workflow_config.output_parent = fullfile(workflow_output_root,'online-results',workflow_name);
     mkdir(poi_workflow_config.output_dir);
     mkdir(poi_workflow_config.output_parent);
     save(fullfile(poi_workflow_config.output_dir,'config.mat'),'poi_workflow_config');
     save(fullfile(poi_workflow_config.output_parent,'config.mat'),'poi_workflow_config');
 
-    workflow_log = workflow_worklog('start',fullfile(workflow_output_root,'worklogs'), ...
+    workflow_log = workflow_worklog('start',fullfile(workflow_output_root,'offline-results','worklogs'), ...
         [poi_workflow_config.update_mode '_workflow']);
     workflow_log.archive_dir = poi_workflow_config.output_dir;
     workflow_error = [];
@@ -243,7 +243,7 @@ try
         fprintf('\n[2/2] Online MSRB-FCG, GMG-FCG and CG on paired test parameters.\n');
         workflow_stage_clock = tic;
         run(fullfile(workflow_root,'online_msrb_fcg.m'));
-        plot_isotropic_protocol(online_result,poi_workflow_config.output_parent);
+        plot_isotropic_protocol(online_result,fullfile(workflow_output_root,'plot',workflow_name));
         workflow_stages(end+1,1) = "online";
         workflow_seconds(end+1,1) = toc(workflow_stage_clock);
         workflow_stage_timing = table(workflow_stages,workflow_seconds, ...
@@ -387,7 +387,7 @@ try
         % Publish a pointer only after every numerical stage and archive write succeeds.
         workflow_latest = fullfile(poi_workflow_config.output_dir,'latest_run.tmp.mat');
         save(workflow_latest,'workflow_name','poi_workflow_config');
-        movefile(workflow_latest,fullfile(workflow_output_root, ...
+        movefile(workflow_latest,fullfile(workflow_output_root,'offline-results', ...
             ['latest_' poi_workflow_config.update_mode '.mat']),'f');
     catch workflow_error
         % Export the transcript on failure, then rethrow the original exception.

@@ -32,8 +32,8 @@ offline_config.rank_evaluator = 'incremental';
 offline_config.compare_rank_evaluators = false;
 
 root_dir = fileparts(mfilename('fullpath'));
-offline_config.snapshot_dir = fullfile(isotropic_results_dir(),'snapshots','unshifted-box2-3','grid80x80x80');
-offline_config.output_dir = fullfile(isotropic_results_dir(),'offline_msrb_fcg_results');
+offline_config.snapshot_dir = fullfile(isotropic_results_dir(),'data','unshifted-box2-3','grid80x80x80');
+offline_config.output_dir = fullfile(isotropic_results_dir(),'offline-results');
 % --------------------------------------------------------------------------
 
 % Apply the single-run workflow settings after the standalone defaults.

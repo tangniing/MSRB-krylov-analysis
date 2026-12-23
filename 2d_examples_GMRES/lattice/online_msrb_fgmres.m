@@ -85,12 +85,17 @@ elseif exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config
 elseif total_aware_level_rom > 0
     pod_tol_tag = strjoin(compose("%g",pod_tol_list(1:total_aware_level_rom)),"_");
 end
-case_results = gmres_results_dir(fileparts(mfilename('fullpath')));
-online_dir = string(fullfile(case_results,'online_results'));
+case_results = fileparts(mfilename('fullpath'));
+online_dir = string(fullfile(case_results,'online-results'));
+plot_dir = fullfile(case_results,'plot');
 if exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'output_paths')
     online_dir = string(nosweep_workflow_config.output_paths.online);
+    if isfield(nosweep_workflow_config.output_paths,'plot')
+        plot_dir = nosweep_workflow_config.output_paths.plot;
+    end
 elseif exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'output_dir')
-    online_dir = fullfile(nosweep_workflow_config.output_dir,"online_results");
+    online_dir = fullfile(nosweep_workflow_config.output_dir,"online-results");
+    plot_dir = fullfile(nosweep_workflow_config.output_dir,"plot");
 end
 if ~isfolder(online_dir), mkdir(online_dir); end
 
@@ -490,7 +495,8 @@ if enable_bound_diagnostics
         legend('FGMRES residual','FFOM residual','FFOM one-step bound','Location','best');
     end
     xlabel('Iteration'); ylabel('Relative residual'); grid on;
-    exportgraphics(fig,fullfile(online_dir,'ffom_bounds.png')); close(fig);
+    if ~isfolder(plot_dir), mkdir(plot_dir); end
+    exportgraphics(fig,fullfile(plot_dir,'ffom_bounds.png')); close(fig);
 end
 
 % One MAT archive contains the enabled comparisons and diagnostic settings.

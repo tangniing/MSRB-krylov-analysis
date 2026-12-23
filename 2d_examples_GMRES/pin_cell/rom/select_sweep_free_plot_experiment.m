@@ -19,7 +19,7 @@ if explicit_run
     paths = sweep_free_plot_paths(project_dir,settings.experiment);
     candidates = dir(fullfile(paths.online,'online_comparison-*.mat'));
 else
-    candidates = dir(fullfile(project_dir,'online_results','*','online_comparison-*.mat'));
+    candidates = dir(fullfile(project_dir,'online-results','*','online_comparison-*.mat'));
 end
 [~,order] = sort([candidates.datenum],'descend');
 candidates = candidates(order);

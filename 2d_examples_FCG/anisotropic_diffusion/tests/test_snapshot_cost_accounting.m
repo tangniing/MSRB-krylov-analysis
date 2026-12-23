@@ -4,7 +4,7 @@ addpath(root);
 addpath(fullfile(root,'solvers'));
 loaded=load(local_anisotropic_run('adaptive'),'result');
 r=loaded.result; original=r.online.average_performance;
-r.variants{1}.config.snapshot_dir=fullfile(anisotropic_results_dir(),'snapshots');
+r.variants{1}.config.snapshot_dir=fullfile(anisotropic_results_dir(),'data');
 timing=load(fullfile(r.variants{1}.config.snapshot_dir,'snapshot_matrix.mat'),'solve_times');
 [a,costs]=anisotropic_account_snapshot_cost(original,r.variants);
 b=anisotropic_account_snapshot_cost(a,r.variants);

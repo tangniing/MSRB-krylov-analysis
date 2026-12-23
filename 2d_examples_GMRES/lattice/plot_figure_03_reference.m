@@ -12,23 +12,19 @@ title_font_size = 16;
 axes_font_size = 10;
 label_font_size = 11;
 
-script_dir = fileparts(mfilename('fullpath'));
-plot_previous_path = path;
-addpath(fullfile(script_dir,'rom'));
-plot_results_dir = gmres_results_dir(script_dir);
-path(plot_previous_path);
+plot_results_dir = fileparts(mfilename('fullpath'));
 
 % Use the run published by the workflow, including decimal points in its name.
 if isempty(plot_experiment)
-    pointer = fullfile(plot_results_dir,'latest_run.mat');
+    pointer = fullfile(plot_results_dir,'online-results','latest_run.mat');
     if ~isfile(pointer)
-        pointer = fullfile(plot_results_dir,'latest_fixed_rank.mat');
+        pointer = fullfile(plot_results_dir,'online-results','latest_fixed_rank.mat');
     end
     assert(isfile(pointer),'Run the online workflow first. No completed run in %s.',plot_results_dir);
     latest = load(pointer,'experiment_name');
     plot_experiment = latest.experiment_name;
 end
-plot_data_file = fullfile(plot_results_dir,'online_results',plot_experiment,'rho_gmres_plot_data.mat');
+plot_data_file = fullfile(plot_results_dir,'online-results',plot_experiment,'rho_gmres_plot_data.mat');
 assert(isfile(plot_data_file),'Missing solution fields in %s. Rerun the online workflow.',plot_data_file);
 fprintf('Reading solution fields from %s\n',plot_data_file);
 plot_data = load(plot_data_file);
@@ -99,7 +95,7 @@ set(gca,'FontSize',axes_font_size);
 title_handle = title('$\rho$, log-scale','Interpreter','latex');
 set(title_handle,'FontSize',title_font_size);
 
-plot_dir = fullfile(plot_results_dir,'figures');
+plot_dir = fullfile(plot_results_dir,'plot');
 if ~isfolder(plot_dir)
     mkdir(plot_dir);
 end

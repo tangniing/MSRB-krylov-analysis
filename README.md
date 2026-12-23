@@ -19,7 +19,18 @@ Choose the [FGMRES guide for radiative transfer](2d_examples_GMRES/README.md) or
 
 You can generate the training snapshots using the scripts in each example folder or contact the authors to request the original snapshot data used in the paper.
 
-The [local results guide](2d_example_results/README.md) lists the snapshot generators and shows where to place the data before training. All default input and output paths stay inside `MSRB-krylov-analysis/2d_example_results/`. The external paper archive is independent.
+## Local data and results
+
+Each example reads and writes files inside its own folder. MATLAB creates the directories as needed. Generated data stay on your machine and are ignored by Git.
+
+| Folder | Contents |
+| --- | --- |
+| `data/` | Training snapshots and parameter sets for the selected example. |
+| `offline-results/` | Reduced bases, training costs, rank selection records and workflow logs. |
+| `online-results/` | Test parameters, iteration histories, timing tables and run summaries. |
+| `plot/` | Solution plots, residual histories, error bounds and diagnostic figures. |
+
+The [FGMRES guide](2d_examples_GMRES/README.md#data-and-results) and [FCG guide](2d_examples_FCG/README.md#data-and-results) explain how to locate each run. The examples do not search for data outside this project.
 
 ## AI use
 

@@ -6,7 +6,7 @@ output=tempname; mkdir(output);
 cleanup=onCleanup(@() cleanup_output(output)); %#ok<NASGU>
 
 % Test only local run data. Give temporary copies stable names for explicit selection.
-fixtures=fullfile(output,'online_results');
+fixtures=fullfile(output,'online-results');
 sources={local_anisotropic_run('adaptive'),local_anisotropic_run('fixed',1e-5), ...
     local_anisotropic_run('fixed',1e-3)};
 labels={'adaptive','tight','loose'};

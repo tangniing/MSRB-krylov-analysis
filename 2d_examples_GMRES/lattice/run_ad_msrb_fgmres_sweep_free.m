@@ -3,7 +3,7 @@
 % Generate inputs first with generate_converged_snapshot_sidsa or the GMRES-DSA generator.
 % Read data/*-Nx-Ny-trainN, where N = N_training_s * N_training_a below.
 % workflow.txt/pdf are the latest finished run's complete MATLAB text log.
-% Every run is also archived in worklogs/ and its offline_results/ directory.
+% Every run is also logged in offline-results/worklogs/ and its offline experiment folder.
 % Online runs adaptive MSRB-FGMRES with optional baselines and bound diagnostics.
 % Edit the settings below; rerunning the same configuration replaces its results.
 % The offline stage creates the bases/operators used by the online stage
@@ -50,12 +50,12 @@ nosweep_workflow_previous_path = path;
 
 nosweep_workflow_timer = tic;
 addpath(fullfile(nosweep_workflow_dir,'rom'));
-workflow_results_dir = gmres_results_dir(nosweep_workflow_dir);
+workflow_results_dir = nosweep_workflow_dir;
 
-workflow_log_dir = fullfile(workflow_results_dir,'worklogs');
-workflow_latest_dir = workflow_results_dir;
+workflow_log_dir = fullfile(workflow_results_dir,'offline-results','worklogs');
+workflow_latest_dir = workflow_log_dir;
 workflow_driver = 'ad_msrb_fgmres_sweep_free';
-workflow_latest_file = fullfile(workflow_results_dir,'latest_run.mat');
+workflow_latest_file = fullfile(workflow_results_dir,'online-results','latest_run.mat');
 try
     nosweep_log_state = online_worklog('start', ...
         workflow_log_dir,workflow_driver);

@@ -19,7 +19,7 @@ source_folders={paths.data,paths.offline,paths.online};
 published_folders={published.data,published.offline,published.online};
 relocate_sweep_free_metadata({paths.offline,paths.online}, ...
     [source_folders,{paths.plot}],[published_folders,{published.plot}]);
-fields={'data','offline','online'};
+fields={'data','offline','online','plot'};
 sources={}; destinations={}; backups={};
 installed=0; saved=0;
 try
