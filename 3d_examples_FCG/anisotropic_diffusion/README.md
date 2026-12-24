@@ -109,8 +109,6 @@ test_online_reporting
 | Figure 6, left | [`plot_figure_06_solution.m`](plot_figure_06_solution.m) | Use sample 6 and the bases from the latest adaptive run. |
 | Figure 6, right | [`plot_figure_06_residual_bounds.m`](plot_figure_06_residual_bounds.m) | Use sample 6. Set `fixed_pod_tolerances = 1e-3` to require a loose run. |
 
-**Optional isolated measurements.** Run [rerun.m](paper_results/table_10_baselines/rerun.m) after both standard workflows have completed with the paper settings. It reads their local configurations and trains the three variants under `offline-results/table_10_baselines/`. Use [resume_online.m](paper_results/table_10_baselines/resume_online.m) to repeat the isolated online stage.
-
 <details>
 <summary>Detailed workflow, output files and diagnostics</summary>
 
@@ -205,6 +203,6 @@ Weighted Jacobi uses the specified weight (default 2/3) for one pre- and one pos
 
 Saved configurations and `gmg_spd_setup.csv` identify the smoother and weight. SPD diagnostics handle both branches; for Jacobi they additionally report a row-sum spectral upper bound and whether `omega * bound < 2` certifies sufficient damping. A false damping certificate is inconclusive because the bound can overestimate the spectrum; randomized positivity probes are not a full-space proof. No automatic damping change is made. Previous results retain their original settings and timings.
 
-Each workflow writes bases and costs to `offline-results/<run>/`, measurements to `online-results/<run>/` and diagnostic figures to `plot/<run>/`. Command-window logs are stored under `offline-results/worklogs/`. The optional isolated benchmark writes its online summaries and table exports to `online-results/table_10_baselines/`.
+Each workflow writes bases and costs to `offline-results/<run>/`, measurements to `online-results/<run>/` and diagnostic figures to `plot/<run>/`. Command-window logs are stored under `offline-results/worklogs/`.
 
 </details>

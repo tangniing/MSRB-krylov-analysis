@@ -116,12 +116,6 @@ Tables 9 and 10 use three levels and FCG memory `t = 2`. For Table 10, run the f
 | Figure 6, left | Adaptive solution isosurfaces for sample 6 | [`plot_figure_06_solution.m`](anisotropic_diffusion/plot_figure_06_solution.m) |
 | Figure 6, right | Residual histories and energy-error bounds for sample 6 | [`plot_figure_06_residual_bounds.m`](anisotropic_diffusion/plot_figure_06_residual_bounds.m) |
 
-**Table 10 timing.** For each ROM, take both its time and the CG time from the same run's `table10_online.csv`. Use that pair for both `speedup_vs_cg` and `N_BE_vs_cg`. Include elapsed times of CG attempts that reach the iteration limit. The [anisotropic guide](anisotropic_diffusion/README.md#three-separate-table-10-runs) explains how to keep the three runs comparable.
-
-**Table 10 inputs.** Each adaptive or fixed workflow includes CG and GMG-FCG. For the optional isolated benchmark, run [rerun.m](anisotropic_diffusion/paper_results/table_10_baselines/rerun.m) after completing the standard adaptive and fixed workflows. [resume_online.m](anisotropic_diffusion/paper_results/table_10_baselines/resume_online.m) uses the variants trained by that benchmark.
-
-[Baseline export script](anisotropic_diffusion/paper_results/table_10_baselines/publish.py)
-
-The Python script summarizes the optional isolated experiment with a single shared baseline. Use the individual workflow CSVs for the three separately timed comparisons. It writes `table_09_direct_vs_incremental_baseline.tex` and `table_10_anisotropic_baseline.tex` to `online-results/table_10_baselines/` in the anisotropic example.
+**Table 10 timing.** Each adaptive or fixed workflow includes CG and GMG-FCG. For each ROM, take both its time and the CG time from the same run's `table10_online.csv`. Use that pair for both `speedup_vs_cg` and `N_BE_vs_cg`. Include elapsed times of CG attempts that reach the iteration limit. The [anisotropic guide](anisotropic_diffusion/README.md#three-separate-table-10-runs) explains how to keep the three runs comparable.
 
 </details>
