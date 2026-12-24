@@ -1,8 +1,8 @@
 # Generated snapshots, models, measurements, figures and logs
-/2d_examples_*/*/data/
-/2d_examples_*/*/offline-results/
-/2d_examples_*/*/online-results/
-/2d_examples_*/*/plot/
+/[23]d_examples_*/*/data/
+/[23]d_examples_*/*/offline-results/
+/[23]d_examples_*/*/online-results/
+/[23]d_examples_*/*/plot/
 
 # MATLAB and Python temporary files
 *.asv

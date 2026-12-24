@@ -2,11 +2,11 @@
 
 Compare adaptive MSRB-FGMRES with GMRES-DSA and two fixed POD tolerances on the heterogeneous lattice in Section 5.1.2.
 
-[FGMRES guide](../README.md) · [Paper timings and figures](../README.md#paper-records) · [Local data paths](../README.md#data-and-results)
+[FGMRES guide](../README.md) · [Paper tables and figures](../README.md#paper-records) · [Local data paths](../README.md#data-and-results)
 
 **Snapshot generation and workflow**
 
-Start a fresh MATLAB session in this folder. Generate the snapshots locally before the first run. All output paths are relative to this example folder.
+Start a fresh MATLAB session in this folder. Generate snapshots only if compatible inputs are missing. The default output paths are relative to this example folder.
 
 ```matlab
 generate_converged_snapshot_gmres_dsa  % Only if snapshots are missing
@@ -14,16 +14,28 @@ run_ad_msrb_fgmres_sweep_free          % Adaptive model and GMRES-DSA
 run_msrb_fgmres_fixed                  % One fixed tolerance vector per run
 ```
 
+**Run the two stages separately**
+
+```matlab
+clear; clear global
+fgmres_strategy = 'sweep-free'; % Or 'loose' or 'tight'
+offline_msrb_fgmres
+```
+
+In a fresh session, run `online_msrb_fgmres`. It restores the newest saved model. Use `fgmres_model_file` to select an earlier one. See [separate runs](../README.md#separate-offline-and-online-runs) for output locations and online overrides. [setup_lattice_fgmres.m](rom/setup_lattice_fgmres.m) defines the shared workflow settings. Both stages initialize the mesh automatically. Manual setup before training is also supported.
+
 **Settings**
 
 - Match the 11 × 11 training grid in the generator and both workflows. Use 10 online test parameters.
-- In `nosweep_workflow_config`, use `[1e-3 1e-2 1e-1]` as the three level targets. Keep `enable_gmres_dsa = true` for the baseline.
-- Run the fixed script twice. Set `fixed_rank_workflow_config.pod_tolerances` to `[1e-2 1e-2 1e-2]` for the loose run and `[1e-5 1e-5 1e-5]` for the tight run.
+- The adaptive defaults in `rom/setup_lattice_fgmres.m` set `residual_reduction_factor = 1e-3` and `residual_reduction_growth = 10`. Keep `enable_gmres_dsa = true` for the baseline.
+- For the Figure 4 bound panel, enable both `enable_bound_diagnostics` and `enable_nosweep_diagnostics` for the adaptive run, then run `calculate_true_residual` before `plot_figure_04_bounds`. The default skips the additional sweep-free reference solves.
+- In the fixed workflow, call `setup_lattice_fgmres('loose')` for `[1e-2 1e-2 1e-2]` or `setup_lattice_fgmres('tight')` for `[1e-5 1e-5 1e-5]`.
 
 **Checks**
 
 ```matlab
 addpath('tests')
+test_arnoldi_limits
 test_sidsa_snapshot_generation
 test_residual_reduction_relaxation
 test_adaptive_workflow
@@ -55,7 +67,9 @@ parameters, 10 test parameters, seed 10086 and an online tolerance of 1e-11.
 Snapshot generation is separate and must use the same discretization and
 training grid. Existing compatible inputs can be placed in `data/`.
 
-`generate_converged_snapshot_sidsa.m` generates the same count-tagged snapshot
+Use `generate_converged_snapshot_gmres_dsa.m` for the paper workflow. Keep the matching `snapshot_dataset-*.mat` and `timing-summary-*.txt` together. The generator records the snapshot cost in `total_before_metadata`. The two generators share filenames for a given mesh and training grid, so archive the full dataset before switching solvers.
+
+The optional `generate_converged_snapshot_sidsa.m` generates the same count-tagged snapshot
 format using the lattice SI-DSA solver and material operators. Defaults are
 11 x 11 training parameters, relative 2-norm stopping and independent-check
 tolerances of 1e-12, and at most 100 iterations. Finite unconverged samples retain
@@ -74,8 +88,7 @@ convergence flags and unconverged sample IDs.
 allocation, all samples, checks, reconstruction and snapshot dataset writes.
 Final timing-report serialization and worklog/PDF export are excluded.
 `snapshot_timing-<Nx>-<Ny>-train<N>.mat` archives both timing tables and metadata.
-Use `total_seconds` once per method as the snapshot cost in break-even counts,
-then add that method's offline ROM construction time.
+For SI-DSA snapshots, the loader uses this `total_seconds` field. For either generator, `offline_totals.total_with_snapshots_seconds` already includes the snapshot cost once.
 
 ## Workflow settings
 
@@ -96,7 +109,7 @@ then add that method's offline ROM construction time.
   If none remain, training stops and online solves use only the completed ROM
   levels, followed by the existing DSA fallback. Set the switch to false to
   retain converged samples while an Arnoldi direction remains. Online
-  sweep-free diagnostics are enabled, with reference tolerance 1e-13 and at
+  sweep-free diagnostics default to off. When enabled, they use a reference tolerance of 1e-13 and at
   most 200 reference iterations. These reference solves are diagnostic work.
 - `run_msrb_fgmres_fixed.m` takes `pod_tolerances = [1e-2, 1e-2, 1e-2]` by
   default. The number of entries determines the number of aware levels; the
@@ -104,19 +117,21 @@ then add that method's offline ROM construction time.
   different fixed-accuracy experiment. Training-sample retirement is enabled
   (`drop_converged_training = true`, `training_retirement_tol = 1e-11`):
   converged samples leave subsequent POD levels, and training ends early when
-  no active samples remain. SI-DSA, GMRES-DSA, bound and
-  reference diagnostics are disabled for this workflow by default. Set
-  `fixed_rank_workflow_config.enable_gmres_dsa = true` to enable that baseline.
-  Set `fixed_rank_workflow_config.enable_sidsa = true` to include the SI-DSA
+  no active samples remain. Fixed runs report FFOM bounds by default.
+  SI-DSA, GMRES-DSA and sweep-free reference solves default to off. Set
+  `config.enable_gmres_dsa = true` to enable that baseline.
+  Set `config.enable_sidsa = true` to include the SI-DSA
   baseline independently.
 - `compare_sweep` enables optional offline direct-defect verification.
   It is false in both workflows. The sweep-free criterion remains responsible
   for adaptive selection; verification does not choose the rank.
 
-The online stage has three independent switches in `run_ad_msrb_fgmres_sweep_free.m`:
+Offline training checks `data/` first. It uses `2d_example_results/GMRES/lattice/data/` beside the repository only when the local `data/` directory does not exist. The paper uses GMRES-DSA snapshots. Other sources trigger a warning. Check `model_config.snapshot_source` and `offline_totals.snapshot_seconds` before comparing costs. The field `offline_totals.total_seconds` covers ROM training. The field `offline_totals.total_with_snapshots_seconds` also includes snapshot generation and is NaN if the matching timing is unavailable.
+
+The online stage has three independent switches in `rom/setup_lattice_fgmres.m`. These are
 `enable_sidsa` for the SI-DSA baseline, `enable_gmres_dsa` for the GMRES-DSA
 baseline, and `enable_bound_diagnostics` for online bound calculations/exports.
-All three default to true. Set both baseline switches to false to run only
+Both adaptive and fixed runs enable defect and FFOM bounds by default. Adaptive runs also enable GMRES-DSA. Set both baseline switches to false to run only
 the ROM method; disabled baseline tables and histories are empty in the MAT
 archive and their metric files are not written for that run.
 With bounds enabled, `enable_nosweep_diagnostics` additionally selects the
@@ -139,7 +154,7 @@ from each other and from older first-level-unchecked runs. Plotting and true
 residual scripts use `residual_growth` to select these archives; set it to `[]`
 to read legacy names. Completed runs
 publish `online-results/latest_run.mat` or `online-results/latest_fixed_rank.mat`.
-Both workflows save `workflow.txt` and `workflow.pdf` in the offline archive and `offline-results/worklogs/`.
+Both workflows save `workflow.txt` and `workflow.pdf` in the matching offline and online run directories. Source logs are under `offline-results/worklogs/`.
 
 ## Timing and diagnostic records
 
@@ -148,13 +163,12 @@ training and core exports, minus separately measured diagnostic work.
 High-fidelity snapshot generation is separate. Final summary serialization,
 console summary display and workflow/PDF publication are outside this timer.
 
-- `offline_time_breakdown.txt`: each level's evaluation, basis construction,
-  operator construction, additional Arnoldi and additional sweep times,
-  plus remaining overhead, diagnostic time and total time. The five principal
-  columns are sums over parameters and are never averaged over levels. Only
-  the supplementary Arnoldi/sweep `per_parameter` columns divide by the
-  number of training parameters.
-- `offline_totals.txt`: the same five components summed over all levels,
+- `offline_time_breakdown.txt` reports selection, basis construction, additional
+  Arnoldi and correction-snapshot sweep times. Their sum is `four_parts_seconds`.
+  Selection includes both `evaluation_seconds` and `operator_construction_seconds`.
+  For fixed POD, only the operator contributes to `selection_seconds`. Only the
+  supplementary Arnoldi and sweep averages divide by the training sample count.
+- `offline_totals.txt` reports the four costs summed over all levels,
   remaining overhead, setup time, production total and diagnostic wall time.
 - `offline_write_times.txt`: basis and correction-snapshot write times for
   each level. These are already included in the remaining overhead and total;
@@ -170,7 +184,7 @@ console summary display and workflow/PDF publication are outside this timer.
 
 The operator sweep inside Arnoldi belongs to additional Arnoldi time. The
 additional sweep component counts correction-snapshot construction, so the
-five principal components do not overlap. Unexecuted requested levels have
+four principal components do not overlap. Unexecuted requested levels have
 zero timing entries; `completed_levels` and `ranks.txt` identify trained levels.
 
 For each online method, `total_seconds` is
@@ -179,6 +193,7 @@ For each online method, `total_seconds` is
 DSA setup + RHS formation + reduced-operator combination (MSRB only) + solve
 ```
 
+The solver excludes defect and FFOM time (`bound_seconds`) from `solve_seconds` and `total_seconds`.
 Independent final residual checks, diagnostic direction capture and sweep-free
 reference/bound calculations are excluded. Their costs remain in diagnostic
 fields and `nosweep_diagnostic_costs.txt`. Production sweeps count the RHS and
@@ -288,26 +303,13 @@ residual is at m=0; the last-ROM marker reads the saved level count. The bound
 plot includes the FFOM-bound/true-residual ratio for available steps m=1,...,3.
 Its opening settings `inset_iteration_range` and `inset_position` control the
 inset's iteration range and normalized figure position `[left,bottom,width,height]`.
-Both plots use 1.8 pt curves, 12 pt titles/axis labels, 10 pt ticks and legends,
-and 10 pt last-ROM labels. Titles use normal weight; the bound inset
-uses 8 pt text. Both plots retain faint horizontal and vertical major grids and a 1 pt
-black tolerance line labelled from the saved stopping tolerance.
+Both plots use 16 pt tick labels and legends, 18 pt axis labels and 15 pt annotations. The bound inset uses 14 pt text.
 
 Both figures are saved as PNG and EPS in the same `plot/` directory, using
 `figure_04_residual_history_sampleN` and `figure_04_residual_bounds_sampleN`.
 
 ## Verification
 
-MATLAB Code Analyzer found no syntax errors in the changed scripts. An isolated
-smoke test used 10 x 10 cells, eight angles, four training parameters, two test
-parameters and two ROM levels. Both workflows, PDF logs, saved histories,
-diagnostic cost separation and PNG/EPS plotting were exercised. Timing totals,
-parameter-only averages, per-level write timers and storage sizes were checked
-against the raw arrays and files. Loading a model without training inputs
-reproduced its iteration counts and residual history. Independent training,
-completed-run pointers with decimal tolerances, optional projection diagnostics
-and rejection of incompatible models were also checked. The adaptive test
-exercised the uncertified full-rank fallback. Production experiments and
-performance benchmarks were not run.
+Use `test_arnoldi_limits` to check breakdown handling and operator reuse. Run `test_residual_reduction_relaxation` to check the training targets and `test_online_switches` to check the optional baselines and diagnostics.
 
 </details>

@@ -60,16 +60,19 @@ switch action
                 state.pdf = [candidate '.pdf'];
             end
 
-            if isfield(state,'archive_dir')
-                copyfile(state.txt,fullfile(state.archive_dir,'workflow.txt'));
+            % Preserve a text transcript even if the graphics exporter fails.
+            folders = {};
+            if isfield(state,'archive_dirs'), folders = state.archive_dirs; end
+            if isfield(state,'archive_dir'), folders{end+1} = state.archive_dir; end
+            if isfield(state,'latest_dir'), folders{end+1} = state.latest_dir; end
+            % A failed training stage may not have created every variant directory.
+            folders = folders(cellfun(@isfolder,folders));
+            for k = 1:numel(folders)
+                copyfile(state.txt,fullfile(folders{k},'workflow.txt'),'f');
             end
             export_log_pdf(state.txt,state.pdf);
-            if isfield(state,'archive_dir')
-                copyfile(state.pdf,fullfile(state.archive_dir,'workflow.pdf'));
-            end
-            if isfield(state,'latest_dir')
-                copyfile(state.txt,fullfile(state.latest_dir,'workflow.txt'),'f');
-                copyfile(state.pdf,fullfile(state.latest_dir,'workflow.pdf'),'f');
+            for k = 1:numel(folders)
+                copyfile(state.pdf,fullfile(folders{k},'workflow.pdf'),'f');
             end
             fprintf('Worklog saved:\n  %s\n  %s\n',state.txt,state.pdf);
         catch export_error

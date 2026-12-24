@@ -88,6 +88,12 @@ assert(height(saved.gmres_dsa_results)==2*double(gm));
 assert(size(saved.relative_residual_sidsa,1)==2*double(si));
 assert(size(saved.relative_residual_gmres_dsa,1)==2*double(gm));
 assert(height(saved.gmres_results)==2 && all(saved.gmres_results.converged));
+g=saved.gmres_results;
+assert(all(g.solve_seconds>=0));
+assert(all(g.solve_seconds==g.solve_wall_seconds-g.bound_seconds-g.direction_capture_seconds));
+assert(all(g.total_seconds==g.solve_seconds+g.dsa_setup_seconds+g.rhs_seconds+g.operator_seconds));
+assert(saved.online_summary.mean_bound_seconds(end)==mean(g.bound_seconds));
+assert(saved.online_summary.mean_seconds(end)==mean(g.total_seconds));
 if si, assert(all(saved.sidsa_results.method=="SIDSA")); end
 if gm, assert(all(saved.gmres_dsa_results.method=="GMRES-DSA")); end
 assert(~isempty(dir(fullfile(out,'sidsa_metrics-*.txt')))==si);
@@ -95,6 +101,15 @@ assert(~isempty(dir(fullfile(out,'gmres_dsa_metrics-*.txt')))==gm);
 assert(isfile(fullfile(out,'ffom_bounds.txt'))==bounds);
 assert(isfile(fullfile(fixture,'plot',name,'ffom_bounds.png'))==bounds);
 assert(isempty(saved.bound_table)==~bounds);
+assert(all(saved.gmres_results.bound_seconds>0)==bounds);
+assert(all(saved.gmres_results.deployment_sweeps==saved.gmres_results.iterations+1));
+assert(saved.online_summary.mean_residual_inf(end)==mean(saved.gmres_results.residual_inf));
+if ~bounds
+    assert(all(isnan(saved.inexactness_gmres_tar),'all') && all(isnan(saved.fom_residual_gmres_tar),'all'));
+    assert(all(saved.gmres_results.bound_seconds==0));
+else
+    assert(all(isfinite(saved.bound_table.defect(saved.bound_table.step>0))));
+end
 assert(isfile(fullfile(out,'nosweep_bounds.txt'))==(bounds && nosweep));
 if bounds && nosweep
     assert(~isempty(saved.nosweep_diagnostics));

@@ -38,15 +38,17 @@ function [fgmres_residual, fom_residual] = compute_flexible_residual(H, beta)
       beta_r(j+1) = -sn(j) * beta_r(j);
       beta_r(j)   =  cs(j) * beta_r(j);
   end
-  fgmres_residual = abs(beta_r(m+1));
+  if any(diag(H_rot)==0)
+      % A rank-deficient Arnoldi matrix can leave a nonzero residual.
+      rhs = zeros(m+1,1); rhs(1)=beta;
+      fgmres_residual=norm(rhs-H*lsqminnorm(H,rhs));
+  else
+      fgmres_residual = abs(beta_r(m+1));
+  end
 
-  % Flexible FOM residual from the Galerkin projected problem:
-  % H(1:m,1:m)*y = beta*e1.
-  rhs = zeros(m,1);
-  rhs(1) = beta;
-
-  y = H(1:m,1:m)\rhs;
-  fom_residual = abs(H(m+1,m)*y(m));
+  if nargout>1
+      fom_residual = ffom_residual_norm(H,beta);
+  end
 end
 
 %---------------------------------------------------------------------%
@@ -70,7 +72,7 @@ end
 
 %%----Calculate the Givens rotation matrix----%%
 function [cs, sn] = givens_rotation(v1, v2)
-  t = sqrt(v1^2 + v2^2);
+  t = hypot(v1,v2);
   if (t == 0)
       cs = 1.0;
       sn = 0.0;

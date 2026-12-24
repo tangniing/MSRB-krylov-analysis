@@ -1,190 +1,135 @@
-function [x,residual_history,residual_times_bnorm,inexactness,fom_residual,j,projection_directions,direction_capture_seconds,iteration_state] = msrb_fgmres_analysis(...
-                                            A_fun, b, x, tol, max_iter,...
-                                            SigmaScattering,...
-                                            preconditioner_fun, ...
-                                            pod_cor_operator_gmres_tar_list,...
-                                            rho_cor_basis_gmres_tar_list,...
-                                            iso_cor_basis_gmres_tar_list,...
-                                            total_aware_level_rom)
-  global apply_zero_initial_guess
-  global spatial_dof
-  projection_directions = zeros(length(x),0);
-  direction_capture_seconds = 0;
-  n = length(x);
-  m = max_iter;
+function [x,residual_history,residual_times_bnorm,inexactness,fom_residual,j, ...
+    projection_directions,direction_capture_seconds,iteration_state] = msrb_fgmres_analysis( ...
+    A_fun,b,x,tol,max_iter,~,preconditioner_fun,operators,rho_basis,iso_basis,rom_levels,options)
+% Right-preconditioned FGMRES. A diagnostic replay requests the full trajectory.
+global apply_zero_initial_guess
+if nargin < 12
+    options = struct('bounds',nargout>=4,'directions',nargout>=7,'trajectory',nargout>=9);
+end
+projection_directions = [];
+direction_capture_seconds = 0;
+iteration_state = struct('bound_seconds',0,'rom_actions',[]);
+residual_history = nan(max_iter+1,1);
+residual_times_bnorm = nan(max_iter+1,1);
+inexactness = nan(max_iter+1,1);
+fom_residual = nan(max_iter+1,1);
+if apply_zero_initial_guess
+    r = b;
+else
+    r = b-A_fun(x);
+end
+beta = norm(r);
+scale = norm(b);
+if scale==0, scale=1; end
+residual_times_bnorm(1) = beta;
+residual_history(1) = beta/scale;
+if options.bounds
+    diagnostic_timer=tic;
+    fom_residual(1)=residual_history(1);
+    iteration_state.bound_seconds=toc(diagnostic_timer);
+end
+if options.trajectory
+    iteration_state.initial_solution=x;
+    iteration_state.initial_residual=r;
+    iteration_state.r_norm=beta;
+    iteration_state.b_norm=scale;
+    iteration_state.V=zeros(numel(x),0);
+    iteration_state.Z=zeros(numel(x),0);
+    iteration_state.H=zeros(1,0);
+    iteration_state.R=zeros(0,0);
+    iteration_state.rotated_rhs=zeros(0,1);
+end
+j=0;
+if residual_history(1)<=tol || max_iter==0, return; end
 
-  % The optional ninth output supports independent checks after the solve.
-  % It does not apply A or change the iteration/stopping criterion.
-  iteration_state = struct();
-  if nargout >= 9
-      iteration_state.initial_solution = x;
-      iteration_state.Z = zeros(n,0);
-      iteration_state.V = zeros(n,0);
-      iteration_state.H = zeros(1,0);
-      iteration_state.R = zeros(0,0);
-      iteration_state.rotated_rhs = zeros(0,1);
-  end
+V = zeros(numel(x),max_iter+1);
+Z = zeros(numel(x),max_iter);
+R = zeros(max_iter+1,max_iter);
+cs = zeros(max_iter,1);
+sn = zeros(max_iter,1);
+g = zeros(max_iter+1,1);
+g(1) = beta;
+V(:,1) = r/beta;
+record_H = options.bounds || options.trajectory;
+if record_H
+    diagnostic_timer=tic;
+    H=zeros(size(R));
+    iteration_state.bound_seconds=iteration_state.bound_seconds+toc(diagnostic_timer);
+end
 
-  residual_history = zeros(max_iter+1,1);
-  residual_times_bnorm = zeros(max_iter+1,1);
-  fom_residual = zeros(max_iter+1,1);
-  inexactness = zeros(max_iter+1,1);
-  H = zeros(max_iter+1,max_iter);
-  H_arnoldi = zeros(max_iter+1,max_iter);
-
-  % Initialization
-  if (apply_zero_initial_guess)
-      r = b; 
-  else
-      r = b - A_fun(x);
-  end
-
-  r_norm = norm(r);
-  b_norm = norm(b);
-  if nargout >= 9
-      iteration_state.initial_residual = r;
-      iteration_state.r_norm = r_norm;
-      iteration_state.b_norm = b_norm;
-  end
-  initial_residual = r_norm / b_norm;
-  initial_residual_bnorm = r_norm;
-
-  V = zeros(n,m+1);
-  V(:,1) = r/r_norm;
-
-  % Allocate memories
-  Z = zeros(n,m);
-  sn = zeros(m,1);
-  cs = zeros(m,1);
-  e1 = zeros(m+1,1);
-  e1(1) = 1;
-
-  residual_history(1) = initial_residual;
-  residual_times_bnorm(1) = initial_residual_bnorm;
-  fom_residual(1) = initial_residual;
-
-  fprintf("Iter: 0, Residual: %e\n",initial_residual);
-
-  if (initial_residual<=tol)
-	  j = 0;
-	return	
-  end
-
-  % Note: this is not the beta scalar in section "The method" above but
-  % the beta scalar multiplied by e1
-  beta_r = r_norm*e1;
-  for j = 1:max_iter
-    % Step 1: Arnoldi
-
-	% ************ Step 1a: apply preconditioner and A ********************
-    if (j<=total_aware_level_rom)
-        if nargout >= 7
-            % Capture only the ROM directions actually used, for later diagnostics.
-            capture_timer = tic;
-            projection_directions(:,j) = V(:,j);
-            direction_capture_seconds = direction_capture_seconds+toc(capture_timer);
-        end
-        pod_cor_operator = pod_cor_operator_gmres_tar_list{j};
-        rho_cor_basis = rho_cor_basis_gmres_tar_list{j};
-        iso_cor_basis = iso_cor_basis_gmres_tar_list{j};
-
-        Z(:,j) = M_preconditioner_inverse(...
-            V(:,j),...
-            pod_cor_operator,...
-            rho_cor_basis,...
-            iso_cor_basis);
+for j=1:max_iter
+    if j<=rom_levels
+        Z(:,j)=M_preconditioner_inverse(V(:,j),operators{j},rho_basis{j},iso_basis{j});
     else
-	    Z(:,j) = preconditioner_fun(V(:,j));
+        Z(:,j)=preconditioner_fun(V(:,j));
     end
-    w = A_fun(Z(:,j));
-    inexactness(j) = norm(w-V(:,j),2);
-
-    % *********************************************************************
-    % Step 1b: modified Gram-Schmidt, keeping the Hessenberg matrix
-    for i = 1:j     
-      H(i,j) = w'*V(:, i);
-      w = w - H(i,j)*V(:, i);
+    w=A_fun(Z(:,j));
+    if options.bounds
+        diagnostic_timer=tic;
+        inexactness(j)=norm(w-V(:,j));
+        iteration_state.bound_seconds=iteration_state.bound_seconds+toc(diagnostic_timer);
     end
-    norm_w = norm(w);
-    H(j+1,j) = norm_w;
-    H_arnoldi(1:j+1,j) = H(1:j+1,j);
-    V(:,j+1) = w/norm_w;
-
-    % Step 1c: Givens rotation to solve the minimization problem in GMRES, s.t.
-    % we know the norm of the current residual
-
-    % Eliminate the last element in H ith row and update the rotation matrix
-    [H(1:j+1,j),cs(j),sn(j)] = apply_givens_rotation(H(1:j+1,j),cs,sn,j);
-
-    % update the residual vector
-    beta_r(j+1) = -sn(j) * beta_r(j);
-    beta_r(j)   =  cs(j) * beta_r(j);
-    residual    = abs(beta_r(j+1))/b_norm;
-    residual_bnorm = abs(beta_r(j+1));
-
-    % save the error
-    residual_history(j+1) = residual;
-    residual_times_bnorm(j+1) = residual_bnorm;
-
-    rhs_fom = zeros(j,1);
-    rhs_fom(1) = r_norm;
-    y_fom = H_arnoldi(1:j,1:j)\rhs_fom;
-    fom_residual(j+1) = abs(H_arnoldi(j+1,j)*y_fom(j))/b_norm;
-    fprintf("==============================\n");
-	  fprintf("Iter: %d, FGMRES Residual: %e\n",j,residual);
-    fprintf("Iter: %d, FFOM Residual: %e,inexactness: %e\n",j,fom_residual(j+1),inexactness(j));
-    fprintf("diff FFOM-FGMRES: %.16e\n", fom_residual(j+1)-residual);
-    fprintf("==============================\n");
-    if (residual<=tol)
-      break;
+    for k=1:j
+        R(k,j)=w'*V(:,k);
+        w=w-R(k,j)*V(:,k);
     end
-  end
-
-  % if threshold is not reached, k = m at this point (and not m+1) 
-  % calculate the result
-  y = H(1:j, 1:j)\beta_r(1:j);
-  if nargout >= 9
-      iteration_state.Z = Z(:,1:j);
-      iteration_state.V = V(:,1:j+1);
-      iteration_state.H = H_arnoldi(1:j+1,1:j);
-      iteration_state.R = H(1:j,1:j);
-      iteration_state.rotated_rhs = beta_r(1:j);
-  end
-  x = x + Z(:,1:j)*y;
-
+    h=norm(w);
+    R(j+1,j)=h;
+    if record_H
+        diagnostic_timer=tic;
+        H(1:j+1,j)=R(1:j+1,j);
+        iteration_state.bound_seconds=iteration_state.bound_seconds+toc(diagnostic_timer);
+    end
+    for k=1:j-1
+        top=cs(k)*R(k,j)+sn(k)*R(k+1,j);
+        R(k+1,j)=-sn(k)*R(k,j)+cs(k)*R(k+1,j);
+        R(k,j)=top;
+    end
+    pivot=hypot(R(j,j),h);
+    if pivot==0
+        % The new column adds no independent direction. Retain the previous
+        % least-squares solution and its nonzero residual (unhappy breakdown).
+        residual_times_bnorm(j+1)=abs(g(j));
+        residual_history(j+1)=abs(g(j))/scale;
+        break
+    end
+    cs(j)=R(j,j)/pivot;
+    sn(j)=h/pivot;
+    R(j,j)=cs(j)*R(j,j)+sn(j)*h;
+    R(j+1,j)=0;
+    g(j+1)=-sn(j)*g(j);
+    g(j)=cs(j)*g(j);
+    residual_times_bnorm(j+1)=abs(g(j+1));
+    residual_history(j+1)=abs(g(j+1))/scale;
+    if h==0, break; end
+    if options.trajectory || (residual_history(j+1)>tol && j<max_iter)
+        V(:,j+1)=w/h;
+    end
+    if residual_history(j+1)<=tol, break; end
 end
+k=j-(pivot==0);
+if k>0, x=x+Z(:,1:k)*(R(1:k,1:k)\g(1:k)); end
 
-%---------------------------------------------------------------------%
-%                  Applying Givens Rotation to H col                  %
-%---------------------------------------------------------------------%
-function [h, cs_k, sn_k] = apply_givens_rotation(h, cs, sn, k)
-  % apply for ith column
-  for i = 1:k-1
-    temp   =  cs(i) * h(i) + sn(i) * h(i + 1);
-    h(i+1) = -sn(i) * h(i) + cs(i) * h(i + 1);
-    h(i)   = temp;
-  end
-
-  % update the next sin cos values for rotation
-  [cs_k, sn_k] = givens_rotation(h(k), h(k + 1));
-
-  % eliminate H(i + 1, i)
-  h(k) = cs_k * h(k) + sn_k * h(k + 1);
-  h(k + 1) = 0.0;
+% Auxiliary FFOM solves are outside the timed Krylov work.
+if options.bounds
+    diagnostic_timer=tic;
+    for m=1:j
+        fom_residual(m+1)=ffom_residual_norm(H(1:m+1,1:m),beta)/scale;
+    end
+    iteration_state.bound_seconds=iteration_state.bound_seconds+toc(diagnostic_timer);
 end
-
-%%----Calculate the Givens rotation matrix----%%
-function [cs, sn] = givens_rotation(v1, v2)
-%  if (v1 == 0)
-%    cs = 0;
-%    sn = 1;
-%  else
-    t = sqrt(v1^2 + v2^2);
-
-%    cs = abs(v1) / t;
-%    sn = cs * v2 / v1;
-    cs = v1 / t;  % see http://www.netlib.org/eispack/comqr.f
-    sn = v2 / t;
-
-%  end
+if options.directions
+    capture_timer=tic;
+    levels=1:min(j,rom_levels);
+    projection_directions=V(:,levels);
+    iteration_state.rom_actions=Z(:,levels);
+    direction_capture_seconds=toc(capture_timer);
+end
+if options.trajectory
+    iteration_state.Z=Z(:,1:j);
+    iteration_state.V=V(:,1:j+1);
+    iteration_state.H=H(1:j+1,1:j);
+    iteration_state.R=R(1:j,1:j);
+    iteration_state.rotated_rhs=g(1:j);
+end
 end

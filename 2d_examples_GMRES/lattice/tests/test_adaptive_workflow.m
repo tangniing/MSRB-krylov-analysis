@@ -1,12 +1,14 @@
 function test_adaptive_workflow
 % Real lattice sweeps: all-level selection, partial retirement and early stop.
 root = fileparts(fileparts(mfilename('fullpath')));
-fixture = tempname;
+sandbox = tempname;
+fixture = fullfile(sandbox,'example');
 mkdir(fixture);
+copyfile(fullfile(root,'..','restore_fgmres_model.m'),sandbox);
 mkdir(fullfile(fixture,'rom'));
 old_dir = pwd;
 old_path = path;
-cleanup = onCleanup(@() restore_fixture(fixture,old_dir,old_path)); %#ok<NASGU>
+cleanup = onCleanup(@() restore_fixture(sandbox,old_dir,old_path)); %#ok<NASGU>
 addpath(fullfile(root,'rom'));
 setup = fileread(fullfile(root,'set_up_problem_and_discretization.m'));
 setup = strrep(setup,'Nx = 50;','Nx = 5;');
@@ -34,16 +36,19 @@ offline = [offline newline ...
     'save(fullfile(offline_dir,''test_state.mat''),''active_training'',''fgmres_residual'',' ...
     '''bnorm'',''matrix_H'',''f_correction_snapshot_gmres_list'');' newline];
 write_text(fullfile(fixture,'offline_msrb_fgmres.m'),offline);
+check_standalone_offline(fixture);
 copyfile(fullfile(root,'online_msrb_fgmres.m'),fullfile(fixture,'online_msrb_fgmres.m'));
 entry = fileread(fullfile(root,'run_ad_msrb_fgmres_sweep_free.m'));
-entry = regexprep(entry,'N_training_s = \d+;','N_training_s = 3;');
-entry = regexprep(entry,'N_training_a = \d+;','N_training_a = 3;');
-entry = regexprep(entry,'N_test = \d+;','N_test = 2;');
-entry = regexprep(entry,'total_aware_level = \d+;','total_aware_level = 3;');
-entry = regexprep(entry,'residual_reduction_factor = [^;]+;','residual_reduction_factor = 1e-3;');
-entry = regexprep(entry,'residual_reduction_growth = [^;]+;','residual_reduction_growth = 5;');
-entry = strrep(entry,'enable_bound_diagnostics = true;','enable_bound_diagnostics = false;');
-entry = strrep(entry,'enable_nosweep_diagnostics = true;','enable_nosweep_diagnostics = false;');
+entry = strrep(entry,'nosweep_workflow_config = setup_lattice_fgmres(''sweep-free'');', ...
+    sprintf(['nosweep_workflow_config = setup_lattice_fgmres(''sweep-free'');\n' ...
+    'nosweep_workflow_config.N_training_s = 3; nosweep_workflow_config.N_training_a = 3;\n' ...
+    'nosweep_workflow_config.N_test = 2; nosweep_workflow_config.total_aware_level = 3;\n' ...
+    'nosweep_workflow_config.residual_reduction_factor = 1e-3;\n' ...
+    'nosweep_workflow_config.residual_reduction_growth = 5;\n' ...
+    'nosweep_workflow_config.drop_converged_training = true;\n' ...
+    'nosweep_workflow_config.training_retirement_tol = 1e-11;\n' ...
+    'nosweep_workflow_config.enable_bound_diagnostics = false;\n' ...
+    'nosweep_workflow_config.enable_nosweep_diagnostics = false;']));
 entry_file = fullfile(fixture,'run_ad_msrb_fgmres_sweep_free.m');
 
 % First retain all directions to measure the actual first-level residuals.
@@ -97,7 +102,33 @@ assert(height(readtable(fullfile(archive,'ranks.txt')))==1);
 totals = readtable(fullfile(archive,'offline_totals.txt'));
 assert(totals.completed_levels==1);
 assert(isfile(fullfile(archive,'workflow.txt')));
+check_replay(fixture,archive,model.output_paths.online);
 fprintf('LATTICE_ADAPTIVE_WORKFLOW_PASSED: all-level targets, partial retirement, early stop and online solves.\n');
+end
+
+function check_standalone_offline(fixture)
+run(fullfile(fixture,'set_up_problem_and_discretization.m'));
+% Only the training grid differs from the standalone Table 4 defaults.
+nosweep_workflow_config.N_training_s = 3;
+nosweep_workflow_config.N_training_a = 3;
+run(fullfile(fixture,'offline_msrb_fgmres.m'));
+assert(model_config.total_aware_level==3 && model_config.pod_tol_ini==1e-1);
+assert(norm(model_config.residual_reduction_factors-[1e-3,1e-2,1e-1],inf)<1e-15);
+assert(model_config.drop_converged_training && model_config.training_retirement_tol==1e-11);
+assert(model_config.max_iter==50 && offline_totals.snapshot_solver=="sidsa");
+breakdown=offline_time_breakdown; totals=offline_totals;
+assert(all(abs(breakdown.selection_seconds-breakdown.evaluation_seconds ...
+    -breakdown.operator_construction_seconds)<1e-9));
+assert(abs(totals.selection_seconds-sum(breakdown.selection_seconds))<1e-9);
+parts = breakdown.selection_seconds+breakdown.basis_construction_seconds ...
+    +breakdown.additional_arnoldi_seconds+breakdown.additional_sweep_seconds;
+assert(all(abs(breakdown.four_parts_seconds-parts)<1e-9));
+assert(all(abs(breakdown.total_seconds-parts-breakdown.other_level_seconds)<1e-9));
+assert(abs(totals.total_seconds-sum(parts)-totals.other_seconds)<1e-9);
+assert(offline_totals.snapshot_seconds>0 && offline_totals.total_with_snapshots_seconds== ...
+    offline_totals.total_seconds+offline_totals.snapshot_seconds);
+assert(offline_totals.setup_seconds>0 && offline_totals.setup_seconds==model_config.setup_seconds);
+assert(~isfolder(fullfile(fixture,'online-results')));
 end
 
 function [archive,model,state] = inspect_run(fixture)
@@ -130,4 +161,21 @@ function restore_fixture(fixture,old_dir,old_path)
 cd(old_dir);
 path(old_path);
 if isfolder(fixture), rmdir(fixture,'s'); end
+end
+
+function check_replay(fixture,archive,paired)
+assert(isfile(fullfile(archive,'workflow.pdf')) && isfile(fullfile(paired,'workflow.pdf')));
+assert(strcmp(fileread(fullfile(archive,'workflow.txt')),fileread(fullfile(paired,'workflow.txt'))));
+% Start in a fresh workspace with a one-level model after early retirement.
+clear global
+fgmres_model_file = fullfile(archive,'rom_model.mat');
+run(fullfile(fixture,'online_msrb_fgmres.m'));
+assert(fgmres_from_disk && total_aware_level_rom==1 && ~strcmp(paired,online_dir));
+filename = "online_comparison-"+result_tag+".mat";
+original = load(fullfile(paired,filename));
+replayed = load(fullfile(online_dir,filename));
+assert(isequal(original.sigma_s_test,replayed.sigma_s_test));
+assert(isequal(original.sigma_a_test,replayed.sigma_a_test));
+assert(isequal(original.methods,replayed.methods));
+assert(isequaln(original.residual_history_gmres_tar,replayed.residual_history_gmres_tar));
 end

@@ -1,34 +1,15 @@
 %RUN_MSRB_FGMRES_FIXED Train and test with prescribed POD tolerances.
-% Edit these settings; rerunning the same configuration replaces its results.
+% Rerunning the same configuration replaces its results.
 % The full transcript is saved as workflow.txt and workflow.pdf.
 % Enabled baselines use the same test parameters as fixed MSRB-FGMRES.
-% Toggle SI-DSA and GMRES-DSA independently with the switches below.
+% Set the independent baseline switches in rom/setup_lattice_fgmres.m.
 
-fixed_rank_workflow_config = struct();
-fixed_rank_workflow_config.N_training_s = 11;
-fixed_rank_workflow_config.N_training_a = 11;
-fixed_rank_workflow_config.pod_tolerances = [1e-2, 1e-2, 1e-2];
-fixed_rank_workflow_config.normalize_snapshots = true;
-
-% Retire converged training samples from subsequent POD levels.
-fixed_rank_workflow_config.training_retirement_tol = 1e-11;
-fixed_rank_workflow_config.drop_converged_training = true;
-
-fixed_rank_workflow_config.N_test = 10;
-fixed_rank_workflow_config.max_iter = 100;
-fixed_rank_workflow_config.rho_gmres_tol = 1e-11;
-fixed_rank_workflow_config.plot_reference_solution = false;
-fixed_rank_workflow_config.compare_sweep = false;
-fixed_rank_workflow_config.enable_projection_diagnostics = false;
-
-fixed_rank_workflow_config.enable_sidsa = false;
-fixed_rank_workflow_config.enable_gmres_dsa = false;
-
-% The adaptive workflow provides both bounds for plot_figure_04_bounds.
-fixed_rank_workflow_config.enable_bound_diagnostics = false;
-fixed_rank_workflow_config.enable_nosweep_diagnostics = false;
-fixed_rank_workflow_config.nosweep_reference_tol = 1e-13;
-fixed_rank_workflow_config.nosweep_reference_max_iter = 200;
+% Use 'tight' for the tight model. Edit the vectors in rom/setup_lattice_fgmres.m.
+nosweep_workflow_dir = fileparts(mfilename('fullpath'));
+nosweep_workflow_previous_dir = pwd;
+nosweep_workflow_previous_path = path;
+addpath(fullfile(nosweep_workflow_dir,'rom'));
+fixed_rank_workflow_config = setup_lattice_fgmres('loose');
 
 validateattributes(fixed_rank_workflow_config.pod_tolerances,{'numeric'}, ...
     {'vector','nonempty','real','finite','>',0,'<',1});
@@ -38,12 +19,7 @@ fixed_rank_workflow_config.total_aware_level = numel(fixed_rank_workflow_config.
 % The shared offline and online scripts read this configuration name.
 nosweep_workflow_config = fixed_rank_workflow_config;
 
-nosweep_workflow_dir = fileparts(mfilename('fullpath'));
-nosweep_workflow_previous_dir = pwd;
-nosweep_workflow_previous_path = path;
-
 nosweep_workflow_timer = tic;
-addpath(fullfile(nosweep_workflow_dir,'rom'));
 workflow_results_dir = nosweep_workflow_dir;
 
 workflow_log_dir = fullfile(workflow_results_dir,'offline-results','worklogs');
@@ -78,7 +54,7 @@ try
     output_paths = create_sweep_free_experiment(workflow_results_dir,nosweep_workflow_config);
     experiment_name = output_paths.experiment_name;
     archive_dir = output_paths.offline;
-    nosweep_log_state.archive_dir = archive_dir;
+    nosweep_log_state.archive_dirs = {archive_dir,output_paths.online};
     nosweep_workflow_config.output_paths = output_paths;
     save(fullfile(archive_dir,'config.mat'),'nosweep_workflow_config','fixed_rank_workflow_config');
     fprintf('Experiment: %s\nData: %s\nOffline: %s\nOnline: %s\n', ...

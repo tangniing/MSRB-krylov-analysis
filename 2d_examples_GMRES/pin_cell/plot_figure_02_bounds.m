@@ -15,7 +15,8 @@ rom_label_y_offset = 0.02; % Extra text shift from the arrow tail; negative move
 rom_label_x_offset = 0.02; % Match the text shift in plot_figure_02_residual_history (axes width).
 
 % Inset position in normalized figure coordinates: [left, bottom, width, height].
-inset_position = [0.62,0.5,0.255,0.21];
+inset_position = [0.675,0.50,0.27,0.205];
+inset_font_size = 14;
 
 plot_script_dir = fileparts(mfilename('fullpath'));
 plot_previous_path = path;
@@ -187,31 +188,34 @@ ylim(ax,residual_y_limits);
 xticks(ax,0:num_iterations);
 
 % Match the rendered typography and legend dimensions of plot_figure_02_residual_history.
-set(ax,'FontName','Helvetica','FontSize',10,'FontWeight','normal', ...
+set(ax,'FontName','Helvetica','FontSize',16,'FontWeight','normal', ...
     'LineWidth',0.5,'TickLabelInterpreter','tex', ...
     'LabelFontSizeMultiplier',1.1,'TitleFontSizeMultiplier',1.1);
 xlabel(ax,'Iteration, $m$','Interpreter','latex', ...
-    'FontName','Helvetica','FontSize',12,'FontWeight','normal');
+    'FontName','Helvetica','FontSize',18,'FontWeight','normal');
 ylabel(ax,'Relative residual','Interpreter','latex', ...
-    'FontName','Helvetica','FontSize',12,'FontWeight','normal');
+    'FontName','Helvetica','FontSize',18,'FontWeight','normal');
 title(ax,'Sharpness of the FGMRES true residual bounds','Interpreter','latex', ...
-    'FontName','Helvetica','FontSize',12,'FontWeight','bold');
+    'FontName','Helvetica','FontSize',18,'FontWeight','bold');
 
 % Place a compact two-row legend inside the upper-right corner of the axes.
 plot_legend = legend(ax,[nosweep_line,ffom_line,residual_line,tolerance_line], ...
     'Interpreter','latex','Location','northeast', ...
     'NumColumns',2,'Orientation','horizontal', ...
-    'FontName','Helvetica','FontSize',10,'FontWeight','normal', ...
+    'FontName','Helvetica','FontSize',16,'FontWeight','normal', ...
     'Box','on','Color','w','EdgeColor','k');
 plot_legend.ItemTokenSize = [18,18];
 grid(ax,'on');
 set(ax,'GridAlpha',0.15,'XMinorGrid','off','YMinorGrid','off', ...
     'MinorGridLineStyle','none');
 box(ax,'on');
-set(fig,'Units','inches','Position',[1,1,5.5,4]);
-set(fig,'PaperUnits','inches','PaperPosition',[0,0,5.5,4], ...
-    'PaperSize',[5.5,4]);
-set(ax,'Units','normalized','Position',[0.13,0.11,0.775,0.815]);
+figure_size = [7.6,5.5]; % Inches, including labels and legend.
+set(fig,'Units','inches','Position',[1,1,figure_size]);
+set(fig,'PaperUnits','inches','PaperPosition',[0,0,figure_size], ...
+    'PaperSize',figure_size);
+set(ax,'Units','normalized','Position',[0.15,0.14,0.815,0.775]);
+% Keep two-decade spacing with the larger tick labels.
+yticks(ax,10.^(2*ceil(log10(ax.YLim(1))/2):2:2*floor(log10(ax.YLim(2))/2)));
 
 % Match the adjustable arrow and text placement in plot_figure_02_residual_history.
 % Array entry 1 is m = 0; use the verified ROM level count.
@@ -246,7 +250,7 @@ if last_rom_iteration>0 && numel(relative_residual)>=last_rom_node ...
         arrow_start(2)+label_side*0.02+rom_label_y_offset,'Last ROM step', ...
         'Units','normalized','HorizontalAlignment','center', ...
         'VerticalAlignment',label_alignment,'Interpreter','latex', ...
-        'FontName','Helvetica','FontSize',10,'FontWeight','normal','Color','k');
+        'FontName','Helvetica','FontSize',15,'FontWeight','normal','Color','k');
     hold(ax,'off');
 end
 
@@ -264,12 +268,12 @@ ffom_effectivity(~isfinite(ffom_effectivity)) = NaN;
 
 if any(isfinite(ffom_effectivity))
     inset_ax = axes('Parent',fig,'Units','normalized','Position',inset_position, ...
-        'Color','w','Box','on','FontName','Helvetica','FontSize',8, ...
+        'Color','w','Box','on','FontName','Helvetica','FontSize',inset_font_size, ...
         'LineWidth',0.5,'TickLabelInterpreter','tex','YScale','linear');
+    hold(inset_ax,'on'); % Preserve inset typography when drawing the first curve.
     plot(inset_ax,inset_iterations,ffom_effectivity, ...
         'LineStyle','-','Marker',ffom_line.Marker, ...
         'Color',[0,0.40,0.70],'LineWidth',1.3,'MarkerSize',4,'MarkerFaceColor','none');
-    hold(inset_ax,'on');
     inset_x_limits = [inset_iterations(1)-0.15,inset_iterations(end)+0.15];
     plot(inset_ax,inset_x_limits,[1,1],'k--','LineWidth',0.8);
     hold(inset_ax,'off');
@@ -282,10 +286,10 @@ if any(isfinite(ffom_effectivity))
     ylim(inset_ax,[max(0,inset_y_limits(1)-inset_y_padding), ...
         inset_y_limits(2)+inset_y_padding]);
     xticks(inset_ax,inset_iterations);
-    xlabel(inset_ax,'$m$','Interpreter','latex','FontSize',8);
-    ylabel(inset_ax,'Bound / Residual','Interpreter','latex','FontSize',8);
+    xlabel(inset_ax,'$m$','Interpreter','latex','FontSize',inset_font_size);
+    ylabel(inset_ax,'Bound / Residual','Interpreter','latex','FontSize',inset_font_size);
     title(inset_ax,'Effectivity index (direct)','Interpreter','latex', ...
-        'FontSize',8,'FontWeight','normal');
+        'FontSize',inset_font_size,'FontWeight','normal');
     grid(inset_ax,'on');
     set(inset_ax,'GridAlpha',0.15,'XMinorGrid','off','YMinorGrid','off', ...
         'MinorGridLineStyle','none');

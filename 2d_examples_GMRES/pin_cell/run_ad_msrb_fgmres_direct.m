@@ -5,44 +5,14 @@
 % All active samples still enter snapshot generation, SVD and Arnoldi updates.
 % Online uses the bases/operators trained in this run. Evaluation sweeps are offline costs.
 
-% User settings.
-epsilon_workflow_config = struct();
-epsilon_workflow_config.N_training_s = 7;
-epsilon_workflow_config.N_training_a = 7;
-epsilon_workflow_config.normalize_snapshots = true;
-
-epsilon_workflow_config.total_aware_level = 2;
-epsilon_workflow_config.residual_reduction_factor = 1e-2;
-epsilon_workflow_config.residual_reduction_growth = 1;
-epsilon_workflow_config.error_reduction_factor = 0.1;
-epsilon_workflow_config.evaluation_sample_count = 10; % Direct evaluation in Tables 1 and 2.
-epsilon_workflow_config.evaluation_seed = 10086; % Reproducible per-level draws
-
-epsilon_workflow_config.training_retirement_tol = 1e-11;
-epsilon_workflow_config.drop_converged_training = true;
-
-% Online settings (the same defaults as run_ad_msrb_fgmres_sweep_free).
-epsilon_workflow_config.N_test = 10;
-epsilon_workflow_config.max_iter = 50;
-epsilon_workflow_config.rho_gmres_tol = 1e-11;
-epsilon_workflow_config.plot_reference_solution = false;
-
-epsilon_workflow_config.enable_sidsa = false;
-epsilon_workflow_config.enable_gmres_dsa = false;
-epsilon_workflow_config.enable_bound_diagnostics = false;
-epsilon_workflow_config.enable_nosweep_diagnostics = false;
-epsilon_workflow_config.enable_online_reduction_check = true; % Compare each ROM step's residual ratio with its offline target.
-
-% Internal strategy settings.
-epsilon_workflow_config.pod_selection_method = 'epsilon';
-epsilon_workflow_config.pod_tol_ini = 1e-1; % Search seed; every level selects its own tolerance
-
+% Edit shared settings in rom/setup_pin_cell_fgmres.m.
 epsilon_workflow_dir = fileparts(mfilename('fullpath'));
 epsilon_previous_dir = pwd;
 epsilon_previous_path = path;
 
 epsilon_workflow_timer = tic;
 addpath(fullfile(epsilon_workflow_dir,'rom'));
+epsilon_workflow_config = setup_pin_cell_fgmres('direct');
 workflow_results_dir = epsilon_workflow_dir;
 
 epsilon_log_dir = fullfile(workflow_results_dir,'offline-results','worklogs','direct');
@@ -83,7 +53,7 @@ try
     cd(epsilon_workflow_dir);
     epsilon_paths = create_sweep_free_experiment(workflow_results_dir,epsilon_workflow_config);
     epsilon_workflow_config.output_paths = epsilon_paths;
-    epsilon_log_state.archive_dir = epsilon_paths.offline;
+    epsilon_log_state.archive_dirs = {epsilon_paths.offline,epsilon_paths.online};
     save(fullfile(epsilon_paths.offline,'config.mat'),'epsilon_workflow_config');
     fprintf('Experiment: %s\nOffline results: %s\nOnline results: %s\n', ...
         epsilon_paths.experiment_name,epsilon_paths.offline,epsilon_paths.online);
@@ -97,7 +67,7 @@ try
         'epsilon_stage_timing','epsilon_workflow_wall_seconds');
     epsilon_paths = publish_sweep_free_experiment(epsilon_paths);
     epsilon_workflow_config.output_paths = epsilon_paths;
-    epsilon_log_state.archive_dir = epsilon_paths.offline;
+    epsilon_log_state.archive_dirs = {epsilon_paths.offline,epsilon_paths.online};
     experiment_name = epsilon_paths.experiment_name;
     epsilon_latest_tmp = fullfile(epsilon_paths.offline,'latest_epsilon_run.tmp.mat');
     save(epsilon_latest_tmp,'experiment_name');

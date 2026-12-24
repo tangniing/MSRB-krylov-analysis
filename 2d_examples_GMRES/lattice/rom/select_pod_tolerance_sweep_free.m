@@ -1,14 +1,14 @@
-function [tol,ell,report] = select_pod_tolerance_sweep_free( ...
-    U,s,V,column_scale,Q,parameters,fg,rnorm,bnorm,m, ...
-    tol,reduction,tau,~,snapshot_samples,compare_sweep)
+function [tol,ell,report,P,coefficients] = select_pod_tolerance_sweep_free( ...
+    U,s,eta,Q,parameters,fg,rnorm,bnorm,m, ...
+    tol,reduction,tau,snapshot_samples,compare_sweep)
 
 % Search candidate endpoints; diagnostic sweeps never influence acceptance.
-if nargin<16, compare_sweep=false; end
-if nargin < 15
+if nargin<14, compare_sweep=false; end
+if nargin < 13
     snapshot_samples = 1:size(parameters,1);
 end
 assert(reduction>0 && reduction<1);
-[check_rank,report] = prepare_sweep_free_rank_check(U,s,V,column_scale,Q, ...
+[check_rank,report,P] = prepare_sweep_free_rank_check(U,eta,Q, ...
     parameters,fg,rnorm,bnorm,m,tau,snapshot_samples,compare_sweep);
 preparation=report.Properties.UserData;
 details=zeros(0,9);
@@ -19,7 +19,7 @@ while true
     [ell,rank_threshold] = decide_svd_dim(s,tol);
     if ell ~= last_rank
         last_rank = ell;
-        [bound,passed,nonsingular,detail] = check_rank(ell);
+        [bound,passed,nonsingular,detail,coefficients] = check_rank(ell);
         details=[details;detail];
         fprintf('No-sweep level %d: tol=%e, rank=%d, certified=%d, criterion=ideal-only\n', ...
             m,tol,ell,passed);
@@ -53,6 +53,7 @@ if ~certified
 end
 report.Properties.UserData=struct('defect_comparison',details, ...
     'diagnostic_seconds',sum(details(:,9)),'diagnostic_sweeps',size(details,1), ...
+    'operator_projection_seconds',preparation.operator_projection_seconds, ...
     'common_prepare_seconds',preparation.common_prepare_seconds, ...
     'bound_prepare_seconds',preparation.bound_prepare_seconds);
 report.ideal_bound = bound;

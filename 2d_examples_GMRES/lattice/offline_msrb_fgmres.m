@@ -1,3 +1,14 @@
+% Offline only. Set fgmres_strategy before running to change the workflow.
+% The paired drivers have already assembled this problem.
+if ~exist('source_vec','var') || ~exist('fgmres_defaults','var')
+    run(fullfile(fileparts(mfilename('fullpath')),'set_up_problem_and_discretization.m'));
+end
+% Only standalone training needs a strategy override.
+if exist('fgmres_strategy','var') && ~exist('nosweep_workflow_config','var')
+    nosweep_workflow_config = setup_lattice_fgmres(fgmres_strategy);
+elseif ~exist('nosweep_workflow_config','var')
+    nosweep_workflow_config = fgmres_defaults;
+end
 % Time training, input loading and core exports; snapshot generation is separate.
 offline_body_timer = tic;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -23,47 +34,23 @@ global apply_zero_initial_guess
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Step 1.1: tolerance and other settings
-total_aware_level = 3;
-
-pod_tol_ini = 1e-2;
-fixed_ranks = [];
-direct_rank = false;
-pod_tolerances = [];
-normalize_snapshots = true;
-compare_sweep = false;
-if exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'compare_sweep')
-    compare_sweep=nosweep_workflow_config.compare_sweep;
+offline_settings = fgmres_defaults;
+offline_settings.direct_rank = false;
+offline_settings.fixed_ranks = [];
+offline_settings.pod_tolerances = [];
+for offline_field = fieldnames(nosweep_workflow_config)'
+    offline_settings.(offline_field{1}) = nosweep_workflow_config.(offline_field{1});
 end
-training_solve_tol = 1e-11;
-training_retirement_tol = 1e-11; % Independent of the online stopping tolerance.
-drop_converged_training = false; % Enabled explicitly by adaptive workflows.
-
-% The workflow configuration can override the standalone defaults.
-if exist('nosweep_workflow_config','var')
-    direct_rank = isfield(nosweep_workflow_config,'direct_rank') && nosweep_workflow_config.direct_rank;
-    if isfield(nosweep_workflow_config,'fixed_ranks')
-        fixed_ranks = nosweep_workflow_config.fixed_ranks;
-    end
-    if isfield(nosweep_workflow_config,'pod_tolerances')
-        pod_tolerances = nosweep_workflow_config.pod_tolerances;
-    end
-    if ~direct_rank && isempty(fixed_ranks) && isempty(pod_tolerances)
-        pod_tol_ini = nosweep_workflow_config.pod_tol_ini;
-    end
-    if isfield(nosweep_workflow_config,'normalize_snapshots')
-        normalize_snapshots = nosweep_workflow_config.normalize_snapshots;
-    end
-    if isfield(nosweep_workflow_config,'rho_gmres_tol')
-        training_solve_tol = nosweep_workflow_config.rho_gmres_tol;
-    end
-    if isfield(nosweep_workflow_config,'training_retirement_tol')
-        training_retirement_tol = nosweep_workflow_config.training_retirement_tol;
-    end
-    if isfield(nosweep_workflow_config,'drop_converged_training')
-        drop_converged_training = nosweep_workflow_config.drop_converged_training;
-    end
-    total_aware_level = nosweep_workflow_config.total_aware_level;
-end
+total_aware_level = offline_settings.total_aware_level;
+pod_tol_ini = offline_settings.pod_tol_ini;
+fixed_ranks = offline_settings.fixed_ranks;
+direct_rank = offline_settings.direct_rank;
+pod_tolerances = offline_settings.pod_tolerances;
+normalize_snapshots = offline_settings.normalize_snapshots;
+compare_sweep = offline_settings.compare_sweep;
+training_solve_tol = offline_settings.rho_gmres_tol;
+training_retirement_tol = offline_settings.training_retirement_tol;
+drop_converged_training = offline_settings.drop_converged_training;
 validateattributes(training_retirement_tol,{'numeric'},{'scalar','real','finite','>',0,'<',1});
 validateattributes(drop_converged_training,{'logical'},{'scalar'});
 pod_tol_list = zeros(total_aware_level,1);
@@ -81,35 +68,39 @@ else
     pod_run_tag = string(num2str(pod_tol_ini));
 end
 
-error_reduction_factor = 0.1;
-residual_reduction_factor = 1e-4;
-residual_reduction_growth = 1;
-if exist('nosweep_workflow_config','var')
-    if isfield(nosweep_workflow_config,'error_reduction_factor')
-        error_reduction_factor = nosweep_workflow_config.error_reduction_factor;
-    end
-    if isfield(nosweep_workflow_config,'residual_reduction_factor')
-        residual_reduction_factor = nosweep_workflow_config.residual_reduction_factor;
-    end
-    if isfield(nosweep_workflow_config,'residual_reduction_growth')
-        residual_reduction_growth = nosweep_workflow_config.residual_reduction_growth;
-    end
+error_reduction_factor = offline_settings.error_reduction_factor;
+if ~isempty(fixed_ranks) || ~isempty(pod_tolerances)
+    % The adaptive schedule is unused for a prescribed POD space.
+    residual_reduction_factor = 1e-4;
+    residual_reduction_growth = 1;
+else
+    residual_reduction_factor = offline_settings.residual_reduction_factor;
+    residual_reduction_growth = offline_settings.residual_reduction_growth;
 end
 residual_reduction_factors = residual_reduction_schedule( ...
     residual_reduction_factor,residual_reduction_growth,total_aware_level);
 
 case_results = fileparts(mfilename('fullpath'));
 snapshot_data_dir = fullfile(case_results,'data');
-offline_dir = string(fullfile(case_results,'offline-results'));
-correction_dir = string(snapshot_data_dir);
-if exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'output_paths')
+% Archived snapshots are a fallback only when the local data folder is absent.
+archive_data = fullfile(case_results,'..','..','..','2d_example_results','GMRES','lattice','data');
+if ~isfolder(snapshot_data_dir) && isfolder(archive_data)
+    snapshot_data_dir = archive_data;
+end
+if isfield(nosweep_workflow_config,'output_paths')
     offline_dir = string(nosweep_workflow_config.output_paths.offline);
     correction_dir = string(nosweep_workflow_config.output_paths.data);
-elseif exist('nosweep_workflow_config','var') && isfield(nosweep_workflow_config,'output_dir')
+elseif isfield(nosweep_workflow_config,'output_dir')
     offline_dir = fullfile(nosweep_workflow_config.output_dir,"offline-results");
     correction_dir = fullfile(nosweep_workflow_config.output_dir,"data");
+else
+    % Keep standalone models separate, including direct and sweep-free runs
+    % with identical tolerances. Do not create or clear online directories.
+    standalone_name = ['offline_' datestr(now,'yyyymmdd_HHMMSS_FFF')];
+    standalone_paths = sweep_free_experiment_paths(case_results,standalone_name);
+    offline_dir = string(standalone_paths.offline);
+    correction_dir = string(standalone_paths.data);
 end
-
 if ~isfolder(offline_dir), mkdir(offline_dir); end
 if ~isfolder(correction_dir), mkdir(correction_dir); end
 
@@ -121,15 +112,8 @@ generate_rhs = false;
 read_iter_snapshot = false;
 
 % Step 1.2: read solution snapshots
-N_training_s = 11; 
-N_training_a = 11; 
-explicit_training_grid = exist('nosweep_workflow_config','var') && ...
-    isfield(nosweep_workflow_config,'N_training_s') && ...
-    isfield(nosweep_workflow_config,'N_training_a');
-if explicit_training_grid
-    N_training_s = nosweep_workflow_config.N_training_s;
-    N_training_a = nosweep_workflow_config.N_training_a;
-end
+N_training_s = offline_settings.N_training_s;
+N_training_a = offline_settings.N_training_a;
 snapshot_dataset = [];
 snapshot_dataset_file = fullfile(snapshot_data_dir,sprintf('snapshot_dataset-%d-%d-train%d.mat', ...
     Nx,Ny,N_training_s*N_training_a));
@@ -150,6 +134,8 @@ if isfile(snapshot_dataset_file)
             nnz(snapshot_dataset.converged),numel(snapshot_dataset.converged));
     end
 end
+snapshot_source = lattice_snapshot_source(snapshot_dataset_file,snapshot_dataset);
+fprintf('Snapshot source: %s (%s)\n',snapshot_source.solver,snapshot_source.dataset);
 fprintf('Snapshot selection: data/*-%d-%d-train%d (grid %d x %d).\n', ...
     Nx,Ny,N_training_s*N_training_a,N_training_s,N_training_a);
 
@@ -198,6 +184,8 @@ t_prepare_rhs = zeros(N_training, total_aware_level);
 t_transport_sweep = zeros(N_training, total_aware_level);
 
 t_update_operator = zeros(1,total_aware_level);
+t_operator_projection = zeros(1,total_aware_level);
+t_selection_wall = zeros(1,total_aware_level);
 t_save_basis = zeros(1,total_aware_level);
 t_save_snapshot = zeros(1,total_aware_level);
 t_save_operator = zeros(1,total_aware_level);
@@ -382,7 +370,11 @@ for aware_level = 1:total_aware_level
         snapshot_column_scale(snapshot_column_scale==0) = 1;
         active_snapshots = active_snapshots./snapshot_column_scale;
     end
-    [U_cor,S_cor,V_cor] = svd(active_snapshots,'econ','vector');
+    if direct_rank
+        [U_cor,S_cor,V_cor] = svd(active_snapshots,'econ','vector');
+    else
+        [U_cor,S_cor] = svd(active_snapshots,'econ','vector');
+    end
     clear active_snapshots;
     svd_time = toc(svdtic);
     t_cor_basis(aware_level) = svd_time;
@@ -391,13 +383,17 @@ for aware_level = 1:total_aware_level
         singular_values_second_snapshot = S_cor;
     end
 
+    % A cache belongs to a single level and its final candidate only.
+    projected = [];
+    selected_alpha = [];
     if direct_rank
         selection_tic = tic;
         [f_cor_dim,rank_report,rank_trials] = select_direct_rank( ...
             U_cor,S_cor,V_cor,snapshot_column_scale, ...
             reshape(v_gmres(:,aware_level,:),spatial_dof,N_training),training_parameters, ...
             fgmres_residual,rnorm,bnorm,aware_level,residual_reduction_factors(aware_level),active_samples);
-        t_evaluate_pod_tolerance(1,aware_level) = toc(selection_tic);
+        t_selection_wall(aware_level) = toc(selection_tic);
+        t_evaluate_pod_tolerance(1,aware_level) = t_selection_wall(aware_level);
         writetable(rank_report,fullfile(offline_dir,sprintf('rank_selection_%d.txt',aware_level)), ...
             'Delimiter','tab');
         writetable(rank_trials,fullfile(offline_dir,sprintf('rank_trials_%d.txt',aware_level)), ...
@@ -413,17 +409,20 @@ for aware_level = 1:total_aware_level
         pod_tol = pod_tolerances(aware_level);
     else
         selection_tic = tic;
-        [pod_tol,f_cor_dim,pod_selection] = select_pod_tolerance_sweep_free( ...
-            U_cor,S_cor,V_cor,snapshot_column_scale, ...
+        [pod_tol,f_cor_dim,pod_selection,projected,selected_alpha] = select_pod_tolerance_sweep_free( ...
+            U_cor,S_cor,rho_correction_snapshot_gmres_list{aware_level}, ...
             reshape(v_gmres(:,aware_level,:),spatial_dof,N_training),training_parameters, ...
             fgmres_residual, rnorm, bnorm, aware_level, ...
             pod_tol_ini,error_reduction_factor,residual_reduction_factors(aware_level), ...
-            training_solve_tol,active_samples,compare_sweep);
+            active_samples,compare_sweep);
         chapter_detail=pod_selection.Properties.UserData;
         chapter_prepare_rows(end+1,:)=[aware_level,chapter_detail.common_prepare_seconds,chapter_detail.bound_prepare_seconds];
         chapter_defect_rows=[chapter_defect_rows;chapter_detail.defect_comparison];
         chapter_diagnostic_seconds(aware_level)=chapter_detail.diagnostic_seconds;
-        t_evaluate_pod_tolerance(1,aware_level) = toc(selection_tic)-chapter_detail.diagnostic_seconds;
+        t_selection_wall(aware_level) = toc(selection_tic);
+        t_operator_projection(aware_level) = chapter_detail.operator_projection_seconds;
+        t_evaluate_pod_tolerance(1,aware_level) = t_selection_wall(aware_level) ...
+            -chapter_detail.diagnostic_seconds-t_operator_projection(aware_level);
         selection_file = offline_dir+"/pod_selection_"+num2str(aware_level)+ ...
             "_"+num2str(pod_tol_ini)+".txt";
         writetable(pod_selection,selection_file,'Delimiter','tab');
@@ -438,7 +437,8 @@ for aware_level = 1:total_aware_level
         t_cor_basis(aware_level) = t_cor_basis(aware_level)+toc(basistic);
 
         diagnostic_timer=tic;
-        [check_candidate,check_samples]=prepare_sweep_free_rank_check(U_cor,S_cor,V_cor,snapshot_column_scale, ...
+        [check_candidate,check_samples]=prepare_sweep_free_rank_check( ...
+            U_cor,rho_correction_snapshot_gmres_list{aware_level}, ...
             reshape(v_gmres(:,aware_level,:),spatial_dof,N_training),training_parameters, ...
             fgmres_residual,rnorm,bnorm,aware_level,residual_reduction_factors(aware_level),active_samples,true);
         preparation=check_samples.Properties.UserData;
@@ -450,24 +450,25 @@ for aware_level = 1:total_aware_level
     end
     f_cor_basis = U_cor(:,1:f_cor_dim);
 
-    rho_cor_basis = zeros(spatial_dof,f_cor_dim);
-    iso_cor_basis = zeros(spatial_dof,f_cor_dim);
-    for j = 1:Nv
-        ind = (j-1)*spatial_dof+(1:spatial_dof);
-        rho_cor_basis = rho_cor_basis+vel_weight(j)*f_cor_basis(ind,:);
-        iso_cor_basis = iso_cor_basis+f_cor_basis(ind,:);
+    % Charge the matrix projection once, to operator construction. Only
+    % prescribed bases project here, inside the basis timer.
+    basis_projection_seconds = 0;
+    if isempty(projected)
+        [projected,basis_projection_seconds] = project_correction_basis(f_cor_basis);
+        t_operator_projection(aware_level) = basis_projection_seconds;
     end
-    t_cor_basis(aware_level) = t_cor_basis(aware_level)+toc(basistic);
+    retained = 1:f_cor_dim;
+    rho_cor_basis = projected.X(:,retained);
+    iso_cor_basis = projected.JTU(:,retained);
+    t_cor_basis(aware_level) = t_cor_basis(aware_level)+toc(basistic)-basis_projection_seconds;
 
     update_operator_tic = tic;
-    [reduced_transport_correction,...
-    reduced_scattering_rho_correction1,...
-    reduced_scattering_f_correction1,...
-    reduced_absorption_correction] = update_reduced_correction(...
-        f_cor_basis,iso_cor_basis,rho_cor_basis,f_cor_dim);
-
-    t_update_operator(aware_level) = t_update_operator(aware_level)+ ...
-        toc(update_operator_tic);
+    reduced_transport_correction = projected.KT(retained,retained);
+    reduced_scattering_rho_correction1 = projected.KSrho1(retained,retained);
+    reduced_scattering_f_correction1 = projected.KSf1(retained,retained);
+    reduced_absorption_correction = projected.KA(retained,retained);
+    t_update_operator(aware_level) = t_operator_projection(aware_level)+toc(update_operator_tic);
+    clear projected
 
     if direct_rank
         fprintf("Aware level %d: selected rank %d, certified=%d\n", ...
@@ -501,9 +502,10 @@ for aware_level = 1:total_aware_level
     reduced_scattering_rho_correction1_gmres_tar_list{aware_level} = reduced_scattering_rho_correction1;
     reduced_scattering_f_correction1_gmres_tar_list{aware_level} = reduced_scattering_f_correction1;
     t_cor_operator(aware_level) = toc(allocate_operator_tic)+t_update_operator(aware_level);
-    fprintf("Aware level %d ROM updated with %e seconds\n",aware_level,t_cor_operator(aware_level));
+    fprintf("Aware level %d selection including reduced operator: %e seconds\n", ...
+        aware_level,sum(t_evaluate_pod_tolerance(:,aware_level))+t_cor_operator(aware_level));
 
-    % Step 3.8: Assemble ROM correction operator
+    % Advance Arnoldi using the accepted candidate wherever available.
     for training_sample = active_samples
         arnoldi_tic = tic;
         current_parameters = training_parameters(training_sample,:);
@@ -514,19 +516,22 @@ for aware_level = 1:total_aware_level
         SigmaAbsorption = sigma_a*SigmaAbsorptionUnit;
         SigmaTotal = SigmaScattering+SigmaAbsorption;
 
-        pod_cor_operator = reduced_transport_correction...
-            +sigma_a*reduced_absorption_correction...
-            +sigma_s*reduced_scattering_f_correction1...
-            -sigma_s*reduced_scattering_rho_correction1;
-
         applytic = tic;
-
-        % flexible GMRES
-        z(:,aware_level,training_sample) = M_preconditioner_inverse(...
-            v_gmres(:,aware_level,training_sample),...
-            pod_cor_operator,...
-            rho_cor_basis,...
-            iso_cor_basis);
+        if size(selected_alpha,2)>0
+            % Reconstruct z from the accepted Galerkin solve (also for rank zero).
+            z(:,aware_level,training_sample) = v_gmres(:,aware_level,training_sample) ...
+                +rho_cor_basis*selected_alpha(:,training_sample);
+        else
+            pod_cor_operator = reduced_transport_correction...
+                +sigma_a*reduced_absorption_correction...
+                +sigma_s*reduced_scattering_f_correction1...
+                -sigma_s*reduced_scattering_rho_correction1;
+            z(:,aware_level,training_sample) = M_preconditioner_inverse(...
+                v_gmres(:,aware_level,training_sample),...
+                pod_cor_operator,...
+                rho_cor_basis,...
+                iso_cor_basis);
+        end
         t_apply_preconditioner(training_sample,aware_level) = toc(applytic);
         fprintf("Aware level %d Training sample %d apply preconditioner with %e seconds\n",aware_level,training_sample,t_apply_preconditioner(training_sample,aware_level));
 
@@ -577,6 +582,8 @@ for aware_level = 1:total_aware_level
                 <= training_retirement_tol),numel(active_samples),training_retirement_tol);
     end
 
+    clear selected_alpha
+
     % save files
     if (save_iter_snapshot)
         tic;
@@ -614,6 +621,9 @@ chapter_prepare_table=array2table(chapter_prepare_rows, ...
 writetable(chapter_prepare_table,fullfile(offline_dir,'evaluation_preparation.txt'),'Delimiter','tab');
 offline_timing.basis_seconds = t_cor_basis;
 offline_timing.operator_seconds = t_cor_operator;
+% Evaluation excludes projection. Include the complete reduced operator once,
+% including block extraction and storage after the candidate search.
+offline_timing.selection_seconds = offline_timing.evaluation_seconds + t_cor_operator(:);
 offline_timing.arnoldi_seconds = t_arnoldi;
 offline_timing.correction_sweep_seconds = t_transport_sweep;
 offline_timing.arnoldi_sweep_seconds = t_arnoldi_sweep;
@@ -637,6 +647,7 @@ offline_summary = table((1:total_aware_level)', ...
     'arnoldi_seconds','correction_sweep_seconds','arnoldi_sweep_seconds', ...
     'iterations','total_sweeps'});
 offline_summary.evaluation_seconds=offline_timing.evaluation_seconds;
+offline_summary.selection_seconds=offline_timing.selection_seconds;
 offline_summary.diagnostic_seconds=offline_timing.diagnostic_seconds;
 offline_summary.production_level_seconds=offline_timing.production_level_seconds;
 writetable(offline_summary,offline_dir+"/offline_metrics_"+offline_tag+".txt", ...
@@ -666,8 +677,7 @@ writematrix(t_cor_operator,t_cor_operator_name);
 
 % POD-tolerance evaluation time, accumulated over every evaluation
 % parameter and every adaptive tolerance trial at each aware level.
-% Aware level 1 is zero because its prescribed initial tolerance is not
-% evaluated by the adaptive selection criterion.
+% Fixed POD has zero evaluation time. Its selection cost includes the operator.
 t_evaluate_pod_tolerance = sum(t_evaluate_pod_tolerance,1);
 t_evaluate_pod_tolerance_name = offline_dir+"/t_gmres_evaluate_pod_tolerance_"+offline_tag+".txt";
 writematrix(t_evaluate_pod_tolerance,t_evaluate_pod_tolerance_name);
@@ -681,8 +691,7 @@ writematrix(t_arnoldi_total,t_arnoldi_name);
 t_arnoldi_average_name = offline_dir+"/t_gmres_average_arnoldi_"+offline_tag+".txt";
 writematrix(t_arnoldi_average,t_arnoldi_average_name);
 
-% Complete aware-level wall time, including all six offline operations and
-% the existing result-saving work.
+% Complete level wall time including result writes.
 t_aware_level_name = offline_dir+"/t_gmres_aware_level_"+offline_tag+".txt";
 writematrix(t_aware_level,t_aware_level_name);
 t_average_aware_level_name = offline_dir+"/t_gmres_average_aware_level_"+offline_tag+".txt";
@@ -700,6 +709,7 @@ aware_level_timing = table((1:total_aware_level)', ...
     'additional_transport_sweep_total', ...
     'additional_transport_sweep_average','arnoldi_total', ...
     'arnoldi_average','aware_level_total','aware_level_average'});
+aware_level_timing.selection_seconds = offline_timing.selection_seconds;
 aware_level_timing_name = offline_dir+"/t_gmres_aware_level_breakdown_"+offline_tag+".txt";
 writetable(aware_level_timing,aware_level_timing_name,'Delimiter','tab');
 
@@ -716,24 +726,27 @@ end
 file_f_cor_dim = offline_dir+"/f_cor_gmres_dim_"+offline_tag+".txt";
 writecell(f_cor_dim_gmres_tar_list,file_f_cor_dim);
 
-% The five principal stages do not overlap. The operator sweep inside Arnoldi
-% is included in additional_arnoldi_seconds, not in additional_sweep_seconds.
-offline_time_breakdown = table((1:total_aware_level)', ...
-    offline_timing.evaluation_seconds,t_cor_basis(:),t_cor_operator(:), ...
-    sum(t_arnoldi,1)',sum(t_transport_sweep,1)', ...
-    'VariableNames',{'level','evaluation_seconds','basis_construction_seconds', ...
-    'operator_construction_seconds','additional_arnoldi_seconds','additional_sweep_seconds'});
-offline_time_breakdown.five_parts_seconds = sum(offline_time_breakdown{:,2:6},2);
+% The four disjoint stages are the ones used in the paper. The operator
+% sweep in Arnoldi is distinct from the correction-snapshot sweep.
+offline_stage_names = {'selection_seconds','basis_construction_seconds', ...
+    'additional_arnoldi_seconds','additional_sweep_seconds'};
+offline_time_breakdown = table((1:total_aware_level)',offline_timing.selection_seconds, ...
+    t_cor_basis(:),t_arnoldi_total(:),t_transport_sweep_total(:), ...
+    'VariableNames',[{'level'},offline_stage_names]);
+offline_time_breakdown.four_parts_seconds = sum(offline_time_breakdown{:,offline_stage_names},2);
 offline_time_breakdown.other_level_seconds = offline_timing.production_level_seconds ...
-    -offline_time_breakdown.five_parts_seconds;
+    -offline_time_breakdown.four_parts_seconds;
 offline_time_breakdown.total_seconds = offline_timing.production_level_seconds;
 offline_time_breakdown.diagnostic_seconds = chapter_diagnostic_seconds;
 offline_time_breakdown.wall_seconds = t_aware_level(:);
-
-% Only these two supplementary columns are averaged over training parameters.
-% No column is averaged over aware levels.
-offline_time_breakdown.additional_arnoldi_per_parameter_seconds = sum(t_arnoldi,1)'/N_training;
-offline_time_breakdown.additional_sweep_per_parameter_seconds = sum(t_transport_sweep,1)'/N_training;
+offline_time_breakdown.additional_arnoldi_per_parameter_seconds = t_arnoldi_average(:);
+offline_time_breakdown.additional_sweep_per_parameter_seconds = t_transport_sweep_average(:);
+% Audit only. The selector timer excludes final block extraction and may
+% include optional diagnostics, so it is not the reported selection cost.
+offline_time_breakdown.evaluation_seconds = offline_timing.evaluation_seconds;
+offline_time_breakdown.operator_construction_seconds = t_cor_operator(:);
+offline_time_breakdown.operator_projection_seconds = t_operator_projection(:);
+offline_time_breakdown.selection_wall_seconds = t_selection_wall(:);
 writetable(offline_time_breakdown,fullfile(offline_dir,'offline_time_breakdown.txt'),'Delimiter','tab');
 
 % Write times are already included in other_level_seconds and total_seconds.
@@ -743,21 +756,11 @@ write_time_by_level = table((1:total_aware_level)',t_save_basis(:),t_save_snapsh
 writetable(write_time_by_level,fullfile(offline_dir,'offline_write_times.txt'),'Delimiter','tab');
 
 % Save a deployable model for every strategy, alongside the angular basis files.
-% Fill online defaults even when this trainer is run without a workflow.
-model_config = struct('total_aware_level',total_aware_level, ...
-    'N_training_s',N_training_s,'N_training_a',N_training_a, ...
-    'N_test',40,'max_iter',100,'rho_gmres_tol',training_solve_tol, ...
-    'plot_reference_solution',false,'normalize_snapshots',normalize_snapshots);
-if exist('nosweep_workflow_config','var')
-    config_fields = fieldnames(nosweep_workflow_config);
-    for config_index = 1:numel(config_fields)
-        model_config.(config_fields{config_index}) = nosweep_workflow_config.(config_fields{config_index});
-    end
+model_config = offline_settings;
+model_config.snapshot_source = snapshot_source;
+if ~isempty(fixed_ranks) || ~isempty(pod_tolerances)
+    model_config = rmfield(model_config,'pod_selection_policy');
 end
-model_config.pod_tol_ini = pod_tol_ini;
-model_config.pod_tolerances = pod_tolerances;
-model_config.fixed_ranks = fixed_ranks;
-model_config.direct_rank = direct_rank;
 model_config.residual_reduction_factor = residual_reduction_factor;
 model_config.residual_reduction_growth = residual_reduction_growth;
 model_config.residual_reduction_factors = residual_reduction_factors;
@@ -777,11 +780,7 @@ end
 model_config.trained_ranks = cellfun(@(basis) size(basis,2),rho_cor_basis_gmres_tar_list);
 
 % Each manual run retains the effective settings and its completed POD levels.
-if exist('nosweep_workflow_config','var')
-    save(fullfile(offline_dir,'config.mat'),'model_config','nosweep_workflow_config');
-else
-    save(fullfile(offline_dir,'config.mat'),'model_config');
-end
+save(fullfile(offline_dir,'config.mat'),'model_config','nosweep_workflow_config');
 completed_levels = numel(model_config.trained_ranks);
 selected_tolerances = pod_tol_list(1:completed_levels);
 if direct_rank || ~isempty(fixed_ranks)
@@ -852,18 +851,22 @@ end
 offline_wall_seconds = offline_setup_seconds+toc(offline_body_timer);
 offline_diagnostic_seconds = sum(chapter_diagnostic_seconds);
 offline_total_seconds = offline_wall_seconds-offline_diagnostic_seconds;
-offline_stage_totals = sum(offline_time_breakdown{:,2:6},1);
+offline_stage_totals = sum(offline_time_breakdown{:,offline_stage_names},1);
 offline_totals = table(offline_variant,N_training,numel(model_config.trained_ranks), ...
     offline_total_seconds,offline_wall_seconds,offline_diagnostic_seconds,offline_setup_seconds, ...
-    offline_stage_totals(1),offline_stage_totals(2),offline_stage_totals(3), ...
-    offline_stage_totals(4),offline_stage_totals(5),sum(offline_stage_totals), ...
-    offline_total_seconds-sum(offline_stage_totals), ...
-    'VariableNames',{'variant','training_samples','completed_levels','total_seconds','wall_seconds', ...
-    'diagnostic_seconds','setup_seconds','evaluation_seconds','basis_construction_seconds', ...
-    'operator_construction_seconds','additional_arnoldi_seconds','additional_sweep_seconds', ...
-    'five_parts_seconds','other_seconds'});
+    'VariableNames',{'variant','training_samples','completed_levels','total_seconds', ...
+    'wall_seconds','diagnostic_seconds','setup_seconds'});
+offline_totals = [offline_totals,array2table(offline_stage_totals,'VariableNames',offline_stage_names)];
+offline_totals.four_parts_seconds = sum(offline_stage_totals);
+offline_totals.other_seconds = offline_total_seconds-offline_totals.four_parts_seconds;
+offline_totals.evaluation_seconds = sum(offline_timing.evaluation_seconds);
+offline_totals.operator_construction_seconds = sum(t_cor_operator(:));
+% total_seconds stays ROM-only. Use total_with_snapshots_seconds once in Eq. (78).
+offline_totals.snapshot_solver = snapshot_source.solver;
+offline_totals.snapshot_seconds = snapshot_source.seconds;
+offline_totals.total_with_snapshots_seconds = offline_total_seconds+snapshot_source.seconds;
 offline_timing.totals = offline_totals;
-offline_timing.five_part_breakdown = offline_time_breakdown;
+offline_timing.four_part_breakdown = offline_time_breakdown;
 offline_timing.storage = storage_summary;
 offline_timing.write_times = write_time_by_level;
 writetable(offline_totals,fullfile(offline_dir,'offline_totals.txt'),'Delimiter','tab');
@@ -886,9 +889,10 @@ fprintf('\nOffline variant: %s\n',offline_variant);
 fprintf('\nRetained ranks and POD tolerances:\n');
 disp(rank_summary);
 fprintf('\nOffline timing by level (seconds):\n');
-disp(offline_time_breakdown);
+disp(removevars(offline_time_breakdown,{'evaluation_seconds','operator_construction_seconds', ...
+    'operator_projection_seconds','selection_wall_seconds'}));
 fprintf('\nOffline totals (seconds):\n');
-disp(offline_totals);
+disp(removevars(offline_totals,{'evaluation_seconds','operator_construction_seconds'}));
 fprintf('\nStorage summary (bytes):\n');
 disp(storage_summary);
 fprintf('\nBasis and snapshot write times (already included in totals):\n');

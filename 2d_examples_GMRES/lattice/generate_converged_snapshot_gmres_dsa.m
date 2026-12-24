@@ -4,7 +4,7 @@ N_training_s = 11;
 N_training_a = 11;
 snapshot_residual_tol = 1e-12; % Independently checked true relative 2-norm
 snapshot_gmres_tol = 1e-13;    % Slightly tighter internal stopping criterion
-snapshot_max_iter = 100;
+snapshot_max_iter = 50;
 
 validateattributes(N_training_s,{'numeric'},{'scalar','integer','>=',2,'finite'});
 validateattributes(N_training_a,{'numeric'},{'scalar','integer','>=',2,'finite'});
@@ -171,6 +171,8 @@ try
     snapshot_save_seconds = toc(snapshot_save_timer);
     timing_summary = table(snapshot_setup_seconds,snapshot_save_seconds, ...
         toc(snapshot_total_timer),'VariableNames',{'setup','save','total_before_metadata'});
+    timing_summary.solver = string(dataset.solver);
+    timing_summary.training_samples = N_training;
     writetable(timing_summary,fullfile(snapshot_run_dir,['timing-summary' tag '.txt']), ...
         'Delimiter','tab');
     save(fullfile(snapshot_run_dir,['snapshot_dataset' tag '.mat']),'dataset','-v7.3');

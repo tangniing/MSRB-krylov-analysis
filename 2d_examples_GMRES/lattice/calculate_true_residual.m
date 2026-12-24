@@ -212,8 +212,16 @@ try
             check_timer = tic;
 
             % Later Givens rotations leave these leading blocks unchanged.
-            coefficients = iteration_state.R(1:step,1:step) ...
-                \iteration_state.rotated_rhs(1:step);
+            R_step = iteration_state.R(1:step,1:step);
+            if R_step(step,step)==0
+                % Match the solver's rank-deficient terminal step.
+                coefficients = zeros(step,1);
+                if step>1
+                    coefficients(1:end-1)=R_step(1:end-1,1:end-1)\iteration_state.rotated_rhs(1:step-1);
+                end
+            else
+                coefficients=R_step\iteration_state.rotated_rhs(1:step);
+            end
             rho_step = iteration_state.initial_solution ...
                 +iteration_state.Z(:,1:step)*coefficients;
             true_residual = rhs_vec-I_minus_sweep_operator(rho_step);
@@ -232,7 +240,7 @@ try
             if check_ffom
                 check_timer = tic;
                 ffom_matrix = iteration_state.H(1:step,1:step);
-                if rcond(ffom_matrix)>0
+                if rcond(ffom_matrix)>eps(class(ffom_matrix))
                     ffom_coefficients = ffom_matrix\small_rhs(1:step);
                     rho_ffom = iteration_state.initial_solution ...
                         +iteration_state.Z(:,1:step)*ffom_coefficients;

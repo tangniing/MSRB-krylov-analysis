@@ -1,55 +1,22 @@
 %RUN_AD_MSRB_FGMRES_SWEEP_FREE Run the complete lattice no-sweep POD workflow.
 % Execute this script manually after placing training inputs in data/.
 % Generate inputs first with generate_converged_snapshot_sidsa or the GMRES-DSA generator.
-% Read data/*-Nx-Ny-trainN, where N = N_training_s * N_training_a below.
+% Read data/*-Nx-Ny-trainN, where N = N_training_s * N_training_a.
 % workflow.txt/pdf are the latest finished run's complete MATLAB text log.
 % Every run is also logged in offline-results/worklogs/ and its offline experiment folder.
 % Online runs adaptive MSRB-FGMRES with optional baselines and bound diagnostics.
-% Edit the settings below; rerunning the same configuration replaces its results.
+% Rerunning the same configuration replaces its results.
 % The offline stage creates the bases/operators used by the online stage
 % in this same workspace. No additional basis-building script is needed.
 
-% User settings (shared by offline training and online testing).
-nosweep_workflow_config = struct();
-nosweep_workflow_config.N_training_s = 11;       % Scattering samples
-nosweep_workflow_config.N_training_a = 11;       % Absorption samples; total = s*a
-nosweep_workflow_config.pod_tol_ini = 1e-1;      % Starting POD tolerance at every level
-nosweep_workflow_config.normalize_snapshots = true; % Give each nonzero POD snapshot unit 2-norm
-
-nosweep_workflow_config.total_aware_level = 3;   % Maximum number of aware levels
-nosweep_workflow_config.residual_reduction_factor = 1e-3; % Level-1 contraction target
-nosweep_workflow_config.residual_reduction_growth = 10; % tau_m = tau_1 * growth^(m-1)
-nosweep_workflow_config.error_reduction_factor = 0.1;    % Multiply tol after a failed candidate
-
-nosweep_workflow_config.N_test = 10;
-nosweep_workflow_config.max_iter = 100;
-nosweep_workflow_config.rho_gmres_tol = 1e-11;
-
-nosweep_workflow_config.training_retirement_tol = 1e-11; % Relative training residual
-nosweep_workflow_config.drop_converged_training = true;
-nosweep_workflow_config.plot_reference_solution = false;
-nosweep_workflow_config.compare_sweep = false; % Optional offline direct-defect comparison
-nosweep_workflow_config.enable_projection_diagnostics = false;
-
-% Independent online switches: true enables, false skips the corresponding work.
-nosweep_workflow_config.enable_sidsa = true;             % SI-DSA baseline
-nosweep_workflow_config.enable_gmres_dsa = true;         % GMRES-DSA baseline
-nosweep_workflow_config.enable_bound_diagnostics = true; % Master switch for online bounds
-nosweep_workflow_config.enable_nosweep_diagnostics = true; % No-sweep bounds within the master switch
-nosweep_workflow_config.nosweep_reference_tol = 1e-13;
-nosweep_workflow_config.nosweep_reference_max_iter = 200;
-
-% Every level checks its target, starting the POD search at pod_tol_ini.
-% Full-rank fallbacks without certification are explicitly reported.
-% Converged samples leave subsequent levels; stop early when none remain.
-nosweep_workflow_config.pod_selection_policy = 'all-levels-residual-reduction-v1';
-
+% Edit shared settings in rom/setup_lattice_fgmres.m.
 nosweep_workflow_dir = fileparts(mfilename('fullpath'));
 nosweep_workflow_previous_dir = pwd;
 nosweep_workflow_previous_path = path;
 
 nosweep_workflow_timer = tic;
 addpath(fullfile(nosweep_workflow_dir,'rom'));
+nosweep_workflow_config = setup_lattice_fgmres('sweep-free');
 workflow_results_dir = nosweep_workflow_dir;
 
 workflow_log_dir = fullfile(workflow_results_dir,'offline-results','worklogs');
@@ -95,7 +62,7 @@ try
     output_paths = create_sweep_free_experiment(workflow_results_dir,nosweep_workflow_config);
     experiment_name = output_paths.experiment_name;
     archive_dir = output_paths.offline;
-    nosweep_log_state.archive_dir = archive_dir;
+    nosweep_log_state.archive_dirs = {archive_dir,output_paths.online};
     nosweep_workflow_config.output_paths = output_paths;
     save(fullfile(archive_dir,'config.mat'),'nosweep_workflow_config');
     fprintf('Experiment: %s\nData: %s\nOffline: %s\nOnline: %s\n', ...

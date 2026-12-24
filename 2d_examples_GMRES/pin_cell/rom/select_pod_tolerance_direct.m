@@ -1,10 +1,10 @@
-function [tol,ell,report,trials,timing] = select_pod_tolerance_direct( ...
+function [tol,ell,report,trials,timing,P,actions] = select_pod_tolerance_direct( ...
     U,s,Q,parameters,fg,rnorm,bnorm,m,tol,reduction,tau,active_samples,sample_count,stream)
 
 % Select POD tolerance using actual transport defects on a fixed random subset.
 % All active snapshots form U; only acceptance is restricted to the subset.
 % The supplied local RandStream preserves the caller's global RNG state.
-global spatial_dof Nv vel_weight
+global spatial_dof
 global SigmaTotal SigmaScattering
 global SigmaScatteringUnit1 SigmaScattering2 SigmaAbsorptionUnit
 validateattributes(sample_count,{'numeric'},{'scalar','integer','positive','finite'});
@@ -18,14 +18,13 @@ selected = sort(active_samples(randperm(stream,numel(active_samples), ...
 selected = selected(:);
 count = numel(selected);
 R = numel(s);
-X = zeros(spatial_dof,R);
-JTU = zeros(spatial_dof,R);
-for j = 1:Nv
-    rows = (j-1)*spatial_dof+(1:spatial_dof);
-    X = X+vel_weight(j)*U(rows,:);
-    JTU = JTU+U(rows,:);
-end
-[KT,KSrho1,KSrho2,KSf1,KSf2,KA] = update_reduced_correction(U,JTU,X,R);
+[P,operator_projection_seconds] = project_correction_basis(U);
+% The subset is fixed within this level. Overwrite the previous trial's
+% columns so only the selected rank's preconditioned vectors and images survive.
+actions.index = zeros(1,size(Q,2));
+actions.index(selected) = 1:count;
+actions.z = zeros(spatial_dof,count);
+actions.Az = zeros(spatial_dof,count);
 if m==1
     ratio = zeros(count,1);
 elseif m==2
@@ -44,12 +43,12 @@ for j = 1:count
     i = selected(j);
     ss = parameters(i,1);
     sa = parameters(i,2);
-    K{j} = full(KT+sa*KA+ss*(KSf1-KSrho1)+KSf2-KSrho2);
+    K{j} = full(P.KT+sa*P.KA+ss*P.KSf1-ss*P.KSrho1+P.KSf2-P.KSrho2);
     scatter{j} = ss*SigmaScatteringUnit1+SigmaScattering2;
     total{j} = scatter{j}+sa*SigmaAbsorptionUnit;
-    rhs{j} = JTU'*(scatter{j}*Q(:,i));
+    rhs{j} = P.JTU'*(scatter{j}*Q(:,i));
 end
-prepare_seconds = toc(prepare_timer);
+prepare_seconds = toc(prepare_timer)-operator_projection_seconds;
 old_total = SigmaTotal;
 old_scatter = SigmaScattering;
 restore = onCleanup(@() restore_material(old_total,old_scatter));
@@ -75,13 +74,14 @@ while true
             invertible = ell==0 || rcond(K11)>eps;
             if invertible
                 alpha = K11\rhs{j}(1:ell,1);
-                correction = Q(:,i)+X(:,1:ell)*alpha;
+                actions.z(:,j) = Q(:,i)+P.X(:,1:ell)*alpha;
                 solve_seconds = toc(solve_timer);
                 SigmaTotal = total{j};
                 SigmaScattering = scatter{j};
 
                 sweep_timer = tic;
-                defect(j) = norm(Q(:,i)-I_minus_sweep_operator(correction),2);
+                actions.Az(:,j) = I_minus_sweep_operator(actions.z(:,j));
+                defect(j) = norm(Q(:,i)-actions.Az(:,j),2);
                 sweep_seconds = toc(sweep_timer);
                 sweep_count = 1;
                 passed(j) = valid_budget(j) && isfinite(defect(j)) && defect(j)<=budget(j);
@@ -137,6 +137,7 @@ timing = table(m,count,candidate,prepare_seconds,sum(trials.rom_solve_seconds), 
     sum(trials.sweep_seconds),sum(trials.sample_seconds),sum(trials.sweeps), ...
     'VariableNames',{'level','evaluation_samples','candidates','prepare_seconds', ...
     'rom_solve_seconds','sweep_seconds','sample_seconds','sweeps'});
+timing.operator_projection_seconds = operator_projection_seconds;
 end
 
 function restore_material(total,scatter)

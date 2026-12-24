@@ -9,12 +9,12 @@ addpath(fullfile(root,'rom'));
 
 offline = fileread(fullfile(root,'offline_msrb_fgmres.m'));
 settings_end = strfind(offline,'case_results = fileparts(');
-settings = offline(1:settings_end(1)-1);
+settings_start = strfind(offline,'offline_body_timer = tic;');
+settings = offline(settings_start(1):settings_end(1)-1);
 expected = [1e-3,5e-3,2.5e-2,1.25e-1];
 
-entry = fileread(fullfile(root,'run_ad_msrb_fgmres_sweep_free.m'));
-entry_end = strfind(entry,'nosweep_workflow_dir =');
-eval(entry(1:entry_end(1)-1));
+fgmres_defaults = setup_lattice_fgmres();
+nosweep_workflow_config = fgmres_defaults;
 assert(strcmp(nosweep_workflow_config.pod_selection_policy,'all-levels-residual-reduction-v1'));
 % User-editable entry settings must not change this regression fixture.
 nosweep_workflow_config.residual_reduction_factor = 1e-3;
@@ -120,15 +120,20 @@ fgmres_residual = [0.5;0.25;0.125;0.0625]*ones(1,2);
 F = diag([1,0.002]);
 f_correction_snapshot_gmres_list = repmat({F},1,4);
 v_gmres = repmat(reshape(3*F,2,1,2),1,4,1);
+rho_correction_snapshot_gmres_list = repmat({4*F},1,4);
 chapter_prepare_rows = zeros(0,3);
 chapter_defect_rows = zeros(0,9);
 chapter_diagnostic_seconds = zeros(4,1);
 t_evaluate_pod_tolerance = zeros(1,4);
 first = strfind(offline,'svdtic = tic;');
-last = strfind(offline,'rho_cor_basis = zeros(spatial_dof,f_cor_dim);');
+last = strfind(offline,'f_cor_basis = U_cor(:,1:f_cor_dim);');
 pod_block = offline(first(1):last(1)-1);
 for aware_level = 1:4
     eval(pod_block);
+    assert(chapter_detail.operator_projection_seconds>0 && chapter_detail.common_prepare_seconds>=0);
+    assert(t_operator_projection(aware_level)==chapter_detail.operator_projection_seconds);
+    assert(abs(t_selection_wall(aware_level)-chapter_detail.diagnostic_seconds ...
+        -t_operator_projection(aware_level)-t_evaluate_pod_tolerance(1,aware_level))<1e-12);
     if aware_level==1
         assert(f_cor_dim==2 && pod_tol<pod_tol_ini, ...
             'Level 1 must reject the initial POD candidate and retain the passing rank.');
@@ -139,6 +144,12 @@ for aware_level = 1:4
         assert(f_cor_dim==1 && pod_tol==pod_tol_ini);
         assert(max(abs(pod_selection.budget-expected(aware_level)*sqrt(0.75)))<1e-14);
     end
+    % The returned coefficients must belong to the last candidate, even
+    % after tightening the tolerance. Rebuild only the selected basis.
+    retained = 1:f_cor_dim;
+    assert(isequal(size(selected_alpha),[f_cor_dim,N_training]));
+    assert(norm(projected.X(:,retained)*selected_alpha ...
+        -diag([1,0.002*(f_cor_dim==2)]),'fro')<1e-14);
     assert(all(pod_selection.certified));
     assert(all(pod_selection.ideal_bound<=pod_selection.budget));
     saved = readtable(selection_file);
@@ -175,6 +186,14 @@ for aware_level = [1,3]
     assert(f_cor_dim==1 && all(pod_selection.certified));
 end
 
+% Perturb only eta: (32) must track the supplied inverse action, even
+% when the kinetic snapshot and projected right-hand side are unchanged.
+rho_correction_snapshot_gmres_list{1}(2,2) = rho_correction_snapshot_gmres_list{1}(2,2)+0.02;
+aware_level = 1;
+eval(pod_block);
+assert(abs(pod_selection.ideal_bound(2)-0.022)<1e-14);
+rho_correction_snapshot_gmres_list{1} = rho_correction_snapshot_gmres_list{2};
+
 % tau=1 must still report failure when noisy snapshots cannot certify full rank.
 aware_level = 1;
 v_gmres(:,1,:) = reshape(3*F+4*eye(2),2,1,2);
@@ -192,6 +211,7 @@ t_evaluate_pod_tolerance = zeros(1,4);
 eval(pod_block);
 assert(f_cor_dim==1 && pod_tol==0.1 && ~exist('pod_selection','var'));
 assert(t_evaluate_pod_tolerance(1,1)==0);
+assert(isempty(projected) && isempty(selected_alpha));
 fprintf('RESIDUAL_REDUCTION_RELAXATION_PASSED\n');
 end
 

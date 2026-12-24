@@ -124,26 +124,30 @@ xlim(ax,x_range);
 xticks(ax,0:2:max_plot_iteration);
 
 % Set tick sizing before the explicit title and axis-label font sizes.
-set(ax,'FontSize',10);
-xlabel(ax,'Iteration, $m$','Interpreter','latex','FontSize',12);
-ylabel(ax,'Relative residual','Interpreter','latex','FontSize',12);
-title(ax,'Residual convergence of the compared methods','Interpreter','latex','FontSize',12);
+set(ax,'FontSize',16);
+xlabel(ax,'Iteration, $m$','Interpreter','latex','FontSize',18);
+ylabel(ax,'Relative residual','Interpreter','latex','FontSize',18);
+title(ax,'Residual convergence of the compared methods','Interpreter','latex','FontSize',18);
 
 % Place the enabled methods and tolerance in the upper-right corner.
-legend_order = [1,3,2,4]; % SI-DSA / epsilon, then GMRES-DSA / no-sweep.
+legend_order = [1,2,3,4]; % Baselines, direct, then sweep-free.
 legend_order = legend_order(ismember(legend_order,enabled_methods));
 plot_legend = legend(ax,[method_handles(legend_order),tolerance_handle], ...
     'Interpreter','latex','Location','northeast', ...
-    'NumColumns',2,'Orientation','horizontal', ...
+    'NumColumns',1,'Orientation','vertical','FontSize',16, ...
     'Box','on','Color','w','EdgeColor','k');
 plot_legend.ItemTokenSize = [18,18];
 grid(ax,'on');
 set(ax,'GridAlpha',0.15,'XMinorGrid','off','YMinorGrid','off', ...
     'MinorGridLineStyle','none');
 box(ax,'on');
-set(fig,'Units','inches','Position',[1,1,5.5,4]);
-set(fig,'PaperUnits','inches','PaperPosition',[0,0,5.5,4], ...
-    'PaperSize',[5.5,4]);
+figure_size = [7.6,5.5]; % Inches, including labels and legend.
+set(fig,'Units','inches','Position',[1,1,figure_size]);
+set(fig,'PaperUnits','inches','PaperPosition',[0,0,figure_size], ...
+    'PaperSize',figure_size);
+set(ax,'Units','normalized','Position',[0.15,0.14,0.815,0.775]);
+% Keep two-decade spacing with the larger tick labels.
+yticks(ax,10.^(2*ceil(log10(ax.YLim(1))/2):2:2*floor(log10(ax.YLim(2))/2)));
 
 % Mark the last ROM residual with an adjustable vertical arrow and unboxed text.
 % Early training termination can leave fewer than the requested ROM levels.
@@ -186,7 +190,7 @@ if last_rom_iteration>0 && last_rom_iteration<=max_plot_iteration && ...
     text(ax,target(1)+0.02,arrow_start(2)+label_side*0.02+rom_label_y_offset,'Last ROM step', ...
         'Units','normalized','HorizontalAlignment','center', ...
         'VerticalAlignment',label_alignment,'Interpreter','latex', ...
-        'FontName','Helvetica','FontSize',10,'FontWeight','normal','Color','k');
+        'FontName','Helvetica','FontSize',15,'FontWeight','normal','Color','k');
     hold(ax,'off');
 end
 

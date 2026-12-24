@@ -1,3 +1,5 @@
+% Standalone settings are shared with the paired workflows via rom/setup_lattice_fgmres.m.
+fgmres_setup_timer = tic;
 % Angular grid unrecognized, choices are 6, 14, 26, 38, 50, 74, 86, 110, 146, 170, 194, 
 % 230, 266, 302, 350, 434, 590, 770, 974, 1202, 1454, 1730, 2030, 2354, 2702, 3074, 
 % 3470, 3890, 4334, 4802, 5294, 5810
@@ -11,6 +13,8 @@ addpath("ifem_solver")
 addpath("fgmres")
 addpath("rom")
 addpath("solvers")
+
+fgmres_defaults = setup_lattice_fgmres();
 
 global poly_order
 global N_quad
@@ -64,7 +68,7 @@ global apply_zero_initial_guess
 global sigma_s
 global sigma_a
 
-max_iter = 100;
+max_iter = fgmres_defaults.max_iter;
 rho_difference_tol = 1e-11;
 apply_dsa = true;
 
@@ -261,3 +265,6 @@ lbc_vec = impose_xbc_vec(lbc_vec,@left_bc_function,leg_left_edge,Ny,y_center,dy)
 rbc_vec = impose_xbc_vec(rbc_vec,@right_bc_function,leg_right_edge,Ny,y_center,dy);
 bbc_vec = impose_ybc_vec(bbc_vec,@bottom_bc_function,leg_left_edge,Nx,x_center,dx);
 tbc_vec = impose_ybc_vec(tbc_vec,@top_bc_function,leg_right_edge,Nx,x_center,dx);
+
+fgmres_defaults.setup_seconds = toc(fgmres_setup_timer);
+clear fgmres_setup_timer

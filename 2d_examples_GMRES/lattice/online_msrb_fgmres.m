@@ -1,44 +1,29 @@
 % Run MSRB-FGMRES with independently optional SI-DSA/GMRES-DSA baselines and bounds.
-max_iter = 100;
-rho_gmres_tol = 1e-11;
-total_aware_level_rom = 3;
-plot_reference_solution = false;
-N_test = 40;
-enable_sidsa = true;
-enable_gmres_dsa = true;
-enable_bound_diagnostics = true;
-enable_projection_diagnostics = false;
-enable_nosweep_diagnostics = true;
-nosweep_reference_tol = 1e-13;
-nosweep_reference_max_iter = 200;
-if exist('nosweep_workflow_config','var')
-    if isfield(nosweep_workflow_config,'enable_sidsa')
-        enable_sidsa = nosweep_workflow_config.enable_sidsa;
-    end
-    if isfield(nosweep_workflow_config,'enable_gmres_dsa')
-        enable_gmres_dsa = nosweep_workflow_config.enable_gmres_dsa;
-    end
-    if isfield(nosweep_workflow_config,'enable_bound_diagnostics')
-        enable_bound_diagnostics = nosweep_workflow_config.enable_bound_diagnostics;
-    end
-    if isfield(nosweep_workflow_config,'enable_projection_diagnostics')
-        enable_projection_diagnostics = nosweep_workflow_config.enable_projection_diagnostics;
-    end
-    if isfield(nosweep_workflow_config,'enable_nosweep_diagnostics')
-        enable_nosweep_diagnostics = nosweep_workflow_config.enable_nosweep_diagnostics;
-    end
-    if isfield(nosweep_workflow_config,'nosweep_reference_tol')
-        nosweep_reference_tol = nosweep_workflow_config.nosweep_reference_tol;
-    end
-    if isfield(nosweep_workflow_config,'nosweep_reference_max_iter')
-        nosweep_reference_max_iter = nosweep_workflow_config.nosweep_reference_max_iter;
-    end
-    total_aware_level_rom = nosweep_workflow_config.total_aware_level;
-    max_iter = nosweep_workflow_config.max_iter;
-    rho_gmres_tol = nosweep_workflow_config.rho_gmres_tol;
-    N_test = nosweep_workflow_config.N_test;
-    plot_reference_solution = nosweep_workflow_config.plot_reference_solution;
+% Paired runs reuse their in-memory ROM. Standalone runs restore a checkpoint.
+fgmres_from_disk = ~exist('rho_cor_basis_gmres_tar_list','var') || ...
+    ~exist('nosweep_workflow_config','var') || ~isfield(nosweep_workflow_config,'output_paths');
+if fgmres_from_disk
+    fgmres_case_dir = fileparts(mfilename('fullpath'));
+    run(fullfile(fgmres_case_dir,'set_up_problem_and_discretization.m'));
+    run(fullfile(fgmres_case_dir,'..','restore_fgmres_model.m'));
 end
+apply_zero_initial_guess = true;
+online_settings = fgmres_defaults;
+for online_field = fieldnames(nosweep_workflow_config)'
+    online_settings.(online_field{1}) = nosweep_workflow_config.(online_field{1});
+end
+total_aware_level_rom = online_settings.total_aware_level;
+max_iter = online_settings.max_iter;
+rho_gmres_tol = online_settings.rho_gmres_tol;
+N_test = online_settings.N_test;
+plot_reference_solution = online_settings.plot_reference_solution;
+enable_sidsa = online_settings.enable_sidsa;
+enable_gmres_dsa = online_settings.enable_gmres_dsa;
+enable_bound_diagnostics = online_settings.enable_bound_diagnostics;
+enable_projection_diagnostics = online_settings.enable_projection_diagnostics;
+enable_nosweep_diagnostics = online_settings.enable_nosweep_diagnostics;
+nosweep_reference_tol = online_settings.nosweep_reference_tol;
+nosweep_reference_max_iter = online_settings.nosweep_reference_max_iter;
 validateattributes(enable_sidsa,{'logical'},{'scalar'});
 validateattributes(enable_gmres_dsa,{'logical'},{'scalar'});
 validateattributes(enable_bound_diagnostics,{'logical'},{'scalar'});
@@ -115,7 +100,7 @@ relative_residual_sidsa = nan(N_test*double(enable_sidsa),max_iter+1);
 relative_residual_gmres_dsa = nan(N_test*double(enable_gmres_dsa),max_iter+1);
 absolute_residual_gmres_dsa = nan(N_test*double(enable_gmres_dsa),max_iter+1);
 projection_tables = cell(N_test,double(enable_projection_diagnostics));
-projection_output = cell(1,double(enable_projection_diagnostics || enable_nosweep_diagnostics));
+projection_output = cell(1,double(enable_projection_diagnostics || enable_nosweep_diagnostics)+double(enable_nosweep_diagnostics));
 nosweep_defect_bound = nan(N_test,max_iter+1);
 nosweep_one_step_bound = nan(N_test,max_iter+1);
 nosweep_rows = nan(N_test*total_aware_level_rom,17);
@@ -191,7 +176,7 @@ for test_sample = 1:N_test
         fom_residual_gmres_tar(test_sample,:), projection_output{:}] = solve_online_method( ...
         'targmres',rhs_vec,rho_gmres_tol,max_iter, ...
         pod_cor_operator_gmres_tar_list,rho_cor_basis_gmres_tar_list, ...
-        iso_cor_basis_gmres_tar_list);
+        iso_cor_basis_gmres_tar_list,enable_bound_diagnostics);
 
     % Evaluate the collision bound after the timed solve, on the actual ROM directions.
     % A*(z_reference-z_ROM) differs from the true defect by the reference residual.
@@ -235,12 +220,9 @@ for test_sample = 1:N_test
             nosweep_reference_sweeps(test_sample) = ...
                 nosweep_reference_sweeps(test_sample)+nosweep_sweeps;
 
-            % Reconstruct the same Galerkin action; no operator sweep occurs here.
+            % Reuse the actual preconditioned direction from Arnoldi.
             nosweep_evaluation_timer = tic;
-            nosweep_action = M_preconditioner_inverse(nosweep_direction, ...
-                pod_cor_operator_gmres_tar_list{nosweep_level}, ...
-                rho_cor_basis_gmres_tar_list{nosweep_level}, ...
-                iso_cor_basis_gmres_tar_list{nosweep_level});
+            nosweep_action = projection_output{2}(:,nosweep_level);
             nosweep_t = nosweep_reference-nosweep_action;
             nosweep_v = SigmaScattering*nosweep_t;
             if isempty(nosweep_inverse_diagonal)
@@ -318,7 +300,7 @@ for test_sample = 1:N_test
 end
 
 % Totals charge each method for the shared RHS and DSA setup once.
-% total_seconds excludes final residual checks, reference solves and direction capture.
+% total_seconds excludes defect/FFOM, direction capture, residual checks and reference solves.
 gmres_results = struct2table(vertcat(gmres_stats{:}));
 sidsa_results = table();
 gmres_dsa_results = table();
@@ -357,11 +339,12 @@ for method_index = 1:numel(methods)
     results{method_index} = result;
     online_summary_rows{method_index} = table(string(methods{method_index}),tar_variant,N_test, ...
         mean(result.deployment_sweeps),mean(result.iterations),mean(result.total_seconds), ...
-        mean(result.solve_seconds),mean(result.relative_residual_2),nnz(result.converged), ...
+        mean(result.solve_seconds),mean(result.relative_residual_2),mean(result.residual_inf),nnz(result.converged), ...
         all(result.converged),mean(result.nosweep_diagnostic_seconds),mean(result.nosweep_reference_sweeps), ...
         'VariableNames',{'method','variant','test_samples','mean_sweeps','mean_iterations', ...
-        'mean_seconds','mean_solve_seconds','mean_relative_residual','converged_samples', ...
+        'mean_seconds','mean_solve_seconds','mean_relative_residual','mean_residual_inf','converged_samples', ...
         'all_converged','mean_nosweep_diagnostic_seconds','mean_nosweep_reference_sweeps'});
+    online_summary_rows{method_index}.mean_bound_seconds = mean(result.bound_seconds);
 
     % Include iteration and RHS sweeps; exclude extra residual diagnostics.
     fprintf('%s: mean iter %.2f, sweeps %.2f, time %.6e s\n', ...
@@ -402,8 +385,10 @@ writematrix(iter_gmres_tar,file_name_iter);
 writematrix(t_gmres_tar,file_name_time);
 writematrix(residual_final_gmres_tar,file_name_residual);
 writematrix(residual_history_gmres_tar,file_name_residual_history);
-writematrix(inexactness_gmres_tar,file_name_inexactness);
-writematrix(fom_residual_gmres_tar,file_name_fom_residual);
+if enable_bound_diagnostics
+    writematrix(inexactness_gmres_tar,file_name_inexactness);
+    writematrix(fom_residual_gmres_tar,file_name_fom_residual);
+end
 
 result_tag = pod_tol_tag+"-level-"+num2str(total_aware_level_rom);
 writetable(gmres_results,online_dir+"/gmres_metrics-"+result_tag+".txt", ...
@@ -519,3 +504,8 @@ if enable_nosweep_diagnostics
     fprintf('No-sweep diagnostic costs: %s\n',fullfile(online_dir,'nosweep_diagnostic_costs.txt'));
 end
 fprintf('Online results: %s\n',online_dir);
+
+if fgmres_from_disk
+    save(fullfile(online_dir,'config.mat'),'online_settings','restored_model_file');
+    nosweep_workflow_config = rmfield(nosweep_workflow_config,'output_paths');
+end
