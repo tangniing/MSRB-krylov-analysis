@@ -1,4 +1,4 @@
-% Figure 1. Plot both pin-cell reference solutions from the saved fields.
+% Figure 1(b,c). Plot the natural log of the scalar flux on a shared color scale.
 plot_test_samples = [2 8];
 
 plot_experiment = ''; % Empty selects the latest completed sweep-free run.
@@ -6,7 +6,7 @@ plot_experiment = ''; % Empty selects the latest completed sweep-free run.
 % Compact figure layout
 figure_width = 4.2;       % inches
 figure_height = 3.8;      % inches
-title_font_size = 16;
+title_font_size = 12;
 axes_font_size = 10;
 label_font_size = 11;
 
@@ -53,7 +53,8 @@ for plot_test_sample = plot_test_samples
     set(gcf,'Units','inches',...
             'Position',[1,1,figure_width,figure_height],...
             'PaperPositionMode','auto','Color','w');
-    surf(X,Y,rho_plot');
+    surf(X,Y,log(abs(rho_plot')));
+    clim([-6,0])
     colorbar
     colormap('jet')
     view(2)
@@ -67,7 +68,7 @@ for plot_test_sample = plot_test_samples
     xtickangle(30)
     set(gca,'FontSize',axes_font_size);
     title_handle = title(sprintf(...
-        '$\\rho$: sample %d, $\\sigma_s=%.6g$, $\\sigma_a=%.6g$',...
+        '$\\ln|\\rho|$, sample %d, $\\sigma_s=%.6g$, $\\sigma_a=%.6g$',...
         plot_test_sample,plot_sigma_s,plot_sigma_a),...
         'Interpreter','latex');
     set(title_handle,'FontSize',title_font_size);

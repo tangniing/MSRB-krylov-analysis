@@ -50,7 +50,7 @@ test_latest_experiment_storage
 | Tables 1 and 2, sweep-free | [`run_ad_msrb_fgmres_sweep_free.m`](run_ad_msrb_fgmres_sweep_free.m) | `residual_reduction_factor = 1e-2` and `residual_reduction_growth = 1`. |
 | Tables 1–3, GMRES-DSA | [`run_ad_msrb_fgmres_sweep_free.m`](run_ad_msrb_fgmres_sweep_free.m) | Set `enable_gmres_dsa = true` in `rom/setup_pin_cell_fgmres.m`. |
 | Table 3, sensitivity | [`run_ad_msrb_fgmres_sweep_free.m`](run_ad_msrb_fgmres_sweep_free.m) | Run each of the six configurations below separately. |
-| Figure 1, solution panels | [`plot_figure_01_reference.m`](plot_figure_01_reference.m) | Plot samples 2 and 8 from the latest sweep-free run. |
+| Figure 1, solution panels | [`plot_figure_01_reference.m`](plot_figure_01_reference.m) | Plot the natural log of the scalar flux magnitude for samples 2 and 8 from the latest sweep-free run, with color limits [−6, 0]. |
 | Figure 2, left | [`plot_figure_02_residual_history.m`](plot_figure_02_residual_history.m) | Compare the two Table 2 runs at `test_index = 2`. |
 | Figure 2, right | [`plot_figure_02_bounds.m`](plot_figure_02_bounds.m) | Run `calculate_true_residual` for sample 2 first. |
 | Figure 2, diagnostic check | [`calculate_true_residual.m`](calculate_true_residual.m) | Set `test_indices = 2` to recompute the true residual. |
