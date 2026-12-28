@@ -6,7 +6,7 @@ public import «MSRB-krylov».FCG.Local
 
 import PaperLib.NumericalAnalysis.ModelReduction.ReducedBasisProjection
 
-/-! (71) — Use best approximation to compare nested spaces on the same set of samples. -/
+/-! (72) — Use best approximation to compare nested spaces on the same set of samples. -/
 
 public section
 
@@ -85,7 +85,7 @@ theorem fcg_success (σ : ℕ → ℝ) (N : ℕ) {ε α τ : ℝ}
   exact (Finset.le_sup' (fun a => romError (M a) (F (candidate σ N ε α j)) (e a))
     (Finset.mem_univ i)).trans h
 
-/-- Equation (71) at the first accepted rank. Each reachable basis has independent
+/-- Equation (72) at the first accepted rank. Each reachable basis has independent
 columns. The conclusion certifies the reduced solve and the ratio for active samples. -/
 theorem selected_galerkin (σ : ℕ → ℝ) (N : ℕ) {ε α τ : ℝ}
     (he : 0 ≤ ε) (ha : 0 < α) (hu : α < 1) (ht : 0 ≤ τ)

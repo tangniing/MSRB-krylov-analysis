@@ -2,7 +2,7 @@ module
 
 public import «MSRB-krylov».FCG.Core
 
-/-! (63)–(70) — Separate the energy algebra from the induction over the history of search
+/-! (64)–(71) — Separate the energy algebra from the induction over the history of search
 directions. -/
 
 public section
@@ -83,7 +83,7 @@ theorem local_one_step (hb : IsSPD B) (e w d : V) (hw : w ≠ 0)
   have hwd : B w d = B d d := by
     rw [map_sub] at hdproj
     exact (hb.1 w d).trans (sub_eq_zero.mp hdproj)
-  -- Galerkin orthogonality (67) and the projection equality (60).
+  -- Galerkin orthogonality (68) and the projection equality (61).
   have hs : relativeError B e w ^ 2 = 1 - B w w / B e e := by
     have h := expand_energy B hb e w 1
     rw [one_smul, hew] at h
@@ -104,7 +104,7 @@ theorem local_one_step (hb : IsSPD B) (e w d : V) (hw : w ≠ 0)
   have hc0 : 0 ≤ projectionRatioSq B w d := div_nonneg (nonneg B hb _) W.le
   have hcomp : 1 - projectionRatioSq B w d = B d d / B w w := by rw [hc, sub_sub_cancel]
   have hpos : 0 < 1 - projectionRatioSq B w d := hcomp.symm ▸ div_pos D W
-  -- Exact line search (69). In particular no division by zero is used.
+  -- Exact line search (70). In particular no division by zero is used.
   have ha : stepSize B e d = 1 / (1 - projectionRatioSq B w d) := by
     rw [stepSize, hed, hcomp, one_div, inv_div]
   have hage : 1 ≤ stepSize B e d := by

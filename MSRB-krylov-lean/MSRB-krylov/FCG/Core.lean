@@ -6,7 +6,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! (56), (60), (63) — Define the energy geometry, step length and squared projection ratio
+/-! (57), (61), (64) — Define the energy geometry, step length and squared projection ratio
 shared by the abstract and matrix proofs. -/
 
 public section
@@ -34,13 +34,13 @@ variable (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
 /-- Updated error, in exact arithmetic. -/
 @[expose] def nextError (e d : V) : V := e - stepSize B e d • d
 
-/-- Relative inverse-action error, (56). -/
+/-- Relative inverse-action error, (57). -/
 @[expose] def relativeError (e w : V) : ℝ := energyNorm B (e - w) / energyNorm B e
 
-/-- Projection formula for the squared cosine in (60), including m = 0. -/
+/-- Projection formula for the squared cosine in (61), including m = 0. -/
 @[expose] def projectionRatioSq (w d : V) : ℝ := B (w - d) (w - d) / B w w
 
-/-- Squared energy error ratio, the left side of (63). -/
+/-- Squared energy error ratio, the left side of (64). -/
 @[expose] def energyRatioSq (e d : V) : ℝ :=
   (energyNorm B (nextError B e d)) ^ 2 / (energyNorm B e) ^ 2
 

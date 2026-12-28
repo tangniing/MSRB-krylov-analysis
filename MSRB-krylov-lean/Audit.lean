@@ -6,7 +6,7 @@ import «MSRB-krylov»
 
 #eval IO.println "\n======= FCG | Energy error and contraction (Section 4) ======="
 
-#eval IO.println "\n--- FCG/Cholesky.lean | Corollary 4.4 | Cholesky evaluation and updates (72)-(76) ---"
+#eval IO.println "\n--- FCG/Cholesky.lean | Corollary 4.4 | Cholesky evaluation and updates (73)-(77) ---"
 #print axioms «MSRB-krylov».FCG.sqNorm_eq
 #print axioms «MSRB-krylov».FCG.sqNorm_pos_iff
 #print axioms «MSRB-krylov».FCG.denominator_pos
@@ -27,7 +27,7 @@ import «MSRB-krylov»
 #print axioms «MSRB-krylov».FCG.incremental_gain
 #print axioms «MSRB-krylov».FCG.captured_le_total
 
-#eval IO.println "\n--- FCG/Core.lean | Energy norms and projection ratios (56), (60), (63) ---"
+#eval IO.println "\n--- FCG/Core.lean | Energy norms and projection ratios (57), (61), (64) ---"
 #print axioms «MSRB-krylov».FCG.nonneg
 #print axioms «MSRB-krylov».FCG.energyNorm_sq
 #print axioms «MSRB-krylov».FCG.relativeError_sq
@@ -37,7 +37,7 @@ import «MSRB-krylov»
 #print axioms «MSRB-krylov».FCG.Example.concrete_step
 #print axioms «MSRB-krylov».FCG.Example.nontrivial
 
-#eval IO.println "\n--- FCG/FineExample.lean | Fine correction examples (54) ---"
+#eval IO.println "\n--- FCG/FineExample.lean | Fine correction examples (54)-(55) ---"
 #print axioms «MSRB-krylov».FCG.FineExample.spd
 #print axioms «MSRB-krylov».FCG.FineExample.basis_injective
 #print axioms «MSRB-krylov».FCG.FineExample.project
@@ -73,7 +73,7 @@ import «MSRB-krylov»
 #print axioms «MSRB-krylov».FCG.IPCG.alpha_eq_step
 #print axioms «MSRB-krylov».FCG.IPCG.exact_identity
 
-#eval IO.println "\n--- FCG/Identity.lean | Theorem 4.2 | Energy identities (63)-(70) ---"
+#eval IO.println "\n--- FCG/Identity.lean | Theorem 4.2 | Energy identities (64)-(71) ---"
 #print axioms «MSRB-krylov».FCG.expand_energy
 #print axioms «MSRB-krylov».FCG.cancel_energy
 #print axioms «MSRB-krylov».FCG.local_one_step
@@ -103,7 +103,7 @@ import «MSRB-krylov»
 #print axioms «MSRB-krylov».FCG.POD.pod_tail_bound
 #print axioms «MSRB-krylov».FCG.POD.accuracy_test
 
-#eval IO.println "\n--- FCG/Theorem.lean | Theorem 4.2 (2) | Exact contraction (62)-(63) ---"
+#eval IO.println "\n--- FCG/Theorem.lean | Theorem 4.2 (2) | Exact contraction (63)-(64) ---"
 #print axioms «MSRB-krylov».FCG.one_step_reduced
 #print axioms «MSRB-krylov».FCG.one_step_rom
 #print axioms «MSRB-krylov».FCG.exact_identity
@@ -112,7 +112,7 @@ import «MSRB-krylov»
 #print axioms «MSRB-krylov».FCG.OneStep.zero_ratio_iff
 #print axioms «MSRB-krylov».FCG.first_step
 
-#eval IO.println "\n--- FCG/TwoLevel.lean | Two-level correction and energy gain (54) ---"
+#eval IO.println "\n--- FCG/TwoLevel.lean | Two-level correction and energy gain (54)-(55) ---"
 #print axioms «MSRB-krylov».FCG.TwoLevel.gain
 #print axioms «MSRB-krylov».FCG.TwoLevel.improves_iff
 #print axioms «MSRB-krylov».FCG.TwoLevel.tie_iff
@@ -295,7 +295,7 @@ import «MSRB-krylov»
 
 #eval IO.println "\n======= Rank selection | POD tolerances and stopping rules ======="
 
-#eval IO.println "\n--- Selection/FCG.lean | FCG indicator and nested spaces (71) ---"
+#eval IO.println "\n--- Selection/FCG.lean | FCG indicator and nested spaces (72) ---"
 #print axioms «MSRB-krylov».Selection.rom_mono
 #print axioms «MSRB-krylov».Selection.exact_space
 #print axioms «MSRB-krylov».Selection.undo_scaling

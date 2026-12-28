@@ -5,7 +5,7 @@ public import «MSRB-krylov».FCG.Example
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
-/-! (54) — Test two different comparisons on explicit vectors to distinguish correction quality
+/-! (54)–(55) — Test two different comparisons on explicit vectors to distinguish correction quality
 from the final energy error. -/
 
 public section

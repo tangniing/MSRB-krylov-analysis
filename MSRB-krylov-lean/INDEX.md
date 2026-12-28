@@ -1,6 +1,6 @@
 # Theorem index
 
-All 321 explicit theorem declarations in the 31 proof modules, in source order. Use the fully qualified name with Lean’s `#check` command. GitHub links include line numbers.
+References follow the [35-page manuscript](formalization.yaml) dated December 26, 2026. This index lists all 321 explicit theorem declarations in the 31 proof modules, in source order. Use the fully qualified name with Lean’s `#check` command. GitHub links include line numbers.
 
 ## MSRB-krylov/FCG/Canonical.lean
 
@@ -11,7 +11,7 @@ Corollary 4.4 — Existence and uniqueness of the reduced solve and a canonical 
 
 ## MSRB-krylov/FCG/Cholesky.lean
 
-Corollary 4.4, (72)–(76) — Convert the correction energy to a squared forward-solve norm. The second part extends the factor while keeping the old basis columns fixed.
+Corollary 4.4, (73)–(77) — Convert the correction energy to a squared forward-solve norm. The second part extends the factor while keeping the old basis columns fixed.
 
 - [`«MSRB-krylov».FCG.sqNorm_eq`](MSRB-krylov/FCG/Cholesky.lean#L22)
 - [`«MSRB-krylov».FCG.sqNorm_pos_iff`](MSRB-krylov/FCG/Cholesky.lean#L27)
@@ -35,7 +35,7 @@ Corollary 4.4, (72)–(76) — Convert the correction energy to a squared forwar
 
 ## MSRB-krylov/FCG/Core.lean
 
-(56), (60), (63) — Define the energy geometry, step length and squared projection ratio shared by the abstract and matrix proofs.
+(57), (61), (64) — Define the energy geometry, step length and squared projection ratio shared by the abstract and matrix proofs.
 
 - [`«MSRB-krylov».FCG.nonneg`](MSRB-krylov/FCG/Core.lean#L47)
 - [`«MSRB-krylov».FCG.energyNorm_sq`](MSRB-krylov/FCG/Core.lean#L52)
@@ -51,7 +51,7 @@ Theorem 4.2 — Check strict improvement on a three-dimensional trajectory with 
 
 ## MSRB-krylov/FCG/FineExample.lean
 
-(54) — Test two different comparisons on explicit vectors to distinguish correction quality from the final energy error.
+(54)–(55) — Test two different comparisons on explicit vectors to distinguish correction quality from the final energy error.
 
 - [`«MSRB-krylov».FCG.FineExample.spd`](MSRB-krylov/FCG/FineExample.lean#L43)
 - [`«MSRB-krylov».FCG.FineExample.basis_injective`](MSRB-krylov/FCG/FineExample.lean#L47)
@@ -98,7 +98,7 @@ Remark 4.3 — Match the residual-difference recurrence to one retained directio
 
 ## MSRB-krylov/FCG/Identity.lean
 
-(63)–(70) — Separate the energy algebra from the induction over the history of search directions.
+(64)–(71) — Separate the energy algebra from the induction over the history of search directions.
 
 - [`«MSRB-krylov».FCG.expand_energy`](MSRB-krylov/FCG/Identity.lean#L47)
 - [`«MSRB-krylov».FCG.cancel_energy`](MSRB-krylov/FCG/Identity.lean#L55)
@@ -106,7 +106,7 @@ Remark 4.3 — Match the residual-difference recurrence to one retained directio
 
 ## MSRB-krylov/FCG/Local.lean
 
-Lemma 4.1 and (61) — Prove local optimality and contraction for a general preconditioner under the relative error hypothesis.
+Lemma 4.1 and (62) — Prove local optimality and contraction for a general preconditioner under the relative error hypothesis.
 
 - [`«MSRB-krylov».FCG.direction_mem`](MSRB-krylov/FCG/Local.lean#L22)
 - [`«MSRB-krylov».FCG.correction_mem`](MSRB-krylov/FCG/Local.lean#L26)
@@ -138,7 +138,7 @@ Remark 4.5 — Pass from a weighted decomposition to a uniform bound on individu
 
 ## MSRB-krylov/FCG/Theorem.lean
 
-Theorem 4.2, (62)–(63) — Combine window orthogonality with Galerkin optimality. Start at exact_identity for the paper formula.
+Theorem 4.2, (63)–(64) — Combine window orthogonality with Galerkin optimality. Start at exact_identity for the paper formula.
 
 - [`«MSRB-krylov».FCG.one_step_reduced`](MSRB-krylov/FCG/Theorem.lean#L34)
 - [`«MSRB-krylov».FCG.one_step_rom`](MSRB-krylov/FCG/Theorem.lean#L51)
@@ -150,7 +150,7 @@ Theorem 4.2, (62)–(63) — Combine window orthogonality with Galerkin optimali
 
 ## MSRB-krylov/FCG/TwoLevel.lean
 
-(54) — Expand the energy difference for a fine solve followed by a reduced solve. Compare optimized steps separately.
+(54)–(55) — Expand the energy difference for a fine solve followed by a reduced solve. Compare optimized steps separately.
 
 - [`«MSRB-krylov».FCG.TwoLevel.gain`](MSRB-krylov/FCG/TwoLevel.lean#L19)
 - [`«MSRB-krylov».FCG.TwoLevel.improves_iff`](MSRB-krylov/FCG/TwoLevel.lean#L25)
@@ -182,7 +182,7 @@ Remark 4.5 — Construct the weighted POD tail from an ordered thin SVD.
 
 ## MSRB-krylov/FCG/Window.lean
 
-Algorithms 3 and 4, (57)–(58) — Use a half-open history window to prove the orthogonality invariants by induction.
+Algorithms 3 and 4, (58)–(59) — Use a half-open history window to prove the orthogonality invariants by induction.
 
 - [`«MSRB-krylov».FCG.searchDir_zero`](MSRB-krylov/FCG/Window.lean#L32)
 - [`«MSRB-krylov».FCG.retainedIndices_succ`](MSRB-krylov/FCG/Window.lean#L36)
@@ -400,7 +400,7 @@ Lemma 3.4 and Theorem 3.5 — Enclose the angular average and bound the defect t
 
 ## MSRB-krylov/Selection/FCG.lean
 
-(71) — Use best approximation to compare nested spaces on the same set of samples.
+(72) — Use best approximation to compare nested spaces on the same set of samples.
 
 - [`«MSRB-krylov».Selection.rom_mono`](MSRB-krylov/Selection/FCG.lean#L21)
 - [`«MSRB-krylov».Selection.exact_space`](MSRB-krylov/Selection/FCG.lean#L33)

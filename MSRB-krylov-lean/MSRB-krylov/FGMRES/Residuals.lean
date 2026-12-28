@@ -214,7 +214,7 @@ theorem breakdown_iff (hw : w = 0) :
     rw [ffom_vector h y hy, hw, smul_zero, norm_zero] at hm
     exact norm_le_zero_iff.mp hm
 
-/-- Proposition 3.1 directly for the small residual reported on line 14. -/
+/-- Proposition 3.1 directly for the small residual reported on line 13. -/
 theorem reported_bound (hH : 0 < k → IsUnit (H A P Q k k).det)
     (y : Coeff (k+1)) (hy : ∀ z : Coeff (k+1), ‖small A P Q r y‖ ≤ ‖small A P Q r z‖) :
     ‖small A P Q r y‖ ≤

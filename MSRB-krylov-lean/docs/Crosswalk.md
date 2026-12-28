@@ -1,14 +1,14 @@
 # Manuscript crosswalk
 
-The references follow the 29-page manuscript by Ning Tang and Zhichao Peng. Click a theorem name to open its source. The PDF uses names relative to MSRB-krylov.
+Page and equation numbers follow the [35-page manuscript](../formalization.yaml) by Ning Tang and Zhichao Peng, compiled on December 26, 2026. Select a theorem name to open its Lean source. The [illustrated guide](../What-Lean-Proves-MSRB-krylov.pdf) lists source paths relative to `MSRB-krylov/`.
 
 ## Offline construction and FGMRES
 
-Sections 2.1–3.2   /   pp. 3–7
+Sections 2.1–3.2   /   pp. 4–9
 
 ### Offline algebra
 
-Eqs. (12)–(15)   ·   pp. 4–5
+Eqs. (12)–(15)   ·   pp. 5–6
 
 Given the previous inverse actions and a nonzero normalization factor, the update solves the next system. Separate lemmas distribute affine projection and rewrite the defect. These identities explain reuse of earlier solves.
 
@@ -16,7 +16,7 @@ Given the previous inverse actions and a nonzero normalization factor, the updat
 
 ### Flexible Arnoldi
 
-Algorithm 1   ·   Eq. (17)   ·   pp. 5–6
+Algorithm 1   ·   Eq. (17)   ·   pp. 6–7
 
 Starting from a nonzero residual, sequential projections preserve earlier orthogonality. Normalizing nonzero remainders gives an orthonormal family and the matrix identity AZ = QH with the extended Hessenberg matrix. [`«MSRB-krylov».FGMRES.Arnoldi.shear_run`](../MSRB-krylov/FGMRES/Example.lean#L12) realizes a nonzero first remainder and an invertible projected system in two dimensions.
 
@@ -24,7 +24,7 @@ Starting from a nonzero residual, sequential projections preserve earlier orthog
 
 ### Two residuals, one basis
 
-Algorithm 1, line 14   ·   Eq. (18)
+Algorithm 1, lines 13–16   ·   Eq. (18)   ·   p. 7
 
 Splitting off the unnormalized remainder proves equality of the physical and small least-squares norms. The FFOM norm is the subdiagonal magnitude times the last coefficient magnitude when the projected solve exists. A zero remainder alone does not certify convergence.
 
@@ -32,7 +32,7 @@ Splitting off the unnormalized remainder proves equality of the physical and sma
 
 ### One-step residual bound
 
-Proposition 3.1   ·   Eqs. (19)–(22)
+Proposition 3.1   ·   Eqs. (19)–(22)   ·   p. 8
 
 A trial update cancels the previous FFOM residual up to the current inverse-action defect. FGMRES minimality bounds the new norm by the previous FFOM norm times the defect norm. The first step uses the initial residual.
 
@@ -40,7 +40,7 @@ A trial update cancels the previous FFOM residual up to the current inverse-acti
 
 ### Accuracy and certification
 
-Corollary 3.2 and Remark 3.3   ·   Eqs. (23)–(25)
+Corollary 3.2 and Remark 3.3   ·   Eqs. (23)–(25)   ·   pp. 8–9
 
 Before convergence the FGMRES norm is positive and no larger than the FFOM norm. For step m > 1 the argument needs the previous projected solve. Taking the maximum certifies each evaluated trajectory under its pointwise hypotheses.
 
@@ -48,11 +48,11 @@ Before convergence the FGMRES norm is positive and no larger than the FFOM norm.
 
 ## Transport and the sweep-free bound
 
-Section 3.3   /   pp. 8–11
+Section 3.3   /   pp. 9–14
 
 ### Density defect
 
-Eqs. (28)–(34)   ·   pp. 8–9
+Eqs. (28)–(34)   ·   pp. 10–11
 
 The discrete density action and reduced coefficients give a defect in terms of the scalar-flux correction error. The matrix result assumes the required density and reduced solves are nonsingular. The transport PDE and snapshot generation enter through discrete data. [`«MSRB-krylov».RTE.snapshot_average`](../MSRB-krylov/RTE/Assembly.lean#L15) recovers the angular mean after (29). [`«MSRB-krylov».RTE.signed_defect`](../MSRB-krylov/RTE/Assembly.lean#L21) retains the minus sign in (33) before the norm is taken.
 
@@ -60,7 +60,7 @@ The discrete density action and reduced coefficients give a defect in terms of t
 
 ### Upwind DG coercivity
 
-Eq. (35)   ·   p. 9
+Eq. (35)   ·   p. 12
 
 The discrete Green identity, shared face data and homogeneous inflow yield the streaming energy inequality. Nonnegative quadrature, identity mass and a positive total cross-section lower bound give coercivity. Mesh assembly is an input. [`«MSRB-krylov».RTE.DG.unit_cell`](../MSRB-krylov/RTE/UpwindDG.lean#L207) verifies these algebraic conditions for a constant basis with opposite boundary normals.
 
@@ -68,7 +68,7 @@ The discrete Green identity, shared face data and homogeneous inflow yield the s
 
 ### Directional enclosure
 
-Lemma 3.4   ·   Eqs. (36)–(42)
+Lemma 3.4   ·   Eqs. (36)–(42)   ·   p. 12
 
 The symmetric part of each directional operator dominates the positive total cross-section matrix T. This implies invertibility. Completing the square encloses each solution, and nonnegative normalized angular weights preserve the enclosure.
 
@@ -76,7 +76,7 @@ The symmetric part of each directional operator dominates the positive total cro
 
 ### Defect and cost
 
-Theorem 3.5   ·   Eqs. (43)–(51)
+Theorem 3.5   ·   Eqs. (43)–(51)   ·   p. 13
 
 Weighted Cauchy–Schwarz controls the cross term. Once the inverse action is available, two spatial solves with T suffice for the bound. The theorem establishes the formula. Runtime and the cost of obtaining that action are outside the proof. [`«MSRB-krylov».RTE.assembled_bound`](../MSRB-krylov/RTE/Assembly.lean#L31) applies (31) and (44) to the matrix obtained by summing the projected directional block rows in [`«MSRB-krylov».RTE.reduced`](../MSRB-krylov/RTE/Assembly.lean#L26).
 
@@ -84,7 +84,7 @@ Weighted Cauchy–Schwarz controls the cross term. Once the inverse action is av
 
 ### When is the new bound sharper?
 
-Remark 3.6   ·   p. 11
+Remark 3.6   ·   p. 14
 
 Let d be the scalar-flux error minus the enclosure center h. The new bound is strictly smaller precisely when h is nonzero and T d differs from the lower bound times d. Uniform T equal to that lower bound times the identity yields equality.
 
@@ -92,11 +92,11 @@ Let d be the scalar-flux error minus the enclosure center h. The new bound is st
 
 ## Discrete models and FCG corrections
 
-Remarks 3.7 and 4.3   /   Sections 4.1–4.2
+Remark 3.7 and Sections 4.1–4.2   /   pp. 14–19
 
 ### Diamond and weighted diamond difference
 
-Remark 3.7   ·   p. 11
+Remark 3.7   ·   p. 14
 
 Cell balance and outgoing weights between one half and one give a local energy inequality. Matching interior faces cancel under homogeneous inflow. The response estimate uses cell volumes. Conversion to an unscaled Euclidean norm divides the bound by the square root of the smallest volume.
 
@@ -104,7 +104,7 @@ Cell balance and outgoing weights between one half and one give a local energy i
 
 ### Step characteristics
 
-Remark 3.7   ·   p. 11
+Remark 3.7   ·   p. 14
 
 The proof integrates a constant-coefficient ray equation with constant incoming data per face. It assumes the chord geometry, transfer relations, integrability and exact cell and outgoing averages. Other face reconstructions require separate justification. [`«MSRB-krylov».RTE.Cell.slab_example`](../MSRB-krylov/RTE/Characteristics.lean#L145) gives a unit chord with vacuum inflow, positive outflow and a positive cell average.
 
@@ -112,23 +112,29 @@ The proof integrates a constant-coefficient ray equation with constant incoming 
 
 ### Pure Galerkin and fine correction
 
-Eqs. (52)–(54)   ·   p. 12
+Eqs. (52)–(55)   ·   p. 15
 
-For a fixed iterate and basis, split the fine-first multiplicative update into w and its added component v. The squared error gain is twice the residual work on v minus its squared energy norm. Positivity characterizes improvement. A separate test compares the optimized steps for a fixed history.
+For a fixed iterate and basis, split the fine-first multiplicative update into w and its added component v. Equation (54) defines v. Equation (55) gives the squared error gain as twice the residual work on v minus its squared energy norm. Positivity characterizes improvement. A separate test compares the optimized steps for a fixed history.
 
 [`«MSRB-krylov».FCG.rom_reduced`](../MSRB-krylov/FCG/Galerkin.lean#L70) · [`«MSRB-krylov».FCG.TwoLevel.approximation_iff`](../MSRB-krylov/FCG/TwoLevel.lean#L138) · [`«MSRB-krylov».FCG.TwoLevel.window_iff`](../MSRB-krylov/FCG/TwoLevel.lean#L79)
 
+### Error snapshots
+
+Eq. (56)   ·   p. 15   ·   Algorithm 3, line 4 (p. 16)
+
+Equation (56) normalizes each nonzero error by its Euclidean norm and leaves zero columns unchanged. In [`«MSRB-krylov».FCG.POD.normalized`](../MSRB-krylov/FCG/POD.lean#L22), choosing the identity for H gives this normalization. [`«MSRB-krylov».FCG.POD.normalized_zero`](../MSRB-krylov/FCG/POD.lean#L26) covers a zero input for any H. The [weighted POD estimate](#weighted-pod-tail) in Remark 4.5 uses a fixed SPD weight.
+
 ### Retained directions
 
-Lemma 4.1   ·   Eqs. (57)–(59)   ·   Algorithms 3 and 4
+Lemma 4.1   ·   Eqs. (58)–(60)   ·   p. 17
 
-Induction over the truncated window establishes orthogonality and local minimization. Prior steps require nonzero directions. The update uses a nonzero current direction. Appendix A gives the recurrence on p. 27.
+Induction over the truncated window establishes orthogonality and local minimization. Prior steps require nonzero directions. The update uses a nonzero current direction. Algorithm 3 (p. 16) uses the recurrence for training. Algorithm 4 (Appendix A, p. 33) gives the FCG iteration.
 
 [`«MSRB-krylov».FCG.current_orthogonal`](../MSRB-krylov/FCG/Window.lean#L92) · [`«MSRB-krylov».FCG.updated_orthogonal`](../MSRB-krylov/FCG/Local.lean#L45) · [`«MSRB-krylov».FCG.local_minimum`](../MSRB-krylov/FCG/Local.lean#L92)
 
 ### IPCG equivalence
 
-Remark 4.3   ·   p. 15
+Remark 4.3   ·   p. 19
 
 On a finite prefix with common starting data, matching preconditioned residuals and nonzero denominators, the residual-difference IPCG coefficient equals the FCG(1) projection coefficient. Equality of iterates follows step by step for this recurrence. [`«MSRB-krylov».FCG.IPCG.regular_example`](../MSRB-krylov/FCG/IPCG.lean#L290) realizes both recurrences with a nonzero error after the first step.
 
@@ -136,11 +142,11 @@ On a finite prefix with common starting data, matching preconditioned residuals 
 
 ## Energy contraction and evaluation
 
-Theorem 4.2 through Remark 4.5   /   pp. 14–17
+Theorem 4.2 through Remark 4.5   /   pp. 17–21
 
 ### General preconditioning
 
-Theorem 4.2, part 1   ·   Eq. (61)
+Theorem 4.2, part 1   ·   Eqs. (57), (62), (65)–(67)   ·   pp. 16–18
 
 For an SPD system and nonzero current error, relative correction error below one ensures a nonzero direction. The next energy-error ratio is bounded by that relative error. This part applies after a switch when the same hypotheses hold.
 
@@ -148,15 +154,15 @@ For an SPD system and nonzero current error, relative correction error below one
 
 ### Exact identity for a pure Galerkin step
 
-Theorem 4.2, part 2   ·   Eqs. (60), (62)–(70)
+Theorem 4.2, part 2   ·   Eqs. (61), (63)–(64), (68)–(71)   ·   pp. 17–18
 
-Let E be the relative ROM error and c the squared projection cosine. For a nonzero Galerkin correction, the squared contraction equals (E² − c)/(1 − c), with 0 ≤ c ≤ E² < 1. Equality with E² occurs exactly when orthogonalization leaves the correction unchanged.
+Let E be the relative ROM error and c the squared projection cosine. For a nonzero Galerkin correction, the squared contraction in (64) equals (E² − c)/(1 − c), with 0 ≤ c ≤ E² < 1. Equality with E² occurs exactly when orthogonalization leaves the correction unchanged.
 
 [`«MSRB-krylov».FCG.one_step_rom`](../MSRB-krylov/FCG/Theorem.lean#L51) · [`«MSRB-krylov».FCG.exact_identity`](../MSRB-krylov/FCG/Theorem.lean#L58) · [`«MSRB-krylov».FCG.one_step_bounds`](../MSRB-krylov/FCG/Theorem.lean#L72) · [`«MSRB-krylov».FCG.IPCG.exact_identity`](../MSRB-krylov/FCG/IPCG.lean#L276)
 
 ### Forward solve
 
-Corollary 4.4   ·   Eqs. (71)–(74)
+Corollary 4.4   ·   Eqs. (72)–(75)   ·   pp. 19–20
 
 For a full-column-rank basis and a supplied Cholesky factorization, the squared correction energy equals the squared Euclidean norm of the forward solution. The denominator is positive because the current error is nonzero and the system is SPD.
 
@@ -164,7 +170,7 @@ For a full-column-rank basis and a supplied Cholesky factorization, the squared 
 
 ### Appending modes
 
-Eqs. (75)–(76)   ·   p. 16
+Eqs. (76)–(77)   ·   p. 20
 
 Appending columns without changing the old ones preserves the leading blocks. Schur complement positivity and the block forward solve give the incremental update. Strict decrease occurs exactly when the new forward right-hand side after elimination is nonzero.
 
@@ -172,7 +178,7 @@ Appending columns without changing the old ones preserves the leading blocks. Sc
 
 ### Weighted POD tail
 
-Remark 4.5   ·   pp. 16–17
+Remark 4.5   ·   pp. 20–21
 
 For H-normalized columns, exact weighted decomposition identities and spectral equivalence, the root-mean-square tail is multiplied by √(N Γ) to bound each nonzero training error. N counts active columns and Γ is the worst spectral ratio. The SVD algorithm itself is outside the proof. [`«MSRB-krylov».FCG.POD.normalized_zero`](../MSRB-krylov/FCG/POD.lean#L26) states the convention for a zero input column.
 
@@ -184,7 +190,7 @@ Algorithm 2   /   Sections 2.1, 3.2 and 4.3
 
 ### Minimum rank for a given tolerance
 
-Eq. (7)   ·   p. 4
+Eq. (7)   ·   p. 5
 
 Given the singular values, the chosen prefix is the smallest satisfying the energy threshold. A zero spectrum gives rank zero. Geometric tightening eventually retains all positive modes. A search may repeat or skip ranks.
 
@@ -192,7 +198,7 @@ Given the singular values, the chosen prefix is the smallest satisfying the ener
 
 ### Stopping and acceptance
 
-Algorithm 2   ·   p. 7
+Algorithm 2   ·   p. 9
 
 The single-level model separates certification, exhaustion, empty samples and unavailable tests. Return at exhaustion does not imply success. The first passing tolerance can skip the smallest rank that meets the Krylov target.
 
@@ -200,7 +206,7 @@ The single-level model separates certification, exhaustion, empty samples and un
 
 ### Two FGMRES tests can increase
 
-Eqs. (24) and (51)   ·   algebraic counterexample
+Eqs. (24) and (51)   ·   pp. 8 and 13   ·   algebraic counterexample
 
 For one fixed snapshot matrix, ranks 1, 2 and 3 give squared defects 9/52, 4/13 and 0. The sweep-free bounds are 3/5, 4/5 and 0. Both grow at rank 2. This example uses matrix assumptions and makes no claim about any particular DG mesh.
 
@@ -208,15 +214,15 @@ For one fixed snapshot matrix, ranks 1, 2 and 3 give squared defects 9/52, 4/13 
 
 ### FCG has a monotone indicator
 
-Eq. (71)   ·   p. 16
+Eq. (72)   ·   p. 19
 
-For nested spaces and fixed evaluated errors, best approximation makes the maximum indicator nonincreasing. Exact inclusion gives zero for nonzero training errors. Converged samples contribute zero by [`«MSRB-krylov».FCG.romError_zero`](../MSRB-krylov/FCG/Galerkin.lean#L86). With independent columns at every candidate rank and inclusion at full active rank, [`«MSRB-krylov».Selection.selected_galerkin`](../MSRB-krylov/Selection/FCG.lean#L90) certifies invertibility and the relative error bound for nonzero samples. Round-off is discussed on p. 16 between (74) and (75). Remark 5.1 on pp. 23–24 discusses switching preconditioners and the effect of additional levels.
+For nested spaces and fixed evaluated errors, best approximation makes the maximum indicator nonincreasing. Exact inclusion gives zero for nonzero training errors. Converged samples contribute zero by [`«MSRB-krylov».FCG.romError_zero`](../MSRB-krylov/FCG/Galerkin.lean#L86). With independent columns at every candidate rank and inclusion at full active rank, [`«MSRB-krylov».Selection.selected_galerkin`](../MSRB-krylov/Selection/FCG.lean#L90) certifies invertibility and the relative error bound for nonzero samples. Page 20 discusses round-off between (75) and (76). This comparison holds at a fixed iteration. Table 8 (pp. 29–30) studies the effect of changing the number of ROM levels.
 
 [`«MSRB-krylov».Selection.worst_mono`](../MSRB-krylov/Selection/FCG.lean#L58) · [`«MSRB-krylov».Selection.fcg_success`](../MSRB-krylov/Selection/FCG.lean#L75) · [`«MSRB-krylov».Selection.accepted_step`](../MSRB-krylov/Selection/FCG.lean#L108)
 
 ### Correction quality versus step quality
 
-Eqs. (54) and (63)   ·   exact examples
+Eqs. (54)–(55) and (64)   ·   pp. 15 and 18   ·   exact examples
 
 In the three-dimensional identity example, E² = 2/3 and c = 1/3 give a squared contraction of 1/2. A different example lowers the squared correction error from 6 to 2 while raising the squared error after the FCG step from 0 to 9/13. These comparisons answer different questions.
 
@@ -228,7 +234,7 @@ Lean 4.37.1   /   PaperLib bad0998200   /   298 baseline declarations and 23 add
 
 ### Galerkin projection
 
-Section 2 and Lemma 4.1   ·   ReducedBasisProjection
+Eqs. (8), (52)–(53)   ·   pp. 5 and 15   ·   ReducedBasisProjection
 
 PaperLib proves positivity and invertibility of the reduced matrix, the residual test and uniqueness. The MSRB-krylov proof reverses the residual sign and uses symmetry to obtain energy orthogonality. Snapshot recovery only needs an invertible reduced system.
 
@@ -236,7 +242,7 @@ PaperLib proves positivity and invertibility of the reduced matrix, the residual
 
 ### Arnoldi and least squares
 
-Algorithm 1   ·   Frobenius and FlexibleGMRES
+Algorithm 1   ·   p. 7   ·   Frobenius and FlexibleGMRES
 
 For a completed run, the trial columns and Hessenberg matrix satisfy PaperLib’s flexible Arnoldi relation. Its residual identity and minimizing coefficients apply in correction coordinates. The general proof uses column isometry before the final normalization, so a zero remainder is allowed.
 
@@ -244,7 +250,7 @@ For a completed run, the trial columns and Hessenberg matrix satisfy PaperLib’
 
 ### Cholesky evaluation
 
-Corollary 4.4   ·   BlockCholesky
+Corollary 4.4   ·   pp. 19–20   ·   BlockCholesky
 
 For a basis indexed by Fin p, PaperLib constructs an invertible lower triangular factor. The original evaluation theorem accepts any valid factor. The local block proof still shows how to reuse the old forward solution when adding columns.
 
@@ -252,7 +258,7 @@ For a basis indexed by Fin p, PaperLib constructs an invertible lower triangular
 
 ### Weighted snapshots
 
-Remark 4.5   ·   WeightedPod and CompactSVD
+Remark 4.5   ·   pp. 20–21   ·   WeightedPod and CompactSVD
 
 Apply an ordered thin SVD to the weighted, normalized snapshot matrix. Split the modes into retained and discarded columns. Weighted orthogonality supplies full column rank. The MSRB-krylov tail estimate then gives the same samplewise factor √(N Γ).
 

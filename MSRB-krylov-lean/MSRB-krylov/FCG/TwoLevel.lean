@@ -2,12 +2,12 @@ module
 
 public import «MSRB-krylov».FCG.Theorem
 
-/-! (54) — Expand the energy difference for a fine solve followed by a reduced solve. Compare
+/-! (54)–(55) — Expand the energy difference for a fine solve followed by a reduced solve. Compare
 optimized steps separately. -/
 
 public section
 
-/-! Equation (54). Compare both candidates at exactly the same error,
+/-! Equations (54)–(55). Compare both candidates at exactly the same error,
 basis and (for an FCG comparison) retained history. -/
 noncomputable section
 open Matrix

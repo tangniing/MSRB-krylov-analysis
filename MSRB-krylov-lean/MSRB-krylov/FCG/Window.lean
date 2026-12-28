@@ -2,7 +2,7 @@ module
 
 public import «MSRB-krylov».FCG.Core
 
-/-! Algorithms 3 and 4, (57)–(58) — Use a half-open history window to prove the orthogonality
+/-! Algorithms 3 and 4, (58)–(59) — Use a half-open history window to prove the orthogonality
 invariants by induction. -/
 
 public section
@@ -12,7 +12,7 @@ public section
 
 The retained indices are the half-open interval from `m - t` to `m`, with
 truncated subtraction on naturals. The direction sum is the one in Algorithm 3.
-The induction below proves the orthogonality in Lemma 4.1, equation (58).
+The induction below proves the orthogonality in Lemma 4.1, equation (59).
 Only indices strictly before `m` have to be free of breakdown.
 -/
 
@@ -88,7 +88,7 @@ theorem retained_orthogonal (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hb : IsSPD B)
         exact hdir i hi'
       · exact hpair i hi' j hj' hij
 
-/-- Equation (58), applied to the direction computed at the current step. -/
+/-- Equation (59), applied to the direction computed at the current step. -/
 theorem current_orthogonal (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hb : IsSPD B)
     (t m : ℕ) (e w d : ℕ → V)
     (hd : ∀ k ≤ m, d k = searchDir B t k (w k) d)

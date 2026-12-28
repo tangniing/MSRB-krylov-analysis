@@ -3,7 +3,7 @@ module
 public import «MSRB-krylov».FCG.Window
 public import «MSRB-krylov».FCG.Galerkin
 
-/-! Lemma 4.1 and (61) — Prove local optimality and contraction for a general preconditioner
+/-! Lemma 4.1 and (62) — Prove local optimality and contraction for a general preconditioner
 under the relative error hypothesis. -/
 
 public section

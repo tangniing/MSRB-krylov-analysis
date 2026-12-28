@@ -12,7 +12,7 @@ sources:
     authors:
       - Ning Tang
       - Zhichao Peng
-    id: "sha256:75ab1378f27e49d1014fb30bae036a5d790551687332554a3f88fede2a152439"
+    id: "sha256:ffbaa90e82f098622ef7352925722e22d3b413962017c330201bb327e8351e71"
     type: article
     relationship: formalizes
     author_endorsement: other
@@ -20,7 +20,7 @@ sources:
     source_category: other
     location: Sections 3 and 4 and supporting algorithms
     note: >-
-      Local 29-page manuscript, Analysis_Trajectory_ROM (2).pdf, compiled on 2026-12-23.
+      Local 35-page manuscript, Analysis_Trajectory_ROM (2).pdf, compiled on 2026-12-26.
       The manuscript license and author endorsement are undocumented.
 automation:
   methods:

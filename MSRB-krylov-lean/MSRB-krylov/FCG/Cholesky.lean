@@ -3,7 +3,7 @@ module
 public import «MSRB-krylov».FCG.Galerkin
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
-/-! Corollary 4.4, (72)–(76) — Convert the correction energy to a squared forward-solve norm.
+/-! Corollary 4.4, (73)–(77) — Convert the correction energy to a squared forward-solve norm.
 The second part extends the factor while keeping the old basis columns fixed. -/
 
 public section
@@ -41,7 +41,7 @@ theorem factor_unit (hG : G.PosDef) (hL : G = L * Lᵀ) : IsUnit L := by
 theorem inv_solve (hG : IsUnit G) (g : p → ℝ) : G *ᵥ (G⁻¹ *ᵥ g) = g := by
   rw [mulVec_mulVec, mul_nonsing_inv G ((isUnit_iff_isUnit_det G).mp hG), one_mulVec]
 
-/-- The second equality in (74). -/
+/-- The second equality in (75). -/
 theorem forward_energy (hG : G.PosDef) (hL : G = L * Lᵀ) (g : p → ℝ) :
     g ⬝ᵥ (G⁻¹ *ᵥ g) = sqNorm (L⁻¹ *ᵥ g) := by
   have hu := factor_unit hG hL
@@ -52,7 +52,7 @@ theorem forward_energy (hG : G.PosDef) (hL : G = L * Lᵀ) (g : p → ℝ) :
     _ = (L *ᵥ (L⁻¹ *ᵥ g)) ⬝ᵥ (G⁻¹ *ᵥ g) := by rw [inv_solve hu]
     _ = _ := by rw [← vecMul_transpose, ← dotProduct_mulVec, hy, sqNorm]
 
-/-- The first equality in (74), without assuming a nonzero correction. -/
+/-- The first equality in (75), without assuming a nonzero correction. -/
 theorem correction_energy (hA : A.PosDef) (hW : Function.Injective W.mulVec)
     (e : n → ℝ) :
     let g := Wᵀ *ᵥ (A *ᵥ e)
@@ -141,7 +141,7 @@ theorem new_block_unit (h : IsUnit (fromBlocks L 0 B C)) : IsUnit C := by
 def newForward (B : Matrix s p ℝ) (C : Matrix s s ℝ) (y : p → ℝ) (gNew : s → ℝ) :=
   C⁻¹ *ᵥ (gNew - B *ᵥ y)
 
-/-- (75) as a block forward solve. -/
+/-- (76) as a block forward solve. -/
 theorem block_forward (hL : IsUnit L) (hC : IsUnit C) (B : Matrix s p ℝ)
     (g : p → ℝ) (gNew : s → ℝ) :
     fromBlocks L 0 B C *ᵥ Sum.elim (L⁻¹ *ᵥ g) (newForward B C (L⁻¹ *ᵥ g) gNew) =
@@ -194,7 +194,7 @@ theorem schur_posDef (hA : A.PosDef) (hW : Function.Injective W.mulVec)
 def romErrorSq (A : Matrix n n ℝ) (W : Matrix n p ℝ) (e : n → ℝ) :=
   romError A W e ^ 2
 
-/-- (76), with arbitrary old and new block sizes. -/
+/-- (77), with arbitrary old and new block sizes. -/
 theorem incremental_update (hA : A.PosDef) (hW : Function.Injective W.mulVec)
     (hFull : Function.Injective (appendBasis W U).mulVec)
     (hL : Wᵀ * A * W = L * Lᵀ) (hB : B * Lᵀ = Uᵀ * A * W)

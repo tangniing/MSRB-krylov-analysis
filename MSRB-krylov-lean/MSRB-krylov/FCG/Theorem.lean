@@ -4,12 +4,12 @@ public import «MSRB-krylov».FCG.Identity
 public import «MSRB-krylov».FCG.Window
 public import «MSRB-krylov».FCG.Galerkin
 
-/-! Theorem 4.2, (62)–(63) — Combine window orthogonality with Galerkin optimality. Start at
+/-! Theorem 4.2, (63)–(64) — Combine window orthogonality with Galerkin optimality. Start at
 exact_identity for the paper formula. -/
 
 public section
 
-/-! # Theorem 4.2 (2), 29-page manuscript, equations (62) and (63)
+/-! # Theorem 4.2 (2), 35-page manuscript, equations (63) and (64)
 
 No orthogonality condition is assumed in the matrix theorems below. Unless we
 need the explicit error at m+1, we use 'nextError' to express that error. The
@@ -53,8 +53,8 @@ theorem one_step_rom : OneStep (energyForm A) (e m) (w m) (d m) := by
   exact one_step_reduced hA t m e w d hd he hne hw W c (hwrom.trans hc) hred
 
 include hA hd he hne hw hW hwrom in
-/-- The exact one-step identity (63). Here ε is the relative ROM error
-and c is the squared cosine from (60). The time index is an argument. -/
+/-- The exact one-step identity (64). Here ε is the relative ROM error
+and c is the squared cosine from (61). The time index is an argument. -/
 theorem exact_identity
     (hupdate : e (m + 1) = nextError (energyForm A) (e m) (d m)) :
     let B := energyForm A

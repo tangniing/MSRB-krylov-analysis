@@ -1,14 +1,14 @@
 # MSRB-krylov proofs in Lean 4 with PaperLib
 
-> This formalization is of the 29-page manuscript *Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods* by Ning Tang and Zhichao Peng. The [source metadata](formalization.yaml) identifies the exact local PDF by its SHA-256 digest.
+> This guide follows the 35-page manuscript *Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods* by Ning Tang and Zhichao Peng. The [source metadata](formalization.yaml) identifies the exact local PDF by its SHA-256 digest.
 
 [FGMRES and transport (§3)](#section-3-fgmres-and-transport) · [FCG (§4)](#section-4-fcg) · [Algorithms and supporting results](#algorithms-and-supporting-results) · [Quick start](#quick-start) · [Installation](#installation-from-scratch)
 
 ## From the paper to the proofs
 
-The tables follow the 29-page manuscript (`Analysis_Trajectory_ROM (2).pdf`). Select a **paper reference** for the assumptions and a proof summary, a **file** for the whole module, or a **declaration** to jump to its source line on GitHub. In a local editor, search for the declaration name.
+Page and equation numbers refer to the December 26, 2026 version of `Analysis_Trajectory_ROM (2).pdf`. Select a **paper reference** for the assumptions and a proof summary, a **file** for the whole module, or a **declaration** to jump to its source line on GitHub. In a local editor, search for the declaration name.
 
-For example, to check equation (63), open [`exact_identity`](MSRB-krylov/FCG/Theorem.lean#L58). For the inequalities and equality cases in the same theorem, open [`one_step_bounds`](MSRB-krylov/FCG/Theorem.lean#L72).
+For example, to check equation (64), open [`exact_identity`](MSRB-krylov/FCG/Theorem.lean#L58). For the inequalities and equality cases in the same theorem, open [`one_step_bounds`](MSRB-krylov/FCG/Theorem.lean#L72).
 
 ### Section 3. FGMRES and transport
 
@@ -20,23 +20,23 @@ For example, to check equation (63), open [`exact_identity`](MSRB-krylov/FCG/The
 | [Lemma 3.4](docs/Crosswalk.md#directional-enclosure)<br>(36)–(38) | The directional solutions and their weighted average lie in the same weighted ball. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`weighted_enclosure_matrix`](MSRB-krylov/RTE/SweepFree.lean#L291) |
 | [Theorem 3.5](docs/Crosswalk.md#defect-and-cost)<br>(43)–(44) | The scalar-flux correction error gives a sweep-free upper bound on the transport defect. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`sweep_free_bound_matrix`](MSRB-krylov/RTE/SweepFree.lean#L299) |
 | [Theorem 3.5](docs/Crosswalk.md#defect-and-cost)<br>(50) | Given the inverse action, two spatial solves suffice to evaluate the weighted terms. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`two_solves`](MSRB-krylov/RTE/SweepFree.lean#L217) |
-| [Remark 3.6](docs/Crosswalk.md#when-is-the-new-bound-sharper)<br>p. 11 | The estimate is at least as sharp as the triangle bound. The proof characterizes strict improvement. | [Comparison.lean](MSRB-krylov/RTE/Comparison.lean) | [`delta_le_triangle`](MSRB-krylov/RTE/Comparison.lean#L89) · [`strict_iff`](MSRB-krylov/RTE/Comparison.lean#L97) |
-| [Remark 3.7](docs/Crosswalk.md#diamond-and-weighted-diamond-difference)<br>p. 11 | Cell balances give the energy inequality for diamond and weighted diamond difference. | [CellVolume.lean](MSRB-krylov/RTE/CellVolume.lean) | [`dd`](MSRB-krylov/RTE/CellVolume.lean#L71) · [`wdd`](MSRB-krylov/RTE/CellVolume.lean#L56) |
-| [Remark 3.7](docs/Crosswalk.md#step-characteristics)<br>p. 11 | The step-characteristics estimate follows under the stated ray geometry and exact averaging assumptions. | [Characteristics.lean](MSRB-krylov/RTE/Characteristics.lean) | [`step_characteristics`](MSRB-krylov/RTE/Characteristics.lean#L135) |
+| [Remark 3.6](docs/Crosswalk.md#when-is-the-new-bound-sharper)<br>p. 14 | The estimate is at least as sharp as the triangle bound. The proof characterizes strict improvement. | [Comparison.lean](MSRB-krylov/RTE/Comparison.lean) | [`delta_le_triangle`](MSRB-krylov/RTE/Comparison.lean#L89) · [`strict_iff`](MSRB-krylov/RTE/Comparison.lean#L97) |
+| [Remark 3.7](docs/Crosswalk.md#diamond-and-weighted-diamond-difference)<br>p. 14 | Cell balances give the energy inequality for diamond and weighted diamond difference. | [CellVolume.lean](MSRB-krylov/RTE/CellVolume.lean) | [`dd`](MSRB-krylov/RTE/CellVolume.lean#L71) · [`wdd`](MSRB-krylov/RTE/CellVolume.lean#L56) |
+| [Remark 3.7](docs/Crosswalk.md#step-characteristics)<br>p. 14 | The step-characteristics estimate follows under the stated ray geometry and exact averaging assumptions. | [Characteristics.lean](MSRB-krylov/RTE/Characteristics.lean) | [`step_characteristics`](MSRB-krylov/RTE/Characteristics.lean#L135) |
 
 ### Section 4. FCG
 
 | Paper | What Lean proves | File | Declaration |
 | --- | --- | --- | --- |
-| [Lemma 4.1](docs/Crosswalk.md#retained-directions)<br>(57)–(58) | The current error and search direction are energy-orthogonal to the retained directions. | [Window.lean](MSRB-krylov/FCG/Window.lean) | [`current_orthogonal`](MSRB-krylov/FCG/Window.lean#L92) |
-| [Lemma 4.1](docs/Crosswalk.md#retained-directions)<br>(59) | The updated error has minimum energy norm over the local search space. | [Local.lean](MSRB-krylov/FCG/Local.lean) | [`local_minimum`](MSRB-krylov/FCG/Local.lean#L92) |
-| [Theorem 4.2, part 1](docs/Crosswalk.md#general-preconditioning)<br>(61) | For a general preconditioner, relative correction error below one guarantees contraction. | [Local.lean](MSRB-krylov/FCG/Local.lean) | [`general_contraction_matrix`](MSRB-krylov/FCG/Local.lean#L140) |
-| [Theorem 4.2, part 2](docs/Crosswalk.md#exact-identity-for-a-pure-galerkin-step)<br>(62)–(63) | For a nonzero Galerkin correction, the relative error and projection angle determine the squared contraction factor. | [Theorem.lean](MSRB-krylov/FCG/Theorem.lean) | [`exact_identity`](MSRB-krylov/FCG/Theorem.lean#L58) · [`one_step_bounds`](MSRB-krylov/FCG/Theorem.lean#L72) |
-| [Remark 4.3](docs/Crosswalk.md#ipcg-equivalence)<br>p. 15 | IPCG and FCG(1) have the same iterates for matching initial data and preconditioned residuals without breakdown. | [IPCG.lean](MSRB-krylov/FCG/IPCG.lean) | [`same_trajectory`](MSRB-krylov/FCG/IPCG.lean#L177) |
-| [Corollary 4.4](docs/Crosswalk.md#forward-solve)<br>(72)–(74) | A Cholesky forward solve gives the squared relative ROM error. | [Cholesky.lean](MSRB-krylov/FCG/Cholesky.lean) | [`cholesky_evaluation`](MSRB-krylov/FCG/Cholesky.lean#L90) |
+| [Lemma 4.1](docs/Crosswalk.md#retained-directions)<br>(58)–(59) | The current error and search direction are energy-orthogonal to the retained directions. | [Window.lean](MSRB-krylov/FCG/Window.lean) | [`current_orthogonal`](MSRB-krylov/FCG/Window.lean#L92) |
+| [Lemma 4.1](docs/Crosswalk.md#retained-directions)<br>(60) | The updated error has minimum energy norm over the local search space. | [Local.lean](MSRB-krylov/FCG/Local.lean) | [`local_minimum`](MSRB-krylov/FCG/Local.lean#L92) |
+| [Theorem 4.2, part 1](docs/Crosswalk.md#general-preconditioning)<br>(62) | For a general preconditioner, relative correction error below one guarantees contraction. | [Local.lean](MSRB-krylov/FCG/Local.lean) | [`general_contraction_matrix`](MSRB-krylov/FCG/Local.lean#L140) |
+| [Theorem 4.2, part 2](docs/Crosswalk.md#exact-identity-for-a-pure-galerkin-step)<br>(63)–(64) | For a nonzero Galerkin correction, the relative error and projection angle determine the squared contraction factor. | [Theorem.lean](MSRB-krylov/FCG/Theorem.lean) | [`exact_identity`](MSRB-krylov/FCG/Theorem.lean#L58) · [`one_step_bounds`](MSRB-krylov/FCG/Theorem.lean#L72) |
+| [Remark 4.3](docs/Crosswalk.md#ipcg-equivalence)<br>p. 19 | IPCG and FCG(1) have the same iterates for matching initial data and preconditioned residuals without breakdown. | [IPCG.lean](MSRB-krylov/FCG/IPCG.lean) | [`same_trajectory`](MSRB-krylov/FCG/IPCG.lean#L177) |
+| [Corollary 4.4](docs/Crosswalk.md#forward-solve)<br>(73)–(75) | A Cholesky forward solve gives the squared relative ROM error. | [Cholesky.lean](MSRB-krylov/FCG/Cholesky.lean) | [`cholesky_evaluation`](MSRB-krylov/FCG/Cholesky.lean#L90) |
 | [Corollary 4.4](docs/Crosswalk.md#cholesky-evaluation)<br>Factor existence | The finite-dimensional construction supplies the factor from the reduced matrix hypotheses. | [Canonical.lean](MSRB-krylov/FCG/Canonical.lean) | [`canonical_evaluation`](MSRB-krylov/FCG/Canonical.lean#L26) |
-| [After Corollary 4.4](docs/Crosswalk.md#appending-modes)<br>(75)–(76) | Appending basis columns preserves the old factor block and updates the error using the new block. | [Cholesky.lean](MSRB-krylov/FCG/Cholesky.lean) | [`incremental_update`](MSRB-krylov/FCG/Cholesky.lean#L198) · [`incremental_gain`](MSRB-krylov/FCG/Cholesky.lean#L223) |
-| [Remark 4.5](docs/Crosswalk.md#weighted-pod-tail)<br>pp. 16–17 | The weighted POD tail bounds each nonzero training error and gives a sufficient accuracy test. | [POD.lean](MSRB-krylov/FCG/POD.lean) | [`pod_tail_bound`](MSRB-krylov/FCG/POD.lean#L171) · [`accuracy_test`](MSRB-krylov/FCG/POD.lean#L195) |
+| [After Corollary 4.4](docs/Crosswalk.md#appending-modes)<br>(76)–(77) | Appending basis columns preserves the old factor block and updates the error using the new block. | [Cholesky.lean](MSRB-krylov/FCG/Cholesky.lean) | [`incremental_update`](MSRB-krylov/FCG/Cholesky.lean#L198) · [`incremental_gain`](MSRB-krylov/FCG/Cholesky.lean#L223) |
+| [Remark 4.5](docs/Crosswalk.md#weighted-pod-tail)<br>pp. 20–21 | The weighted POD tail bounds each nonzero training error and gives a sufficient accuracy test. | [POD.lean](MSRB-krylov/FCG/POD.lean) | [`pod_tail_bound`](MSRB-krylov/FCG/POD.lean#L171) · [`accuracy_test`](MSRB-krylov/FCG/POD.lean#L195) |
 | [Remark 4.5](docs/Crosswalk.md#weighted-snapshots)<br>SVD construction | An ordered thin SVD of normalized, weighted snapshots supplies the decomposition for the tail bound. | [Weighted.lean](MSRB-krylov/FCG/Weighted.lean) | [`canonical_pod_bound`](MSRB-krylov/FCG/Weighted.lean#L97) |
 
 ### Algorithms and supporting results
@@ -55,13 +55,14 @@ The algorithm entries cover the stated recurrences, identities and stopping rule
 | [Eqs. (28)–(34)](docs/Crosswalk.md#density-defect)<br>§3.3 | The transport defect can be expressed through the scalar-flux correction error. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`defect_eq`](MSRB-krylov/RTE/SweepFree.lean#L200) |
 | [Eq. (35)](docs/Crosswalk.md#upwind-dg-coercivity)<br>§3.3 | Discrete face and volume identities give coercivity for upwind DG. | [UpwindDG.lean](MSRB-krylov/RTE/UpwindDG.lean) | [`coercivity`](MSRB-krylov/RTE/UpwindDG.lean#L170) |
 | [Eqs. (52)–(53)](docs/Crosswalk.md#pure-galerkin-and-fine-correction)<br>§4.1 | The ROM correction solves the reduced Galerkin system. | [Galerkin.lean](MSRB-krylov/FCG/Galerkin.lean) | [`rom_reduced`](MSRB-krylov/FCG/Galerkin.lean#L70) |
-| [Eq. (54)](docs/Crosswalk.md#pure-galerkin-and-fine-correction)<br>§4.1 | An energy test characterizes when a fine correction improves the approximation. | [TwoLevel.lean](MSRB-krylov/FCG/TwoLevel.lean) | [`approximation_iff`](MSRB-krylov/FCG/TwoLevel.lean#L138) |
-| [Eq. (54)](docs/Crosswalk.md#correction-quality-versus-step-quality)<br>Example | A better correction can give a worse optimized FCG step. | [FineExample.lean](MSRB-krylov/FCG/FineExample.lean) | [`better_approximation`](MSRB-krylov/FCG/FineExample.lean#L89) |
+| [Eqs. (54)–(55)](docs/Crosswalk.md#pure-galerkin-and-fine-correction)<br>§4.1 | An energy test characterizes when a fine correction improves the approximation. | [TwoLevel.lean](MSRB-krylov/FCG/TwoLevel.lean) | [`approximation_iff`](MSRB-krylov/FCG/TwoLevel.lean#L138) |
+| [Eqs. (54)–(55)](docs/Crosswalk.md#correction-quality-versus-step-quality)<br>Example | A better correction can give a worse optimized FCG step. | [FineExample.lean](MSRB-krylov/FCG/FineExample.lean) | [`better_approximation`](MSRB-krylov/FCG/FineExample.lean#L89) |
+| [Eq. (56)](docs/Crosswalk.md#error-snapshots)<br>Algorithm 3 | Taking H equal to the identity gives Euclidean normalization. A zero error remains zero. | [POD.lean](MSRB-krylov/FCG/POD.lean) | [`normalized`](MSRB-krylov/FCG/POD.lean#L22) · [`normalized_zero`](MSRB-krylov/FCG/POD.lean#L26) |
 | [Algorithms 3 and 4](docs/Crosswalk.md#retained-directions)<br>§4.1 and Appendix A | The truncated direction recurrence preserves orthogonality within the retained window. | [Window.lean](MSRB-krylov/FCG/Window.lean) | [`retained_orthogonal`](MSRB-krylov/FCG/Window.lean#L57) |
-| [Eqs. (56), (60), (63)](docs/Crosswalk.md#exact-identity-for-a-pure-galerkin-step)<br>Definitions | Relative error, squared projection cosine and squared energy ratio. | [Core.lean](MSRB-krylov/FCG/Core.lean) | [`relativeError`](MSRB-krylov/FCG/Core.lean#L38) · [`projectionRatioSq`](MSRB-krylov/FCG/Core.lean#L41) · [`energyRatioSq`](MSRB-krylov/FCG/Core.lean#L44) |
-| [Eqs. (63)–(70)](docs/Crosswalk.md#exact-identity-for-a-pure-galerkin-step)<br>Proof of Theorem 4.2 | The local energy calculation yields the exact contraction identity. | [Identity.lean](MSRB-krylov/FCG/Identity.lean) | [`local_one_step`](MSRB-krylov/FCG/Identity.lean#L63) |
-| [Eq. (63)](docs/Crosswalk.md#correction-quality-versus-step-quality)<br>Example | A three-dimensional example gives a squared contraction factor of 1/2. | [Example.lean](MSRB-krylov/FCG/Example.lean) | [`nontrivial`](MSRB-krylov/FCG/Example.lean#L85) |
-| [Eq. (71)](docs/Crosswalk.md#fcg-has-a-monotone-indicator)<br>§4.3 | The worst FCG indicator cannot increase for nested spaces and fixed evaluation errors. | [FCG.lean](MSRB-krylov/Selection/FCG.lean) | [`worst_mono`](MSRB-krylov/Selection/FCG.lean#L58) |
+| [Eqs. (57), (61), (64)](docs/Crosswalk.md#exact-identity-for-a-pure-galerkin-step)<br>Definitions | Relative error, squared projection cosine and squared energy ratio. | [Core.lean](MSRB-krylov/FCG/Core.lean) | [`relativeError`](MSRB-krylov/FCG/Core.lean#L38) · [`projectionRatioSq`](MSRB-krylov/FCG/Core.lean#L41) · [`energyRatioSq`](MSRB-krylov/FCG/Core.lean#L44) |
+| [Eqs. (64)–(71)](docs/Crosswalk.md#exact-identity-for-a-pure-galerkin-step)<br>Proof of Theorem 4.2 | The local energy calculation yields the exact contraction identity. | [Identity.lean](MSRB-krylov/FCG/Identity.lean) | [`local_one_step`](MSRB-krylov/FCG/Identity.lean#L63) |
+| [Eq. (64)](docs/Crosswalk.md#correction-quality-versus-step-quality)<br>Example | A three-dimensional example gives a squared contraction factor of 1/2. | [Example.lean](MSRB-krylov/FCG/Example.lean) | [`nontrivial`](MSRB-krylov/FCG/Example.lean#L85) |
+| [Eq. (72)](docs/Crosswalk.md#fcg-has-a-monotone-indicator)<br>§4.3 | The worst FCG indicator cannot increase for nested spaces and fixed evaluation errors. | [FCG.lean](MSRB-krylov/Selection/FCG.lean) | [`worst_mono`](MSRB-krylov/Selection/FCG.lean#L58) |
 
 [Back to the proof tables](#from-the-paper-to-the-proofs) · [All 321 theorem declarations](INDEX.md) · [Notation](#reading-the-notation) · [Scope and reproducibility](#scope-and-reproducibility)
 
@@ -71,7 +72,7 @@ The 31 proof modules contain 321 named theorems. The [signature check](#checking
 
 | Resource | Use it to |
 | --- | --- |
-| [What Lean proves about MSRB-krylov](What-Lean-Proves-MSRB-krylov.pdf) | Read the earlier illustrated guide. Use the [current index](INDEX.md) for updated source locations. |
+| [What Lean proves about MSRB-krylov](What-Lean-Proves-MSRB-krylov.pdf) | Read selected equations alongside proof summaries and Lean declaration locations. |
 | [Manuscript crosswalk](docs/Crosswalk.md) | Read how each argument in the paper translates to Lean. |
 | [Source map](#source-map) and [theorem index](INDEX.md) | Browse by folder or look up a fully qualified name for `#check`. |
 | [Explore.lean](Explore.lean) and [VS Code instructions](#interactive-proof-inspection-in-vs-code) | Inspect theorem statements and step through a proof. |
@@ -80,7 +81,7 @@ The 31 proof modules contain 321 named theorems. The [signature check](#checking
 
 ### How we used the `formalize` skill
 
-We used [Google DeepMind’s `formalize` skill](https://github.com/google-deepmind/formal-papers/blob/a3e4347d2b7bb56d2ce731b661b1faa28e080304/.agents/skills/formalize/SKILL.md) locally with OpenAI Codex to review the existing Lean proofs against the manuscript. Following its guidance, we made the zero-error convention in (71) explicit, proved the signed transport defect in (33), and added [concrete examples](#formalization-notes) for flexible Arnoldi, IPCG, upwind DG and step characteristics.
+We used [Google DeepMind’s `formalize` skill](https://github.com/google-deepmind/formal-papers/blob/a3e4347d2b7bb56d2ce731b661b1faa28e080304/.agents/skills/formalize/SKILL.md) locally with OpenAI Codex to review the existing Lean proofs against the manuscript. Following its guidance, we made the zero-error convention for (56) and (72) explicit, proved the signed transport defect in (33), and added [concrete examples](#formalization-notes) for flexible Arnoldi, IPCG, upwind DG and step characteristics.
 
 Lean checks the proofs locally. You can reproduce the [theorem and axiom checks](verify.sh) and [PaperLib checks](verify-paperlib.sh) without installing the skill or Codex.
 
@@ -117,12 +118,12 @@ The output is a proof check. There are no numerical iterations, figures or bench
 | Inspect the main theorem statements after building | `lake env lean Explore.lean` |
 | Check the file containing the FCG identity after building | `lake env lean MSRB-krylov/FCG/Theorem.lean` |
 | Check the FGMRES one-step bound (Proposition 3.1) after building | `lake env lean MSRB-krylov/FGMRES/OneStep.lean` |
-| Check the Cholesky proofs (Corollary 4.4 and equations (75)–(76)) after building | `lake env lean MSRB-krylov/FCG/Cholesky.lean` |
+| Check the Cholesky proofs (Corollary 4.4 and equations (76)–(77)) after building | `lake env lean MSRB-krylov/FCG/Cholesky.lean` |
 | Print all axiom dependencies after building | `lake env lean -DwarningAsError=true Audit.lean` |
 
 **Single-file checks can finish silently.** If Lean returns to the terminal prompt without printing anything, run `echo $?` immediately after the check in Bash or Zsh. A result of `0` means the file passed. A nonzero result means the command failed.
 
-In [Explore.lean](Explore.lean), the local command `#statement` displays each theorem in sections. **Parameters** lists the inputs, **Assumptions** lists the hypotheses, and **Definitions** introduces any local abbreviations used in the **Conclusion**. For equation (63), look for the definitions of `B`, `ε` and `c` immediately above the identity. In a separate Lean file, use the standard `#check` command for the compact statement.
+In [Explore.lean](Explore.lean), the local command `#statement` displays each theorem in sections. **Parameters** lists the inputs, **Assumptions** lists the hypotheses, and **Definitions** introduces any local abbreviations used in the **Conclusion**. For equation (64), look for the definitions of `B`, `ε` and `c` immediately above the identity. In a separate Lean file, use the standard `#check` command for the compact statement.
 
 Both `bash verify.sh` and the standalone [audit](Audit.lean) group the output by FCG, FGMRES, radiative transfer (RTE), rank selection and additional results. Each subsection names the source file relative to `MSRB-krylov/`. For example, search for `Proposition 3.1` or `FGMRES/OneStep.lean` to find the one-step residual bound.
 
@@ -201,7 +202,7 @@ Return to [Quick start](#quick-start). Run the commands from the directory conta
 3. Open [Explore.lean](Explore.lean). Place the cursor on `#statement «MSRB-krylov».FCG.exact_identity`. If the Infoview is hidden, open the Command Palette with Command + Shift + P on macOS or Ctrl + Shift + P on Linux or Windows, search for **Infoview** and select the Lean command to open it.
 4. Read the hypotheses and conclusion. Use **Go to Definition** on `exact_identity` to open [Theorem.lean](MSRB-krylov/FCG/Theorem.lean#L58). Inside its proof, move the cursor through the three tactic lines. The Infoview shows the assumptions and the current goal at the cursor.
 
-| Line in the proof of equation (63) | What to look for |
+| Line in the proof of equation (64) | What to look for |
 |---|---|
 | `have hstep := one_step_rom ...` | The one-step Galerkin result becomes available as `hstep`. |
 | `rw [hupdate]` | The next error in the goal is rewritten using the FCG update. |
@@ -221,7 +222,7 @@ import «MSRB-krylov»
 #check «MSRB-krylov».FCG.Example.nontrivial
 ```
 
-The first command prints the theorem type, including its assumptions. The second reports the logical dependencies. The third displays an [exact three-dimensional example](MSRB-krylov/FCG/Example.lean#L85). In (63), `c` is the **squared** projection cosine. With squared relative error 2/3 and c = 1/3, the squared contraction is (2/3 − 1/3)/(1 − 1/3) = 1/2.
+The first command prints the theorem type, including its assumptions. The second reports the logical dependencies. The third displays an [exact three-dimensional example](MSRB-krylov/FCG/Example.lean#L85). In (64), `c` is the **squared** projection cosine. With squared relative error 2/3 and c = 1/3, the squared contraction is (2/3 − 1/3)/(1 − 1/3) = 1/2.
 
 ## PaperLib integration
 
@@ -292,7 +293,7 @@ The [index](INDEX.md) groups results by file. The [audit](Audit.lean) keeps the 
 |---|---|
 | FGMRES step m | `m = k + 1`. The previous space has dimension k. The first step has k = 0. |
 | FCG step m | Starts at 0. `e m`, `w m`, `d m` are the error, correction and search direction. The residual is `A *ᵥ e m`. |
-| Energy geometry | `energyForm A` gives the bilinear form. `relativeError`, `projectionRatioSq` and `energyRatioSq` represent (56), (60) and the squared ratio in (63). |
+| Energy geometry | `energyForm A` gives the bilinear form. `relativeError`, `projectionRatioSq` and `energyRatioSq` represent (57), (61) and the squared ratio in (64). |
 | Retained directions | `retainedIndices t m` ends before m. The local minimization space also includes the new direction. |
 | IPCG coefficient | `X.β k` multiplies direction k when constructing direction k + 1. |
 | RTE matrices | `T`, `S` and `σ` stand for the total and scattering matrices and a positive lower bound. |
@@ -300,10 +301,10 @@ The [index](INDEX.md) groups results by file. The [audit](Audit.lean) keeps the 
 
 ## Formalization Notes
 
-- **Equation (71).** A converged sample contributes zero to the maximum and its normalized POD column is zero. For nonzero errors, [`selected_galerkin`](MSRB-krylov/Selection/FCG.lean#L90) proves that the chosen reduced matrix is invertible, the energy denominator is positive and the relative error meets the tolerance. It assumes SPD systems, independent columns at each rank up to the active rank, and inclusion of the evaluated errors at full active rank. The weaker `fcg_success` certifies only the computed score.
+- **Equations (56) and (72).** The normalized snapshot of a zero error is zero. The formal selection rule assigns a zero score to this case. For nonzero errors, [`selected_galerkin`](MSRB-krylov/Selection/FCG.lean#L90) proves that the chosen reduced matrix is invertible, the energy denominator is positive and the relative error meets the tolerance. It assumes SPD systems, independent columns at each rank up to the active rank, and inclusion of the evaluated errors at full active rank. The weaker `fcg_success` certifies only the computed score.
 - **Equations (29)–(44).** [`snapshot_average`](MSRB-krylov/RTE/Assembly.lean#L15) gives the angular average and [`signed_defect`](MSRB-krylov/RTE/Assembly.lean#L21) fixes the sign before taking norms. [`assembled_bound`](MSRB-krylov/RTE/Assembly.lean#L31) uses the projected kinetic block matrix. Both the density solve and the projected solve require invertibility.
 - **Concrete examples.** [`shear_run`](MSRB-krylov/FGMRES/Example.lean#L12) constructs a one-step Arnoldi run with a nonzero remainder. [`regular_example`](MSRB-krylov/FCG/IPCG.lean#L290) realizes the IPCG and FCG(1) recurrences together. [`unit_cell`](MSRB-krylov/RTE/UpwindDG.lean#L207) verifies the Green identity and streaming matrix on one cell. [`slab_example`](MSRB-krylov/RTE/Characteristics.lean#L145) gives positive cell and outflow averages under vacuum inflow.
-- **Exact arithmetic.** The discussion between (74) and (75) on p. 16 concerns round-off. Remark 5.1 on pp. 23–24 discusses switching preconditioners and why adding levels need not accelerate convergence. The Lean proofs use classical reasoning, including `Classical.choice`, and make no claim of constructive numerical algorithms.
+- **Exact arithmetic.** Page 20 discusses round-off between (75) and (76). Section 4.1 (p. 16) describes the switch to a conventional preconditioner. The general bound (62) still applies when its hypotheses hold (p. 19). The Lean proofs use classical reasoning, including `Classical.choice`, and make no claim of constructive numerical algorithms.
 
 ## Source and attribution
 

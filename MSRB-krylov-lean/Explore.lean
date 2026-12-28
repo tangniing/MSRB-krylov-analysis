@@ -30,7 +30,7 @@ elab "#statement " id:ident : command => liftTermElabM do
     let header := m!"\n----- Theorem  {name} -----" ++ block "Parameters" params ++
       block "Assumptions" assumptions
 
-    -- Keep local abbreviations in scope for the conclusion, e.g. B, ε and c in (63).
+    -- Keep local abbreviations in scope for the conclusion, e.g. B, ε and c in (64).
     letTelescope body fun defs conclusion => do
       let lines ← defs.mapM fun x => do
         let decl ← x.fvarId!.getDecl
@@ -51,10 +51,10 @@ elab "#statement " id:ident : command => liftTermElabM do
 #eval IO.println "\n======= Theorem 3.5 | Sweep-free transport defect bound (44) ======="
 #statement «MSRB-krylov».RTE.sweep_free_bound_matrix
 
-#eval IO.println "\n======= Theorem 4.2 (2) | Exact FCG energy identity (63) ======="
+#eval IO.println "\n======= Theorem 4.2 (2) | Exact FCG energy identity (64) ======="
 #statement «MSRB-krylov».FCG.exact_identity
 
-#eval IO.println "\n======= Corollary 4.4 | Cholesky error evaluation (73) ======="
+#eval IO.println "\n======= Corollary 4.4 | Cholesky error evaluation (74) ======="
 #statement «MSRB-krylov».FCG.cholesky_evaluation
 
 #eval IO.println "\n======= Remark 4.5 | Weighted POD tail bound ======="

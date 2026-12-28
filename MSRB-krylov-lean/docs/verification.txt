@@ -4,7 +4,7 @@ Baseline verified for 298 declarations (2 generalized).
 
 ======= FCG | Energy error and contraction (Section 4) =======
 
---- FCG/Cholesky.lean | Corollary 4.4 | Cholesky evaluation and updates (72)-(76) ---
+--- FCG/Cholesky.lean | Corollary 4.4 | Cholesky evaluation and updates (73)-(77) ---
 '«MSRB-krylov».FCG.sqNorm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.sqNorm_pos_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.denominator_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -25,7 +25,7 @@ Baseline verified for 298 declarations (2 generalized).
 '«MSRB-krylov».FCG.incremental_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.captured_le_total' depends on axioms: [propext, Classical.choice, Quot.sound]
 
---- FCG/Core.lean | Energy norms and projection ratios (56), (60), (63) ---
+--- FCG/Core.lean | Energy norms and projection ratios (57), (61), (64) ---
 '«MSRB-krylov».FCG.nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.energyNorm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.relativeError_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -35,7 +35,7 @@ Baseline verified for 298 declarations (2 generalized).
 '«MSRB-krylov».FCG.Example.concrete_step' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.Example.nontrivial' depends on axioms: [propext, Classical.choice, Quot.sound]
 
---- FCG/FineExample.lean | Fine correction examples (54) ---
+--- FCG/FineExample.lean | Fine correction examples (54)-(55) ---
 '«MSRB-krylov».FCG.FineExample.spd' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.FineExample.basis_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.FineExample.project' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -71,7 +71,7 @@ Baseline verified for 298 declarations (2 generalized).
 '«MSRB-krylov».FCG.IPCG.alpha_eq_step' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.IPCG.exact_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
 
---- FCG/Identity.lean | Theorem 4.2 | Energy identities (63)-(70) ---
+--- FCG/Identity.lean | Theorem 4.2 | Energy identities (64)-(71) ---
 '«MSRB-krylov».FCG.expand_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.cancel_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.local_one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -101,7 +101,7 @@ Baseline verified for 298 declarations (2 generalized).
 '«MSRB-krylov».FCG.POD.pod_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.POD.accuracy_test' depends on axioms: [propext, Classical.choice, Quot.sound]
 
---- FCG/Theorem.lean | Theorem 4.2 (2) | Exact contraction (62)-(63) ---
+--- FCG/Theorem.lean | Theorem 4.2 (2) | Exact contraction (63)-(64) ---
 '«MSRB-krylov».FCG.one_step_reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.one_step_rom' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.exact_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -110,7 +110,7 @@ Baseline verified for 298 declarations (2 generalized).
 '«MSRB-krylov».FCG.OneStep.zero_ratio_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
 
---- FCG/TwoLevel.lean | Two-level correction and energy gain (54) ---
+--- FCG/TwoLevel.lean | Two-level correction and energy gain (54)-(55) ---
 '«MSRB-krylov».FCG.TwoLevel.gain' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.TwoLevel.improves_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».FCG.TwoLevel.tie_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -293,7 +293,7 @@ Baseline verified for 298 declarations (2 generalized).
 
 ======= Rank selection | POD tolerances and stopping rules =======
 
---- Selection/FCG.lean | FCG indicator and nested spaces (71) ---
+--- Selection/FCG.lean | FCG indicator and nested spaces (72) ---
 '«MSRB-krylov».Selection.rom_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».Selection.exact_space' depends on axioms: [propext, Classical.choice, Quot.sound]
 '«MSRB-krylov».Selection.undo_scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
