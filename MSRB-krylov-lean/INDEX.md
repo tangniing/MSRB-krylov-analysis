@@ -1,6 +1,6 @@
 # Theorem index
 
-References follow the [35-page manuscript](formalization.yaml) dated December 26, 2026. This index lists all 321 explicit theorem declarations in the 31 proof modules, in source order. Use the fully qualified name with Lean’s `#check` command. GitHub links include line numbers.
+References follow the [35-page manuscript](formalization.yaml) dated December 26, 2026. This index lists all 339 explicit theorem declarations in the 31 proof modules, in source order. Use the fully qualified name with Lean’s `#check` command. GitHub links include line numbers.
 
 ## MSRB-krylov/FCG/Canonical.lean
 
@@ -379,24 +379,42 @@ Lemma 3.4 and Theorem 3.5 — Enclose the angular average and bound the defect t
 
 ## MSRB-krylov/RTE/UpwindDG.lean
 
-(35), (44) — Derive discrete coercivity from the element identity and matched face contributions.
+(35), (44) — Upwind DG with general mass matrices and certified spectral bounds.
 
-- [`«MSRB-krylov».RTE.DG.green_sum`](MSRB-krylov/RTE/UpwindDG.lean#L50)
-- [`«MSRB-krylov».RTE.DG.rank_one`](MSRB-krylov/RTE/UpwindDG.lean#L59)
-- [`«MSRB-krylov».RTE.DG.transpose_form`](MSRB-krylov/RTE/UpwindDG.lean#L63)
-- [`«MSRB-krylov».RTE.DG.volume`](MSRB-krylov/RTE/UpwindDG.lean#L67)
-- [`«MSRB-krylov».RTE.DG.face`](MSRB-krylov/RTE/UpwindDG.lean#L76)
-- [`«MSRB-krylov».RTE.DG.energy`](MSRB-krylov/RTE/UpwindDG.lean#L85)
-- [`«MSRB-krylov».RTE.DG.hermitian`](MSRB-krylov/RTE/UpwindDG.lean#L98)
-- [`«MSRB-krylov».RTE.DG.streaming_psd`](MSRB-krylov/RTE/UpwindDG.lean#L101)
-- [`«MSRB-krylov».RTE.DG.mass_transpose`](MSRB-krylov/RTE/UpwindDG.lean#L117)
-- [`«MSRB-krylov».RTE.DG.mass_form`](MSRB-krylov/RTE/UpwindDG.lean#L120)
-- [`«MSRB-krylov».RTE.DG.mass_lower`](MSRB-krylov/RTE/UpwindDG.lean#L125)
-- [`«MSRB-krylov».RTE.DG.reaction`](MSRB-krylov/RTE/UpwindDG.lean#L134)
-- [`«MSRB-krylov».RTE.DG.balance`](MSRB-krylov/RTE/UpwindDG.lean#L158)
-- [`«MSRB-krylov».RTE.DG.coercivity`](MSRB-krylov/RTE/UpwindDG.lean#L170)
-- [`«MSRB-krylov».RTE.DG.sweep_free`](MSRB-krylov/RTE/UpwindDG.lean#L191)
-- [`«MSRB-krylov».RTE.DG.unit_cell`](MSRB-krylov/RTE/UpwindDG.lean#L207)
+- [`«MSRB-krylov».RTE.DG.green_sum`](MSRB-krylov/RTE/UpwindDG.lean#L53)
+- [`«MSRB-krylov».RTE.DG.rank_one`](MSRB-krylov/RTE/UpwindDG.lean#L62)
+- [`«MSRB-krylov».RTE.DG.transpose_form`](MSRB-krylov/RTE/UpwindDG.lean#L66)
+- [`«MSRB-krylov».RTE.DG.volume`](MSRB-krylov/RTE/UpwindDG.lean#L70)
+- [`«MSRB-krylov».RTE.DG.face`](MSRB-krylov/RTE/UpwindDG.lean#L79)
+- [`«MSRB-krylov».RTE.DG.energy`](MSRB-krylov/RTE/UpwindDG.lean#L88)
+- [`«MSRB-krylov».RTE.DG.hermitian`](MSRB-krylov/RTE/UpwindDG.lean#L101)
+- [`«MSRB-krylov».RTE.DG.streaming_psd`](MSRB-krylov/RTE/UpwindDG.lean#L104)
+- [`«MSRB-krylov».RTE.DG.mass_transpose`](MSRB-krylov/RTE/UpwindDG.lean#L120)
+- [`«MSRB-krylov».RTE.DG.mass_form`](MSRB-krylov/RTE/UpwindDG.lean#L123)
+- [`«MSRB-krylov».RTE.DG.mass_lower`](MSRB-krylov/RTE/UpwindDG.lean#L128)
+- [`«MSRB-krylov».RTE.DG.mass_hermitian`](MSRB-krylov/RTE/UpwindDG.lean#L137)
+- [`«MSRB-krylov».RTE.DG.total_hermitian`](MSRB-krylov/RTE/UpwindDG.lean#L143)
+- [`«MSRB-krylov».RTE.DG.total_const`](MSRB-krylov/RTE/UpwindDG.lean#L147)
+- [`«MSRB-krylov».RTE.DG.total_order`](MSRB-krylov/RTE/UpwindDG.lean#L153)
+- [`«MSRB-krylov».RTE.DG.reaction_general`](MSRB-krylov/RTE/UpwindDG.lean#L161)
+- [`«MSRB-krylov».RTE.DG.total_of_mass_bound`](MSRB-krylov/RTE/UpwindDG.lean#L172)
+- [`«MSRB-krylov».RTE.DG.reaction`](MSRB-krylov/RTE/UpwindDG.lean#L179)
+- [`«MSRB-krylov».RTE.DG.balance`](MSRB-krylov/RTE/UpwindDG.lean#L186)
+- [`«MSRB-krylov».RTE.DG.coercivity_of_lower`](MSRB-krylov/RTE/UpwindDG.lean#L199)
+- [`«MSRB-krylov».RTE.DG.coercivity`](MSRB-krylov/RTE/UpwindDG.lean#L210)
+- [`«MSRB-krylov».RTE.DG.sweep_free`](MSRB-krylov/RTE/UpwindDG.lean#L224)
+- [`«MSRB-krylov».RTE.DG.le_minEigenvalue_iff`](MSRB-krylov/RTE/UpwindDG.lean#L246)
+- [`«MSRB-krylov».RTE.DG.gershgorin_row_sum`](MSRB-krylov/RTE/UpwindDG.lean#L275)
+- [`«MSRB-krylov».RTE.DG.gershgorin_le_min`](MSRB-krylov/RTE/UpwindDG.lean#L285)
+- [`«MSRB-krylov».RTE.DG.gershgorin_diagonal`](MSRB-krylov/RTE/UpwindDG.lean#L300)
+- [`«MSRB-krylov».RTE.DG.minEigenvalue_diagonal`](MSRB-krylov/RTE/UpwindDG.lean#L311)
+- [`«MSRB-krylov».RTE.DG.orthonormal_bound`](MSRB-krylov/RTE/UpwindDG.lean#L322)
+- [`«MSRB-krylov».RTE.DG.mass_min_bound`](MSRB-krylov/RTE/UpwindDG.lean#L327)
+- [`«MSRB-krylov».RTE.DG.combined_bound`](MSRB-krylov/RTE/UpwindDG.lean#L338)
+- [`«MSRB-krylov».RTE.DG.coercivity_general`](MSRB-krylov/RTE/UpwindDG.lean#L346)
+- [`«MSRB-krylov».RTE.DG.sweep_free_general`](MSRB-krylov/RTE/UpwindDG.lean#L354)
+- [`«MSRB-krylov».RTE.DG.unit_cell`](MSRB-krylov/RTE/UpwindDG.lean#L374)
+- [`«MSRB-krylov».RTE.DG.unnormalized_q1`](MSRB-krylov/RTE/UpwindDG.lean#L399)
 
 ## MSRB-krylov/Selection/FCG.lean
 

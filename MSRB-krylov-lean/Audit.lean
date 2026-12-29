@@ -412,3 +412,23 @@ import «MSRB-krylov»
 
 #eval IO.println "\n--- Selection/FCG.lean ---"
 #print axioms «MSRB-krylov».Selection.selected_galerkin
+
+#eval IO.println "\n--- RTE/UpwindDG.lean | General spatial bases (35), (44) ---"
+#print axioms «MSRB-krylov».RTE.DG.mass_hermitian
+#print axioms «MSRB-krylov».RTE.DG.total_hermitian
+#print axioms «MSRB-krylov».RTE.DG.total_const
+#print axioms «MSRB-krylov».RTE.DG.total_order
+#print axioms «MSRB-krylov».RTE.DG.reaction_general
+#print axioms «MSRB-krylov».RTE.DG.total_of_mass_bound
+#print axioms «MSRB-krylov».RTE.DG.coercivity_of_lower
+#print axioms «MSRB-krylov».RTE.DG.le_minEigenvalue_iff
+#print axioms «MSRB-krylov».RTE.DG.gershgorin_row_sum
+#print axioms «MSRB-krylov».RTE.DG.gershgorin_le_min
+#print axioms «MSRB-krylov».RTE.DG.gershgorin_diagonal
+#print axioms «MSRB-krylov».RTE.DG.minEigenvalue_diagonal
+#print axioms «MSRB-krylov».RTE.DG.orthonormal_bound
+#print axioms «MSRB-krylov».RTE.DG.mass_min_bound
+#print axioms «MSRB-krylov».RTE.DG.combined_bound
+#print axioms «MSRB-krylov».RTE.DG.coercivity_general
+#print axioms «MSRB-krylov».RTE.DG.sweep_free_general
+#print axioms «MSRB-krylov».RTE.DG.unnormalized_q1

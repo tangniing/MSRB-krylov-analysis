@@ -410,4 +410,24 @@ Baseline verified for 298 declarations (2 generalized).
 
 --- Selection/FCG.lean ---
 '«MSRB-krylov».Selection.selected_galerkin' depends on axioms: [propext, Classical.choice, Quot.sound]
-Axiom checks passed for 321 declarations.
+
+--- RTE/UpwindDG.lean | General spatial bases (35), (44) ---
+'«MSRB-krylov».RTE.DG.mass_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.total_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.total_const' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.total_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.reaction_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.total_of_mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.coercivity_of_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.le_minEigenvalue_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.gershgorin_row_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.gershgorin_le_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.gershgorin_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.minEigenvalue_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.orthonormal_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.mass_min_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.combined_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.coercivity_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.sweep_free_general' depends on axioms: [propext, Classical.choice, Quot.sound]
+'«MSRB-krylov».RTE.DG.unnormalized_q1' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom checks passed for 339 declarations.

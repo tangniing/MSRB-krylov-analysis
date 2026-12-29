@@ -1,6 +1,6 @@
 # MSRB-krylov proofs in Lean 4 with PaperLib
 
-> This guide follows the 35-page manuscript *Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods* by Ning Tang and Zhichao Peng. The [source metadata](formalization.yaml) identifies the exact local PDF by its SHA-256 digest.
+> This guide follows the 35-page manuscript *Analysis and Adaptive Construction of Multispace Reduced Basis Preconditioners for Flexible Krylov Methods* by Ning Tang and Zhichao Peng. The [source metadata](formalization.yaml) identifies the exact local PDF by its SHA-256 digest. The [general-basis extension](docs/Crosswalk.md#upwind-dg-coercivity) to equations (35) and (44) also covers the revised derivation for unnormalized bases.
 
 [FGMRES and transport (§3)](#section-3-fgmres-and-transport) · [FCG (§4)](#section-4-fcg) · [Algorithms and supporting results](#algorithms-and-supporting-results) · [Quick start](#quick-start) · [Installation](#installation-from-scratch)
 
@@ -18,7 +18,7 @@ For example, to check equation (64), open [`exact_identity`](MSRB-krylov/FCG/The
 | [Corollary 3.2](docs/Crosswalk.md#accuracy-and-certification)<br>(23) | The scaled defect test guarantees the requested one-step residual reduction. | [Accuracy.lean](MSRB-krylov/FGMRES/Accuracy.lean) | [`accuracy_criterion_matrix`](MSRB-krylov/FGMRES/Accuracy.lean#L62) |
 | [Remark 3.3](docs/Crosswalk.md#accuracy-and-certification)<br>(24)–(25), (51) | A successful maximum test certifies each evaluated trajectory. An unseen trajectory needs its own bound. | [Offline.lean](MSRB-krylov/FGMRES/Offline.lean) | [`evaluated_reduction`](MSRB-krylov/FGMRES/Offline.lean#L36) |
 | [Lemma 3.4](docs/Crosswalk.md#directional-enclosure)<br>(36)–(38) | The directional solutions and their weighted average lie in the same weighted ball. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`weighted_enclosure_matrix`](MSRB-krylov/RTE/SweepFree.lean#L291) |
-| [Theorem 3.5](docs/Crosswalk.md#defect-and-cost)<br>(43)–(44) | The scalar-flux correction error gives a sweep-free upper bound on the transport defect. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`sweep_free_bound_matrix`](MSRB-krylov/RTE/SweepFree.lean#L299) |
+| [Theorem 3.5](docs/Crosswalk.md#defect-and-cost)<br>(43)–(44) | The scalar-flux correction error gives a sweep-free upper bound on the transport defect. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`sweep_free_bound_matrix`](MSRB-krylov/RTE/SweepFree.lean#L299) · [`sweep_free_general`](MSRB-krylov/RTE/UpwindDG.lean#L354) |
 | [Theorem 3.5](docs/Crosswalk.md#defect-and-cost)<br>(50) | Given the inverse action, two spatial solves suffice to evaluate the weighted terms. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`two_solves`](MSRB-krylov/RTE/SweepFree.lean#L217) |
 | [Remark 3.6](docs/Crosswalk.md#when-is-the-new-bound-sharper)<br>p. 14 | The estimate is at least as sharp as the triangle bound. The proof characterizes strict improvement. | [Comparison.lean](MSRB-krylov/RTE/Comparison.lean) | [`delta_le_triangle`](MSRB-krylov/RTE/Comparison.lean#L89) · [`strict_iff`](MSRB-krylov/RTE/Comparison.lean#L97) |
 | [Remark 3.7](docs/Crosswalk.md#diamond-and-weighted-diamond-difference)<br>p. 14 | Cell balances give the energy inequality for diamond and weighted diamond difference. | [CellVolume.lean](MSRB-krylov/RTE/CellVolume.lean) | [`dd`](MSRB-krylov/RTE/CellVolume.lean#L71) · [`wdd`](MSRB-krylov/RTE/CellVolume.lean#L56) |
@@ -53,7 +53,7 @@ The algorithm entries cover the stated recurrences, identities and stopping rule
 | [Algorithm 2](docs/Crosswalk.md#stopping-and-acceptance)<br>§3.2 | The single-level loop terminates. Exhausting available modes can stop the loop without certifying the target. | [Loop.lean](MSRB-krylov/Selection/Loop.lean) | [`terminates`](MSRB-krylov/Selection/Loop.lean#L59) · [`first_stop`](MSRB-krylov/Selection/Loop.lean#L71) |
 | [Eqs. (24), (51)](docs/Crosswalk.md#two-fgmres-tests-can-increase)<br>Counterexample | Both FGMRES indicators can increase when the rank grows from one to two. | [Nonmonotone.lean](MSRB-krylov/Selection/Nonmonotone.lean) | [`both_increase`](MSRB-krylov/Selection/Nonmonotone.lean#L124) |
 | [Eqs. (28)–(34)](docs/Crosswalk.md#density-defect)<br>§3.3 | The transport defect can be expressed through the scalar-flux correction error. | [SweepFree.lean](MSRB-krylov/RTE/SweepFree.lean) | [`defect_eq`](MSRB-krylov/RTE/SweepFree.lean#L200) |
-| [Eq. (35)](docs/Crosswalk.md#upwind-dg-coercivity)<br>§3.3 | Discrete face and volume identities give coercivity for upwind DG. | [UpwindDG.lean](MSRB-krylov/RTE/UpwindDG.lean) | [`coercivity`](MSRB-krylov/RTE/UpwindDG.lean#L170) |
+| [Eq. (35)](docs/Crosswalk.md#upwind-dg-coercivity)<br>§3.3 | The DG inequality holds for any positive lower bound on the smallest eigenvalue of the assembled collision matrix. | [UpwindDG.lean](MSRB-krylov/RTE/UpwindDG.lean) | [`coercivity_general`](MSRB-krylov/RTE/UpwindDG.lean#L346) · [`mass_min_bound`](MSRB-krylov/RTE/UpwindDG.lean#L327) · [`gershgorin_le_min`](MSRB-krylov/RTE/UpwindDG.lean#L285) |
 | [Eqs. (52)–(53)](docs/Crosswalk.md#pure-galerkin-and-fine-correction)<br>§4.1 | The ROM correction solves the reduced Galerkin system. | [Galerkin.lean](MSRB-krylov/FCG/Galerkin.lean) | [`rom_reduced`](MSRB-krylov/FCG/Galerkin.lean#L70) |
 | [Eqs. (54)–(55)](docs/Crosswalk.md#pure-galerkin-and-fine-correction)<br>§4.1 | An energy test characterizes when a fine correction improves the approximation. | [TwoLevel.lean](MSRB-krylov/FCG/TwoLevel.lean) | [`approximation_iff`](MSRB-krylov/FCG/TwoLevel.lean#L138) |
 | [Eqs. (54)–(55)](docs/Crosswalk.md#correction-quality-versus-step-quality)<br>Example | A better correction can give a worse optimized FCG step. | [FineExample.lean](MSRB-krylov/FCG/FineExample.lean) | [`better_approximation`](MSRB-krylov/FCG/FineExample.lean#L89) |
@@ -64,15 +64,15 @@ The algorithm entries cover the stated recurrences, identities and stopping rule
 | [Eq. (64)](docs/Crosswalk.md#correction-quality-versus-step-quality)<br>Example | A three-dimensional example gives a squared contraction factor of 1/2. | [Example.lean](MSRB-krylov/FCG/Example.lean) | [`nontrivial`](MSRB-krylov/FCG/Example.lean#L85) |
 | [Eq. (72)](docs/Crosswalk.md#fcg-has-a-monotone-indicator)<br>§4.3 | The worst FCG indicator cannot increase for nested spaces and fixed evaluation errors. | [FCG.lean](MSRB-krylov/Selection/FCG.lean) | [`worst_mono`](MSRB-krylov/Selection/FCG.lean#L58) |
 
-[Back to the proof tables](#from-the-paper-to-the-proofs) · [All 321 theorem declarations](INDEX.md) · [Notation](#reading-the-notation) · [Scope and reproducibility](#scope-and-reproducibility)
+[Back to the proof tables](#from-the-paper-to-the-proofs) · [All 339 theorem declarations](INDEX.md) · [Notation](#reading-the-notation) · [Scope and reproducibility](#scope-and-reproducibility)
 
 ## Reading and verification
 
-The 31 proof modules contain 321 named theorems. The [signature check](#checking-the-original-statements) covers 298 of them. The remaining 23 comprise 13 PaperLib integration results and 10 further statements about assembly, selection and examples.
+The 31 proof modules contain 339 named theorems. The [signature check](#checking-the-original-statements) covers 298 of them. The other 41 include 13 PaperLib integration results, 10 results on assembly, selection and examples, and 18 results on general DG bases and lower bounds.
 
 | Resource | Use it to |
 | --- | --- |
-| [What Lean proves about MSRB-krylov](What-Lean-Proves-MSRB-krylov.pdf) | Read selected equations alongside proof summaries and Lean declaration locations. |
+| [What Lean proves about MSRB-krylov](What-Lean-Proves-MSRB-krylov.pdf) | Read the illustrated guide for the original orthonormal formulation. The [crosswalk](docs/Crosswalk.md#upwind-dg-coercivity) gives the updated DG proofs and line numbers. |
 | [Manuscript crosswalk](docs/Crosswalk.md) | Read how each argument in the paper translates to Lean. |
 | [Source map](#source-map) and [theorem index](INDEX.md) | Browse by folder or look up a fully qualified name for `#check`. |
 | [Explore.lean](Explore.lean) and [VS Code instructions](#interactive-proof-inspection-in-vs-code) | Inspect theorem statements and step through a proof. |
@@ -105,7 +105,7 @@ A successful `bash verify.sh` run exits with status 0. Look for these three mess
 ```text
 Build completed successfully (10321 jobs).
 Baseline verified for 298 declarations (2 generalized).
-Axiom checks passed for 321 declarations.
+Axiom checks passed for 339 declarations.
 ```
 
 The output is a proof check. There are no numerical iterations, figures or benchmark tables to generate. For a second run, use `bash verify.sh` in the same directory. Lake reuses unchanged build products.
@@ -127,7 +127,7 @@ In [Explore.lean](Explore.lean), the local command `#statement` displays each th
 
 Both `bash verify.sh` and the standalone [audit](Audit.lean) group the output by FCG, FGMRES, radiative transfer (RTE), rank selection and additional results. Each subsection names the source file relative to `MSRB-krylov/`. For example, search for `Proposition 3.1` or `FGMRES/OneStep.lean` to find the one-step residual bound.
 
-The [recorded verification log](docs/verification.txt) lists all 321 declarations in audit order.
+The [recorded verification log](docs/verification.txt) lists all 339 declarations in audit order.
 
 The audit prints each theorem’s dependencies. The shell script checks for missing results and unexpected axioms. The [metadata](formalization.yaml) records the project-wide axiom set extracted from the compiled modules.
 
@@ -281,11 +281,11 @@ This comparison checks the printed names and elaborated type fingerprints on the
 | Folder | Modules | Theorems | Main results |
 |---|---:|---:|---|
 | [FGMRES](MSRB-krylov/FGMRES) | 7 | 63 | Offline identities, Arnoldi, FFOM, Proposition 3.1, Corollary 3.2 and Remark 3.3 |
-| [RTE](MSRB-krylov/RTE) | 6 | 79 | Discrete coercivity, Lemma 3.4, Theorem 3.5 and Remarks 3.6–3.7 |
+| [RTE](MSRB-krylov/RTE) | 6 | 97 | Discrete coercivity, Lemma 3.4, Theorem 3.5 and Remarks 3.6–3.7 |
 | [FCG](MSRB-krylov/FCG) | 14 | 119 | Two-level comparison, Lemma 4.1, Theorem 4.2, IPCG, Cholesky and POD tails |
 | [Selection](MSRB-krylov/Selection) | 4 | 60 | POD ranks, Algorithm 2, a nonmonotone FGMRES example and the FCG test |
 
-The [index](INDEX.md) groups results by file. The [audit](Audit.lean) keeps the original 298 declarations in baseline order and lists the 23 additions separately. Each covers the same 321 names.
+The [index](INDEX.md) groups results by file. The [audit](Audit.lean) keeps the original 298 declarations in baseline order and lists the 41 additions separately. Each covers the same 339 names.
 
 ## Reading the notation
 
@@ -296,14 +296,16 @@ The [index](INDEX.md) groups results by file. The [audit](Audit.lean) keeps the 
 | Energy geometry | `energyForm A` gives the bilinear form. `relativeError`, `projectionRatioSq` and `energyRatioSq` represent (57), (61) and the squared ratio in (64). |
 | Retained directions | `retainedIndices t m` ends before m. The local minimization space also includes the new direction. |
 | IPCG coefficient | `X.β k` multiplies direction k when constructing direction k + 1. |
-| RTE matrices | `T`, `S` and `σ` stand for the total and scattering matrices and a positive lower bound. |
+| RTE matrices | `T` and `S` are the total and scattering matrices. The scalar `σ` in `RTE.delta` is the bound $s_\mu$. In `DG.total`, the function `σ` supplies the cross section at quadrature nodes. |
 | Candidate rank | `Selection.pick` counts retained modes. Singular values start at index zero. Tightening steps may revisit or skip ranks. |
 
 ## Formalization Notes
 
+- **General spatial bases in (35) and (44).** [`reaction_general`](MSRB-krylov/RTE/UpwindDG.lean#L161) proves the weighted mass inequality. [`coercivity_general`](MSRB-krylov/RTE/UpwindDG.lean#L346) and [`sweep_free_general`](MSRB-krylov/RTE/UpwindDG.lean#L354) use any $0 < s_\mu \le \lambda_{\min}(\Sigma_t)$. The original [`coercivity`](MSRB-krylov/RTE/UpwindDG.lean#L210) and [`sweep_free`](MSRB-krylov/RTE/UpwindDG.lean#L224) still accept identity mass. [`unnormalized_q1`](MSRB-krylov/RTE/UpwindDG.lean#L399) verifies the sharp value $1/9$ on a unit square with unit cross section and four unnormalized Legendre modes.
+
 - **Equations (56) and (72).** The normalized snapshot of a zero error is zero. The formal selection rule assigns a zero score to this case. For nonzero errors, [`selected_galerkin`](MSRB-krylov/Selection/FCG.lean#L90) proves that the chosen reduced matrix is invertible, the energy denominator is positive and the relative error meets the tolerance. It assumes SPD systems, independent columns at each rank up to the active rank, and inclusion of the evaluated errors at full active rank. The weaker `fcg_success` certifies only the computed score.
 - **Equations (29)–(44).** [`snapshot_average`](MSRB-krylov/RTE/Assembly.lean#L15) gives the angular average and [`signed_defect`](MSRB-krylov/RTE/Assembly.lean#L21) fixes the sign before taking norms. [`assembled_bound`](MSRB-krylov/RTE/Assembly.lean#L31) uses the projected kinetic block matrix. Both the density solve and the projected solve require invertibility.
-- **Concrete examples.** [`shear_run`](MSRB-krylov/FGMRES/Example.lean#L12) constructs a one-step Arnoldi run with a nonzero remainder. [`regular_example`](MSRB-krylov/FCG/IPCG.lean#L290) realizes the IPCG and FCG(1) recurrences together. [`unit_cell`](MSRB-krylov/RTE/UpwindDG.lean#L207) verifies the Green identity and streaming matrix on one cell. [`slab_example`](MSRB-krylov/RTE/Characteristics.lean#L145) gives positive cell and outflow averages under vacuum inflow.
+- **Concrete examples.** [`shear_run`](MSRB-krylov/FGMRES/Example.lean#L12) constructs a one-step Arnoldi run with a nonzero remainder. [`regular_example`](MSRB-krylov/FCG/IPCG.lean#L290) realizes the IPCG and FCG(1) recurrences together. [`unit_cell`](MSRB-krylov/RTE/UpwindDG.lean#L374) verifies the Green identity and streaming matrix on one cell. [`slab_example`](MSRB-krylov/RTE/Characteristics.lean#L145) gives positive cell and outflow averages under vacuum inflow.
 - **Exact arithmetic.** Page 20 discusses round-off between (75) and (76). Section 4.1 (p. 16) describes the switch to a conventional preconditioner. The general bound (62) still applies when its hypotheses hold (p. 19). The Lean proofs use classical reasoning, including `Classical.choice`, and make no claim of constructive numerical algorithms.
 
 ## Source and attribution

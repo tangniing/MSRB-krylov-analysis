@@ -31,6 +31,8 @@ status:
   scope: >-
     Finite-dimensional residual bounds, discrete transport, FCG contraction,
     Cholesky evaluation, weighted POD tails and rank selection for evaluated samples.
+    The revised DG proof extends (35) and (44) to general mass matrices
+    and verifies the spectral and Gershgorin lower bounds.
   axioms:
     - propext
     - Classical.choice
@@ -42,6 +44,10 @@ status:
       file: MSRB-krylov/FGMRES/OneStep.lean
     - declaration: «MSRB-krylov».RTE.assembled_bound
       file: MSRB-krylov/RTE/Assembly.lean
+    - declaration: «MSRB-krylov».RTE.DG.coercivity_general
+      file: MSRB-krylov/RTE/UpwindDG.lean
+    - declaration: «MSRB-krylov».RTE.DG.sweep_free_general
+      file: MSRB-krylov/RTE/UpwindDG.lean
     - declaration: «MSRB-krylov».FCG.exact_identity
       file: MSRB-krylov/FCG/Theorem.lean
     - declaration: «MSRB-krylov».FCG.one_step_bounds

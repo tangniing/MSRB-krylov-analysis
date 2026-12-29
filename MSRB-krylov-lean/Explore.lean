@@ -116,3 +116,12 @@ elab "#statement " id:ident : command => liftTermElabM do
 
 #eval IO.println "\n--- Selection/FCG.lean ---"
 #statement «MSRB-krylov».Selection.selected_galerkin
+
+#eval IO.println "\n--- RTE/UpwindDG.lean | General spatial bases (35), (44) ---"
+#statement «MSRB-krylov».RTE.DG.reaction_general
+#statement «MSRB-krylov».RTE.DG.mass_min_bound
+#statement «MSRB-krylov».RTE.DG.gershgorin_le_min
+#statement «MSRB-krylov».RTE.DG.combined_bound
+#statement «MSRB-krylov».RTE.DG.coercivity_general
+#statement «MSRB-krylov».RTE.DG.sweep_free_general
+#statement «MSRB-krylov».RTE.DG.unnormalized_q1

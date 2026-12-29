@@ -62,9 +62,20 @@ The discrete density action and reduced coefficients give a defect in terms of t
 
 Eq. (35)   ·   p. 12
 
-The discrete Green identity, shared face data and homogeneous inflow yield the streaming energy inequality. Nonnegative quadrature, identity mass and a positive total cross-section lower bound give coercivity. Mesh assembly is an input. [`«MSRB-krylov».RTE.DG.unit_cell`](../MSRB-krylov/RTE/UpwindDG.lean#L207) verifies these algebraic conditions for a constant basis with opposite boundary normals.
+The 35-page manuscript and illustrated guide present the orthonormal case. The revised argument below keeps the coefficient norm used by FGMRES and allows any positive definite spatial mass matrix $M_h$. The discrete Green identity, shared face data and homogeneous inflow give $\operatorname{sym}(D_j)\succeq 0$ in [`energy`](../MSRB-krylov/RTE/UpwindDG.lean#L88) and [`streaming_psd`](../MSRB-krylov/RTE/UpwindDG.lean#L104). With nonnegative quadrature weights and a positive pointwise lower bound, [`reaction_general`](../MSRB-krylov/RTE/UpwindDG.lean#L161) gives $\Sigma_t\succeq\sigma_{t,\min}M_h\succ0$.
 
-[`«MSRB-krylov».RTE.DG.energy`](../MSRB-krylov/RTE/UpwindDG.lean#L85) · [`«MSRB-krylov».RTE.DG.coercivity`](../MSRB-krylov/RTE/UpwindDG.lean#L170) · [`«MSRB-krylov».RTE.DG.sweep_free`](../MSRB-krylov/RTE/UpwindDG.lean#L191)
+For a nonempty spatial index set, [`le_minEigenvalue_iff`](../MSRB-krylov/RTE/UpwindDG.lean#L246) proves that $s_\mu\le\lambda_{\min}(\Sigma_t)$ is equivalent to $\Sigma_t-s_\mu I\succeq0$. Given any such $s_\mu>0$, [`coercivity_general`](../MSRB-krylov/RTE/UpwindDG.lean#L346) yields (35) and [`sweep_free_general`](../MSRB-krylov/RTE/UpwindDG.lean#L354) yields (44). The matrix order form [`coercivity_of_lower`](../MSRB-krylov/RTE/UpwindDG.lean#L199) also works without an explicit eigenvalue minimum.
+
+| Choice of lower bound | Lean proof |
+|---|---|
+| $\sigma_{t,\min}\lambda_{\min}(M_h)$, strictly positive for positive definite mass | [`mass_min_bound`](../MSRB-krylov/RTE/UpwindDG.lean#L327) |
+| $\sigma_{t,\min}$ when $M_h=I$ | [`orthonormal_bound`](../MSRB-krylov/RTE/UpwindDG.lean#L322), [`coercivity`](../MSRB-krylov/RTE/UpwindDG.lean#L210), [`sweep_free`](../MSRB-krylov/RTE/UpwindDG.lean#L224) |
+| Pin-cell with unnormalized modes, $g(\Sigma_t)$ | [`gershgorin_row_sum`](../MSRB-krylov/RTE/UpwindDG.lean#L275), [`gershgorin_le_min`](../MSRB-krylov/RTE/UpwindDG.lean#L285) |
+| Lattice with unnormalized modes, $\max\{g(\Sigma_t),\sigma_{t,\min}g(M_h)\}$ | [`combined_bound`](../MSRB-krylov/RTE/UpwindDG.lean#L338) |
+
+Here $g(A)=\min_i(A_{ii}-\sum_{j\ne i}|A_{ij}|)$. The row estimate follows from Mathlib's Gershgorin theorem. Both row-based choices require the **selected** bound to be positive. The proofs apply to exact matrices and leave floating-point rounding and assembly checks to the implementation.
+
+The [`unnormalized_q1`](../MSRB-krylov/RTE/UpwindDG.lean#L399) example assembles the mass matrix on the unit square by two-point Gauss quadrature in each coordinate. For the four Legendre modes the diagonal entries are $1,1/3,1/3,1/9$. With unit total cross section, $g(\Sigma_t)=\lambda_{\min}(\Sigma_t)=1/9$, and Lean proves that $\Sigma_t-I$ fails to be positive semidefinite. The [`unit_cell`](../MSRB-krylov/RTE/UpwindDG.lean#L374) example checks the discrete Green identity for a constant mode.
 
 ### Directional enclosure
 
@@ -86,7 +97,7 @@ Weighted Cauchy–Schwarz controls the cross term. Once the inverse action is av
 
 Remark 3.6   ·   p. 14
 
-Let d be the scalar-flux error minus the enclosure center h. The new bound is strictly smaller precisely when h is nonzero and T d differs from the lower bound times d. Uniform T equal to that lower bound times the identity yields equality.
+Let d be the scalar-flux error minus the enclosure center h. The new bound is strictly smaller precisely when h is nonzero and T d differs from the lower bound times d. Equality is guaranteed when $T=s_\mu I$, as shown by [`uniform_eq`](../MSRB-krylov/RTE/Comparison.lean#L126). For a constant physical cross section, [`total_const`](../MSRB-krylov/RTE/UpwindDG.lean#L147) gives $T=\sigma_t M_h$. The equality condition therefore depends on both the basis and the chosen bound.
 
 [`«MSRB-krylov».RTE.delta_le_triangle`](../MSRB-krylov/RTE/Comparison.lean#L89) · [`«MSRB-krylov».RTE.strict_iff`](../MSRB-krylov/RTE/Comparison.lean#L97) · [`«MSRB-krylov».RTE.equality_iff`](../MSRB-krylov/RTE/Comparison.lean#L112)
 
@@ -230,7 +241,7 @@ In the three-dimensional identity example, E² = 2/3 and c = 1/3 give a squared 
 
 ## Where PaperLib enters the proofs
 
-Lean 4.37.1   /   PaperLib bad0998200   /   298 baseline declarations and 23 additions
+Lean 4.37.1   /   PaperLib bad0998200   /   298 baseline declarations and 41 additions
 
 ### Galerkin projection
 
